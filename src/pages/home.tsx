@@ -34,9 +34,6 @@ export function Home() {
     return (
       <>
         <CosmosHome />
-        <div className="cosmos">
-          <Team />
-        </div>
         <HomeLabToolbar />
       </>
     )

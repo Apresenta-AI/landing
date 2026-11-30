@@ -19,8 +19,8 @@ export const hero = {
   titleMarked: 'participar',
   lead: 'O Apresenta.ai transforma o seu conteúdo em apresentações interativas. Quem assiste entra pelo QR code, responde, pergunta e acompanha do próprio lugar.',
   a11y: 'Inclusive quem é cego ou tem baixa visão.',
-  primary: { label: 'Entrar numa apresentação de exemplo', href: deckUrl('apresenta') },
-  secondary: { label: 'Dar feedback', href: '#contato' },
+  primary: { label: 'Ver uma apresentação real', href: deckUrl('apresenta') },
+  secondary: { label: 'Quero testar', href: '#contato' },
   projector: {
     src: 'assets/decks/proj-hero.jpg',
     alt: 'Projetor na Oficina ADT Studio com a enquete "O que te trouxe a esta oficina?": 6 de 6 responderam, metade quer tornar o próprio material acessível.',
@@ -158,7 +158,7 @@ export const numbers = {
     { value: '~2,3', unit: 's', label: 'para abrir no celular em 3G lento' },
     { value: '0', unit: '', label: 'contas e instalações para quem assiste' },
   ],
-  caption: 'Testes de carga do runtime, novembro de 2026.',
+  caption: 'Teste de carga do runtime, novembro de 2026.',
 }
 
 export const faq = [
@@ -173,6 +173,18 @@ export const faq = [
   {
     q: 'É acessível para quem é cego ou tem baixa visão?',
     a: 'Sim. Com leitor de tela, a apresentação vira texto organizado por títulos (VoiceOver, TalkBack, NVDA). Em baixa visão, o slide amplia até 250%, com mais contraste e leitura em voz alta.',
+  },
+  {
+    q: 'Quem vê as perguntas da plateia?',
+    a: 'Quem pergunta escolhe: só quem apresenta, a turma sem o nome ou a turma com o nome. O padrão é só quem apresenta.',
+  },
+  {
+    q: 'Preciso ficar no computador para passar os slides?',
+    a: 'Não. Seu celular vira o controle, e o projetor pode ser qualquer TV ou projetor com navegador.',
+  },
+  {
+    q: 'Funciona em inglês?',
+    a: 'Sim. Cada pessoa escolhe PT ou EN no próprio celular.',
   },
   {
     q: 'Já posso usar?',
@@ -198,7 +210,7 @@ export const contact = {
     { id: 'nao', label: 'Não agora' },
   ],
   consent: 'Autorizo a equipe do Apresenta.ai a usar este contato só para falar sobre o projeto (LGPD).',
-  submit: 'Enviar feedback',
+  submit: 'Quero testar',
   success: 'Obrigado! Se deixou contato, a equipe fala com você em breve.',
   // Contato direto (e-mail ou WhatsApp) mostrado ao lado do formulário. Vazio até a equipe definir.
   direct: null as null | { label: string; href: string; text: string },

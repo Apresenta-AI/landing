@@ -106,8 +106,7 @@ export function Header() {
               to="/#contato"
               className="ml-1 inline-flex h-10 items-center rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground shadow-[0_6px_16px_-8px_rgb(255_169_77/0.9)] transition-colors hover:bg-primary-hover"
             >
-              <span className="sm:hidden">Feedback</span>
-              <span className="hidden sm:inline">Dar feedback</span>
+              Quero testar
             </Link>
             <button
               type="button"

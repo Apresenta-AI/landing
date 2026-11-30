@@ -22,6 +22,7 @@ export const HOME_CONTROLS: LabControl[] = [
   {
     key: 'historia',
     label: 'História (cosmos)',
+    default: 'cards',
     options: [
       { value: 'both', label: 'Passeio + cenas nos cartões' },
       { value: 'tour', label: 'Só o passeio por clique' },
