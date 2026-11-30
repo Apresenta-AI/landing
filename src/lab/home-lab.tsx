@@ -19,13 +19,15 @@ export const HOME_CONTROLS: LabControl[] = [
       { value: 'b', label: 'B · palavra girando (#29 + #43)' },
       { value: 'c', label: 'C · logo + chips + código (#64 + #62)' },
       { value: 'd', label: 'D · slides passando pelo logo (#64)' },
+      { value: 'e', label: 'E · janela 3D + avisos (ADT Studio)' },
+      { value: 'f', label: 'F · palco com a plateia em arco' },
     ],
   },
   {
     key: 'features',
     label: 'Recursos',
     options: [
-      { value: 'a', label: 'A · histórias' },
+      { value: 'a', label: 'A · histórias — escolhida' },
       { value: 'b', label: 'B · cartas em leque (#21)' },
       { value: 'c', label: 'C · carrossel jogável (#10)' },
     ],
@@ -33,14 +35,15 @@ export const HOME_CONTROLS: LabControl[] = [
   {
     key: 'audiences',
     label: 'Públicos',
+    default: 'b',
     options: [
-      { value: 'a', label: 'A · sem seção (atual)' },
-      { value: 'b', label: 'B · cartas empilhadas (#102)' },
+      { value: 'a', label: 'A · sem seção' },
+      { value: 'b', label: 'B · cartas empilhadas (#102) — escolhida' },
     ],
   },
 ]
 
-const DEFAULTS: LabValues = Object.fromEntries(HOME_CONTROLS.map((c) => [c.key, c.options[0].value]))
+const DEFAULTS: LabValues = Object.fromEntries(HOME_CONTROLS.map((c) => [c.key, c.default ?? c.options[0].value]))
 
 /** Valores das variantes: da URL em desenvolvimento, sempre A em produção. */
 export function useHomeVariants(): LabValues {

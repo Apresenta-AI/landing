@@ -14,11 +14,12 @@ import { Contact } from '@/components/landing/contact'
 import { Team } from '@/components/sections/team'
 import { HeroB, HeroC } from '@/components/landing/variants/hero'
 import { HeroD } from '@/components/landing/variants/hero-d'
+import { HeroE, HeroF } from '@/components/landing/variants/hero-ef'
 import { FeaturesB, FeaturesC } from '@/components/landing/variants/features'
 import { AudiencesB } from '@/components/landing/variants/audiences'
 import { HomeLabToolbar, useHomeVariants } from '@/lab/home-lab'
 
-const HEROES = { a: Hero, b: HeroB, c: HeroC, d: HeroD }
+const HEROES = { a: Hero, b: HeroB, c: HeroC, d: HeroD, e: HeroE, f: HeroF }
 const FEATURES = { a: AudienceFeatures, b: FeaturesB, c: FeaturesC }
 
 export function Home() {

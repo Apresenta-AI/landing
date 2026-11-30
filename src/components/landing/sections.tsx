@@ -1,7 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import {
+  Accessibility,
   ArrowRight,
   ArrowUpRight,
+  Check,
+  Hand,
+  MessageCircleQuestion,
+  SlidersHorizontal,
   ChevronDown,
   Globe2,
   LayoutGrid,
@@ -388,46 +393,121 @@ export function Bento() {
 
 /* ─── 6 · Para quem assiste ────────────────────────────────────────────── */
 
+/** Título de seção no estilo ADT Studio: pílula, título grande e justo, segunda frase em destaque. */
+export function SectionTitle({
+  id,
+  eyebrow,
+  title,
+  accent,
+  lead,
+  center = false,
+}: {
+  id: string
+  eyebrow: string
+  title: string
+  accent?: string
+  lead?: string
+  center?: boolean
+}) {
+  return (
+    <div className={cn(center ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl')}>
+      <p className="inline-flex rounded-full bg-fill-lilac px-3.5 py-1.5 text-[13px] font-bold tracking-[0.12em] text-link uppercase">
+        {eyebrow}
+      </p>
+      <h2 id={id} className="mt-5 text-4xl leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-[3.5rem]">
+        {title}
+        {accent && (
+          <>
+            {' '}
+            <span className="text-link">{accent}</span>
+          </>
+        )}
+      </h2>
+      {lead && <p className="mt-5 text-lg text-muted-foreground text-pretty sm:text-xl">{lead}</p>}
+    </div>
+  )
+}
+
+const STORY_ICONS: Record<string, typeof MessageCircleQuestion> = {
+  perguntas: MessageCircleQuestion,
+  sinais: Hand,
+  ajustes: SlidersHorizontal,
+  acessivel: Accessibility,
+}
+const STORY_CHIPS: Record<string, string> = {
+  perguntas: 'Só o professor vê',
+  sinais: 'Explicar mais devagar: 2',
+  ajustes: 'Fundo creme e leitura facilitada',
+  acessivel: 'Leitor de tela e baixa visão',
+}
+
 export function AudienceFeatures() {
   return (
     <Section id="para-quem-assiste" labelledBy="aud-title">
-      <div className="mx-auto max-w-3xl text-center">
-        <Eyebrow>{audienceFeatures.eyebrow}</Eyebrow>
-        <h2 id="aud-title" className="mt-4 text-3xl text-balance sm:text-[2.6rem] sm:leading-[1.1]">
-          {audienceFeatures.title}
-        </h2>
-        <p className="mt-4 text-lg text-muted-foreground text-pretty">{audienceFeatures.lead}</p>
-      </div>
-      <div className="mt-16 grid gap-20 sm:gap-28">
-        {audienceFeatures.items.map((f, i) => (
-          <article key={f.id} aria-labelledby={`feat-${f.id}`} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className={cn(i % 2 === 1 && 'lg:order-2')}>
-              <Eyebrow>{f.eyebrow}</Eyebrow>
-              <h3 id={`feat-${f.id}`} className="mt-3 text-2xl text-balance sm:text-[2rem] sm:leading-[1.15]">
-                {f.title}
-              </h3>
-              <p className="mt-4 text-lg text-muted-foreground">{f.body}</p>
-              <ul className="mt-6 grid gap-3">
-                {f.points.map((p) => (
-                  <li key={p} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
-                    <span>{p}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className={cn('relative flex items-end justify-center gap-4 overflow-hidden rounded-[1.75rem] px-6 pt-10 pb-0 sm:gap-8 sm:px-10', f.fill)}>
-              {f.shots.map((s, j) => (
-                <Phone
-                  key={s.src}
-                  src={s.src}
-                  alt={s.alt}
-                  className={cn('w-[64%] max-w-[16rem] translate-y-8 lg:w-[44%] lg:max-w-[15rem]', j === 1 && 'hidden lg:mb-14 lg:block')}
-                />
-              ))}
-            </div>
-          </article>
-        ))}
+      <SectionTitle
+        id="aud-title"
+        center
+        eyebrow={audienceFeatures.eyebrow}
+        title="Cada pessoa participa"
+        accent="do jeito que consegue."
+        lead={audienceFeatures.lead}
+      />
+      <div className="mt-20 grid gap-24 sm:gap-32">
+        {audienceFeatures.items.map((f, i) => {
+          const Icon = STORY_ICONS[f.id] ?? Sparkle
+          return (
+            <article key={f.id} aria-labelledby={`feat-${f.id}`} className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
+              <div className={cn(i % 2 === 1 && 'lg:order-2')}>
+                <div className="flex items-center gap-3">
+                  <span className={cn('grid size-11 place-items-center rounded-xl text-foreground', f.fill)}>
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <p className="text-[13px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{f.eyebrow}</p>
+                </div>
+                <h3 id={`feat-${f.id}`} className="mt-5 text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance sm:text-[2.5rem]">
+                  {f.title}
+                </h3>
+                <p className="mt-5 text-lg text-muted-foreground">{f.body}</p>
+                <ul className="mt-7 grid gap-3.5">
+                  {f.points.map((p) => (
+                    <li key={p} className="flex gap-3">
+                      <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-fill-lilac text-link">
+                        <Check className="size-3.5" strokeWidth={3} />
+                      </span>
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div
+                className={cn(
+                  'relative isolate overflow-hidden rounded-[2rem] border border-border bg-card px-6 pt-12 shadow-card sm:px-12',
+                  i % 2 === 1 && 'lg:order-1',
+                )}
+              >
+                <div aria-hidden="true" className={cn('absolute inset-x-0 bottom-0 -z-10 h-2/3', f.fill)} />
+                <div aria-hidden="true" className="absolute inset-0 -z-10 [background-image:radial-gradient(var(--grid-color)_1.2px,transparent_1.2px)] [background-size:18px_18px]" />
+                <p className="absolute top-5 left-5 z-10 inline-flex items-center gap-2 rounded-full bg-band px-3 py-1.5 text-[13px] font-semibold text-band-foreground">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+                  {STORY_CHIPS[f.id]}
+                </p>
+                <div className="flex items-end justify-center">
+                  {f.shots.map((s, j) => (
+                    <Phone
+                      key={s.src}
+                      src={s.src}
+                      alt={s.alt}
+                      className={cn(
+                        'w-[62%] max-w-[15rem] translate-y-10',
+                        j === 0 ? 'z-10 lg:w-[46%] lg:-rotate-2' : 'hidden lg:-ml-8 lg:mb-6 lg:block lg:w-[42%] lg:rotate-3',
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </Section>
   )

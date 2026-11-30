@@ -20,7 +20,7 @@ export function ThemeToggle() {
 
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="icon"
       aria-label="Alternar tema claro/escuro"
       onClick={() => setDark((d) => !d)}

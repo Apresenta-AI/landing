@@ -1,20 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Github, Menu, MessageCircle, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Github, Menu, X } from 'lucide-react'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Wordmark } from '@/components/logo'
+import { Logo } from '@/components/logo'
 import { cn } from '@/lib/utils'
 import { site } from '@/content'
 
+/**
+ * Barra do topo no estilo do site do ADT Studio: largura total, 72px, transparente
+ * sobre o hero e branca com desfoque e linha fina depois de rolar. Some ao rolar
+ * para baixo e volta ao rolar para cima (nunca some com foco dentro dela).
+ */
 export function Header() {
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const repoUrl = `https://github.com/${site.repo.owner}/${site.repo.name}`
+  const ref = useRef<HTMLElement>(null)
+  const orgUrl = `https://github.com/${site.repo.owner}`
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 8)
+      const focusInside = ref.current?.contains(document.activeElement)
+      if (y > 240 && y > last + 4 && !focusInside) setHidden(true)
+      else if (y < last - 4 || y <= 240) setHidden(false)
+      last = y
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -22,86 +36,84 @@ export function Header() {
 
   useEffect(() => setOpen(false), [pathname])
 
-  const isActive = (to: string) => !to.includes('#') && to !== '/' && pathname === to
-
+  const solid = scrolled || open
   return (
-    <header className="fixed inset-x-0 top-0 z-50 pt-3 sm:px-4 sm:pt-4">
-      <div className="container-page">
-        {/* floating island */}
-        <div
-          className={cn(
-            'flex h-14 items-center gap-2 rounded-2xl border px-2 transition-all duration-300 sm:gap-3 sm:px-4',
-            scrolled || open
-              ? 'border-border bg-background/80 shadow-lg shadow-black/[0.03] backdrop-blur-xl'
-              : 'border-border/60 bg-background/50 backdrop-blur-md',
-          )}
-        >
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Apresenta.ai, início">
-            <Wordmark className="text-[1.02rem]" />
+    <header
+      ref={ref}
+      onFocusCapture={() => setHidden(false)}
+      className={cn(
+        'fixed inset-x-0 top-0 z-50 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none',
+        hidden && !open ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100',
+      )}
+    >
+      <div
+        className={cn(
+          'border-b transition-[background-color,border-color] duration-300 motion-reduce:transition-none',
+          solid ? 'border-border bg-background/85 backdrop-blur-xl' : 'border-transparent bg-transparent',
+        )}
+      >
+        <div className="mx-auto flex h-[72px] max-w-[75rem] items-center px-5 sm:px-8">
+          <Link to="/" aria-label="Apresenta.ai, início" className="mr-8 flex shrink-0 items-center gap-2.5 rounded-full">
+            <Logo className="size-8" />
+            <span className="font-display text-[19px] font-extrabold tracking-tight text-foreground">
+              Apresenta<span className="text-brand">.ai</span>
+            </span>
           </Link>
 
-          <nav className="hidden flex-1 items-center justify-center gap-0.5 md:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-0.5 md:flex">
             {site.nav.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
-                className={cn(
-                  'rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
-                  isActive(n.to)
-                    ? 'bg-accent text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
-                )}
+                className="inline-flex h-10 items-center rounded-full px-3.5 text-[15px] font-bold text-foreground transition-colors hover:text-link"
               >
                 {n.label}
               </Link>
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 md:ml-0">
+          <div className="ml-auto flex items-center gap-1">
+            <a
+              href={orgUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden h-10 items-center gap-2 rounded-full px-3 text-[15px] font-bold text-foreground transition-colors hover:bg-muted sm:inline-flex"
+            >
+              <Github className="size-[18px]" aria-hidden="true" />
+              GitHub
+              <span className="sr-only"> (nova aba)</span>
+            </a>
             <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild aria-label="GitHub" className="hidden sm:inline-flex">
-              <a href={repoUrl} target="_blank" rel="noopener noreferrer">
-                <Github className="size-4.5" />
-              </a>
-            </Button>
-            <Button asChild size="sm" className="h-10 rounded-full bg-primary px-3.5 font-bold sm:px-4 text-primary-foreground hover:bg-primary-hover">
-              <Link to="/#contato">
-                <MessageCircle className="hidden size-4 sm:block" aria-hidden="true" />
-                <span className="sm:hidden">Feedback</span>
-                <span className="hidden sm:inline">Dar feedback</span>
-              </Link>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
+            <Link
+              to="/#contato"
+              className="ml-1 inline-flex h-10 items-center rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground shadow-[0_6px_16px_-8px_rgb(255_169_77/0.9)] transition-colors hover:bg-primary-hover"
+            >
+              <span className="sm:hidden">Feedback</span>
+              <span className="hidden sm:inline">Dar feedback</span>
+            </Link>
+            <button
+              type="button"
+              className="ml-1 inline-flex size-10 items-center justify-center rounded-full hover:bg-muted md:hidden"
               aria-label="Menu"
               aria-expanded={open}
+              aria-controls="menu-celular"
               onClick={() => setOpen((o) => !o)}
             >
-              {open ? <X className="size-4.5" /> : <Menu className="size-4.5" />}
-            </Button>
+              {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            </button>
           </div>
         </div>
 
-        {/* mobile menu — floating panel */}
         {open && (
-          <nav className="mt-2 flex flex-col gap-1 rounded-2xl border border-border bg-background/90 p-2 shadow-lg backdrop-blur-xl md:hidden">
+          <nav id="menu-celular" aria-label="Principal" className="border-t border-border px-5 pt-2 pb-4 md:hidden">
             {site.nav.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                className={cn(
-                  'rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
-                  isActive(n.to)
-                    ? 'bg-accent text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
-                )}
-              >
+              <Link key={n.to} to={n.to} className="flex min-h-12 items-center text-[17px] font-bold text-foreground">
                 {n.label}
               </Link>
             ))}
-
+            <a href={orgUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-2 text-[17px] font-bold text-foreground">
+              <Github className="size-5" aria-hidden="true" /> GitHub
+            </a>
           </nav>
         )}
       </div>
