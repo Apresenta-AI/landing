@@ -19,6 +19,9 @@ import { cn } from '@/lib/utils'
 import { deckUrl, examples, faq, hero, numbers } from '@/content/landing'
 import { ContactForm, Faq } from '@/components/landing/contact'
 import { Space, Stars } from './space'
+import { HistoriaTour, RoomStill } from './historia'
+import { useHomeVariants } from '@/lab/home-lab'
+import type { RoomId } from '@/components/landing/story/data'
 
 /*
  * Página inicial "cosmos": estrutura no estilo da Gamma (hero centralizado com faixa de slides,
@@ -332,25 +335,28 @@ function Features() {
 const AUDIENCES = [
   {
     tag: 'Sala de aula',
+    room: 'sala' as RoomId,
     title: 'Toda a turma participando.',
     body: 'Enquetes para começar a conversa, perguntas sem exposição e cada aluno lendo do jeito que precisa.',
     img: 'assets/decks/oficina-capa.jpg',
   },
   {
     tag: 'Palestras e eventos',
+    room: 'teatro' as RoomId,
     title: 'Plateia grande, perto do slide.',
     body: 'Quem está no fundo acompanha no celular, no idioma que escolher, e você recebe as perguntas sem microfone.',
     img: 'assets/decks/dlw-capa.jpg',
   },
   {
     tag: 'Empresas e treinamentos',
+    room: 'empresa' as RoomId,
     title: 'Ouvir a equipe sem parar a reunião.',
     body: 'Enquetes, mural e perguntas sem o nome de quem perguntou, para quem não falaria em voz alta.',
     img: 'assets/decks/electron-enquete.jpg',
   },
 ]
 
-function Audiences() {
+function Audiences({ scenes }: { scenes: boolean }) {
   return (
     <section id="para-quem" aria-labelledby="para-quem-title" className="scroll-mt-16 py-24 sm:py-32">
       <div className="container-page">
@@ -360,10 +366,14 @@ function Audiences() {
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {AUDIENCES.map((a) => (
             <article key={a.tag} className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-[0_1px_2px_rgb(30_20_60/0.05),0_12px_28px_-10px_rgb(30_20_60/0.12)]">
-              <div className="space-deep relative isolate overflow-hidden px-6 pt-6">
-                <Space variant="band" stars={20} className="-z-10" />
-                <img src={asset(a.img)} alt="" loading="lazy" className="aspect-video w-full rounded-t-xl object-cover object-top shadow-2xl ring-1 ring-white/10 transition-transform duration-300 group-hover:-translate-y-1" />
-              </div>
+              {scenes ? (
+                <RoomStill room={a.room} className="aspect-[16/10] w-full border-b border-border" />
+              ) : (
+                <div className="space-deep relative isolate overflow-hidden px-6 pt-6">
+                  <Space variant="band" stars={20} className="-z-10" />
+                  <img src={asset(a.img)} alt="" loading="lazy" className="aspect-video w-full rounded-t-xl object-cover object-top shadow-2xl ring-1 ring-white/10 transition-transform duration-300 group-hover:-translate-y-1" />
+                </div>
+              )}
               <div className="p-7">
                 <Pill>{a.tag}</Pill>
                 <h3 className="mt-3 text-[1.5rem] leading-tight font-semibold tracking-[-0.03em]">{a.title}</h3>
@@ -490,11 +500,13 @@ function FinalCta() {
 
 export function CosmosHome() {
   const [still, setStill] = useState(false)
+  const v = useHomeVariants()
   return (
     <div className="cosmos" data-still={still ? '' : undefined}>
       <Hero still={still} onToggle={() => setStill((s) => !s)} />
       <Features />
-      <Audiences />
+      {(v.historia === 'both' || v.historia === 'tour') && <HistoriaTour />}
+      <Audiences scenes={v.historia === 'both' || v.historia === 'cards'} />
       <Examples />
       <FaqBlock />
       <FinalCta />

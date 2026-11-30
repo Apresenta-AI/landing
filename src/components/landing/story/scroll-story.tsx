@@ -238,7 +238,7 @@ export function StillFrame({ room, m, st, cam, mobile, className }: { room: Room
 
 /* ---------------------------------------------------------------- legendas */
 
-function ZoomDialog({ shot, onClose }: { shot: Shot | null; onClose: () => void }) {
+export function ZoomDialog({ shot, onClose }: { shot: Shot | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -269,7 +269,7 @@ function ZoomDialog({ shot, onClose }: { shot: Shot | null; onClose: () => void 
   )
 }
 
-function PhoneFig({ shot, onZoom, className }: { shot: Shot; onZoom: (s: Shot) => void; className?: string }) {
+export function PhoneFig({ shot, onZoom, className }: { shot: Shot; onZoom: (s: Shot) => void; className?: string }) {
   return (
     <figure className={cn('flex w-[168px] shrink-0 flex-col items-center gap-2 [@media(max-height:960px)]:w-[136px]', className)}>
       <figcaption className="max-w-[16rem] rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[12px] leading-4 font-semibold whitespace-nowrap text-foreground">

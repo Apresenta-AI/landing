@@ -20,6 +20,16 @@ export const HOME_CONTROLS: LabControl[] = [
     ],
   },
   {
+    key: 'historia',
+    label: 'História (cosmos)',
+    options: [
+      { value: 'both', label: 'Passeio + cenas nos cartões' },
+      { value: 'tour', label: 'Só o passeio por clique' },
+      { value: 'cards', label: 'Só cenas nos cartões' },
+      { value: 'none', label: 'Sem a história' },
+    ],
+  },
+  {
     key: 'hero',
     label: 'Hero',
     cycle: true,
