@@ -4,72 +4,89 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ════════════════════════════════════════════════════════════════════════
-   Apresenta.ai — tema do site. Educacional e profissional: papel quente,
-   tinta azul-petróleo escura, um destaque (teal) e o ponto coral da marca
-   (só em ícones, pontos e texto grande: não passa AA em texto pequeno).
-   Trocar a marca = trocar só estes tokens. Nomes do shadcn para os ui/.
+   Apresenta.ai — tema "Daylight" (guia em .context/landing-redesign/guide.md).
+   Tinta azul-marinho no texto, o laranja do logo nas ações (sempre com rótulo
+   escuro), os tons pastel das camadas do logo como fundos. Laranja como texto
+   só em --orange-ink. Nomes do shadcn para os componentes ui/.
 ════════════════════════════════════════════════════════════════════════ */
 :root {
-  --background: #fbfaf7;
-  --foreground: #14212b;
+  --background: #fbfaf8;
+  --foreground: #1b2240;
   --card: #ffffff;
-  --card-foreground: #14212b;
+  --card-foreground: #1b2240;
   --popover: #ffffff;
-  --popover-foreground: #14212b;
-  --primary: #0b6e6e;
-  --primary-foreground: #ffffff;
-  --secondary: #f1efe9;
-  --secondary-foreground: #14212b;
-  --muted: #f1efe9;
-  --muted-foreground: #4b5a66;
-  --accent: #e3f1ef;
-  --accent-foreground: #0a5a5a;
+  --popover-foreground: #1b2240;
+  --primary: #ffa94d;
+  --primary-hover: #ff9a2e;
+  --primary-foreground: #1b2240;
+  --secondary: #f4f2fa;
+  --secondary-foreground: #1b2240;
+  --muted: #f4f2fa;
+  --muted-foreground: #535a73;
+  --accent: #ece7ff;
+  --accent-foreground: #1b2240;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --border: #e2ded5;
-  --input: #cfcac0;
-  --ring: #0b6e6e;
+  --border: #e7e3ee;
+  --input: #7a8099;
+  --ring: #5b4bc4;
 
-  --brand: #0b6e6e;
-  --spark: #f06a3b;
-  --spark-ink: #b33f16;
-  --paper-2: #f4f1ea;
+  --brand: #b4530a; /* orange-ink: laranja como texto */
+  --link: #5b4bc4;
+  --sparkle: #ffd36b;
+  --band: #1b2240;
+  --band-foreground: #ffffff;
+  --paper-2: #f4f2fa;
+  --fill-lilac: #ece7ff;
+  --fill-cyan: #dff3fa;
+  --fill-pink: #fde6ee;
+  --fill-peach: #ffebd6;
+  --shadow-card: 0 1px 2px rgb(27 34 64 / 0.06), 0 12px 32px -16px rgb(27 34 64 / 0.18);
+  --shadow-device: 0 30px 60px -24px rgb(91 75 196 / 0.3);
 
-  --radius: 0.9rem;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --radius: 1rem;
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --grid-color: rgb(20 33 43 / 0.05);
+  --grid-color: rgb(27 34 64 / 0.05);
 }
 
 .dark {
-  --background: #0f1a21;
-  --foreground: #eef3f4;
-  --card: #15232c;
-  --card-foreground: #eef3f4;
-  --popover: #15232c;
-  --popover-foreground: #eef3f4;
-  --primary: #4cc9b8;
-  --primary-foreground: #0f1a21;
-  --secondary: #1c2c36;
-  --secondary-foreground: #eef3f4;
-  --muted: #1c2c36;
-  --muted-foreground: #a6b5bd;
-  --accent: #173a3c;
-  --accent-foreground: #9fe6db;
+  --background: #12142a;
+  --foreground: #f1f0fa;
+  --card: #1b1e38;
+  --card-foreground: #f1f0fa;
+  --popover: #1b1e38;
+  --popover-foreground: #f1f0fa;
+  --primary: #ffb866;
+  --primary-hover: #ffc680;
+  --primary-foreground: #12142a;
+  --secondary: #232746;
+  --secondary-foreground: #f1f0fa;
+  --muted: #232746;
+  --muted-foreground: #adb1c8;
+  --accent: #2a2550;
+  --accent-foreground: #f1f0fa;
   --destructive: #ff8a80;
-  --destructive-foreground: #0f1a21;
-  --border: #263842;
-  --input: #344954;
-  --ring: #4cc9b8;
+  --destructive-foreground: #12142a;
+  --border: #2e3254;
+  --input: #6e7393;
+  --ring: #b8acff;
 
-  --brand: #4cc9b8;
-  --spark: #ff8a5c;
-  --spark-ink: #ff9c74;
-  --paper-2: #132029;
+  --brand: #ffb866;
+  --link: #b8acff;
+  --band: #0b0d1e;
+  --band-foreground: #f1f0fa;
+  --paper-2: #232746;
+  --fill-lilac: #2a2550;
+  --fill-cyan: #16323d;
+  --fill-pink: #3a2233;
+  --fill-peach: #3a2a1c;
+  --shadow-card: 0 0 0 1px #2e3254;
+  --shadow-device: 0 0 0 1px #2e3254;
 
-  --grid-color: rgb(238 243 244 / 0.04);
+  --grid-color: rgb(241 240 250 / 0.04);
 }
 
 @theme inline {
@@ -94,9 +111,18 @@
   --color-ring: var(--ring);
 
   --color-brand: var(--brand);
-  --color-spark: var(--spark);
-  --color-spark-ink: var(--spark-ink);
+  --color-link: var(--link);
+  --color-sparkle: var(--sparkle);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-paper-2: var(--paper-2);
+  --color-fill-lilac: var(--fill-lilac);
+  --color-fill-cyan: var(--fill-cyan);
+  --color-fill-pink: var(--fill-pink);
+  --color-fill-peach: var(--fill-peach);
+  --shadow-card: var(--shadow-card);
+  --shadow-device: var(--shadow-device);
 
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
@@ -152,14 +178,22 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    letter-spacing: -0.005em;
+    letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     font-weight: 700;
+  }
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   ::selection {
     background: color-mix(in srgb, var(--primary) 25%, transparent);
@@ -174,7 +208,7 @@
 }
 
 @utility container-page {
-  width: min(76rem, 100% - 3rem);
+  width: min(75rem, 100% - 2.5rem);
   margin-inline: auto;
 }
 
@@ -195,4 +229,14 @@
   to {
     --bb-angle: 360deg;
   }
+}
+
+/* Marca-texto pêssego atrás de uma palavra do título (Teachable). */
+@utility marker {
+  background-image: linear-gradient(transparent 58%, var(--fill-peach) 58%, var(--fill-peach) 92%, transparent 92%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.dark .marker {
+  background-image: linear-gradient(transparent 58%, #6b4a24 58%, #6b4a24 92%, transparent 92%);
 }

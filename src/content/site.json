@@ -27,10 +27,6 @@
   },
   "nav": [
     {
-      "label": "O problema",
-      "to": "/#problema"
-    },
-    {
       "label": "Como funciona",
       "to": "/#como-funciona"
     },
@@ -39,12 +35,12 @@
       "to": "/#recursos"
     },
     {
-      "label": "Exemplos",
-      "to": "/#exemplos"
+      "label": "Acessibilidade",
+      "to": "/#para-quem-assiste"
     },
     {
-      "label": "Contato",
-      "to": "/#contato"
+      "label": "Exemplos",
+      "to": "/#exemplos"
     }
   ],
   "stats": [

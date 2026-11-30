@@ -77,7 +77,7 @@ export function Team() {
                       href={active.html_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-primary hover:underline"
+                      className="text-sm font-medium text-link hover:underline"
                     >
                       @{active.login}
                     </a>
@@ -106,7 +106,7 @@ export function Team() {
                     href={active.html_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-medium text-primary transition-colors hover:bg-primary/20"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-medium text-link transition-colors hover:bg-primary/20"
                   >
                     <ExternalLink className="size-3.5" />
                     Ver no GitHub

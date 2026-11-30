@@ -1,4 +1,15 @@
-import { Hero, Problem, HowItWorks, Screens, Audiences, Examples, Numbers } from '@/components/landing/sections'
+import {
+  Hero,
+  Proof,
+  Problem,
+  HowItWorks,
+  Bento,
+  AudienceFeatures,
+  PresenterFeatures,
+  Activities,
+  Examples,
+  Numbers,
+} from '@/components/landing/sections'
 import { Contact } from '@/components/landing/contact'
 import { Team } from '@/components/sections/team'
 
@@ -6,10 +17,13 @@ export function Home() {
   return (
     <>
       <Hero />
+      <Proof />
       <Problem />
       <HowItWorks />
-      <Screens />
-      <Audiences />
+      <Bento />
+      <AudienceFeatures />
+      <PresenterFeatures />
+      <Activities />
       <Examples />
       <Numbers />
       <Contact />

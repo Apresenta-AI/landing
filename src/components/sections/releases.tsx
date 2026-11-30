@@ -44,7 +44,7 @@ export function Releases() {
                 href={`${repoUrl}/releases`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-link hover:underline"
               >
                 GitHub Releases
               </a>
@@ -74,7 +74,7 @@ export function Releases() {
                 >
                   <AccordionTrigger className="px-5">
                     <span className="flex flex-1 flex-wrap items-center gap-3">
-                      <span className="font-mono text-base font-semibold text-primary">
+                      <span className="font-mono text-base font-semibold text-link">
                         {r.tag_name}
                       </span>
                       <Badge variant={r.prerelease ? 'warning' : 'success'}>

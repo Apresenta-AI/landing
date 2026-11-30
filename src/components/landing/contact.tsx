@@ -1,14 +1,14 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { CheckCircle2, Loader2 } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { contact, RUNTIME_URL } from '@/content/landing'
+import { contact, faq, RUNTIME_URL } from '@/content/landing'
 import { cn } from '@/lib/utils'
 import { Eyebrow, Section } from './sections'
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string }
 
 const field =
-  'w-full rounded-xl border border-input bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring'
+  'min-h-12 w-full rounded-[0.875rem] border border-input bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring'
 
 function Choice({
   name,
@@ -31,7 +31,7 @@ function Choice({
           <label
             key={o.id}
             className={cn(
-              'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
+              'inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 py-2 text-[0.95rem] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
               value === o.id
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-input bg-background hover:bg-muted',
@@ -107,28 +107,34 @@ export function Contact() {
   }
 
   return (
-    <Section id="contato" labelledBy="contato-title">
-      <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-        <div>
-          <Eyebrow>{contact.eyebrow}</Eyebrow>
-          <h2 id="contato-title" className="mt-4 text-3xl text-balance sm:text-4xl">
-            {contact.title}
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">{contact.lead}</p>
+    <Section id="contato" labelledBy="contato-title" className="bg-paper-2">
+      <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+        <div className="contents lg:block">
+          <div className="order-1">
+            <Eyebrow>{contact.eyebrow}</Eyebrow>
+            <h2 id="contato-title" className="mt-4 text-3xl text-balance sm:text-[2.6rem] sm:leading-[1.1]">
+              {contact.titleLead} <span className="marker">{contact.titleMarked}</span>.
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">{contact.lead}</p>
+          </div>
+          <Faq />
           {contact.direct && (
-            <p className="mt-8">
+            <p className="order-4 lg:mt-8">
               {contact.direct.label}{' '}
-              <a href={contact.direct.href} className="font-semibold text-primary underline underline-offset-4">
+              <a href={contact.direct.href} className="font-semibold text-link underline underline-offset-4">
                 {contact.direct.text}
               </a>
             </p>
           )}
         </div>
 
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+        <div className="relative isolate order-2 lg:order-none">
+          <div aria-hidden="true" className="absolute inset-0 translate-x-[-12px] translate-y-[12px] rounded-[1.75rem] bg-fill-lilac" />
+          <div aria-hidden="true" className="absolute inset-0 -z-0 translate-x-[-24px] translate-y-[24px] rounded-[1.75rem] bg-gradient-to-br from-fill-cyan to-fill-pink" style={{ zIndex: -1 }} />
+        <div className="relative rounded-[1.75rem] bg-card p-6 shadow-card sm:p-9">
           {status.kind === 'sent' ? (
             <div className="flex flex-col items-start gap-4 py-8">
-              <CheckCircle2 className="size-10 text-primary" aria-hidden="true" />
+              <CheckCircle2 className="size-10 text-link" aria-hidden="true" />
               <p ref={statusRef} tabIndex={-1} role="status" className="text-xl font-semibold focus:outline-none">
                 {contact.success}
               </p>
@@ -180,14 +186,14 @@ export function Contact() {
                   type="checkbox"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
+                  className="mt-0.5 size-5 shrink-0 accent-[var(--link)]"
                 />
                 <span>{contact.consent}</span>
               </label>
               <div className="flex flex-wrap items-center gap-4">
-                <Button type="submit" size="lg" className="rounded-full px-8" disabled={status.kind === 'sending'}>
+                <Button type="submit" size="lg" className="h-12 rounded-full bg-primary px-8 text-base font-bold text-primary-foreground hover:bg-primary-hover" disabled={status.kind === 'sending'}>
                   {status.kind === 'sending' && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-                  {status.kind === 'sending' ? 'Enviando…' : 'Enviar'}
+                  {status.kind === 'sending' ? 'Enviando…' : contact.submit}
                 </Button>
                 <p
                   ref={statusRef}
@@ -201,7 +207,36 @@ export function Contact() {
             </form>
           )}
         </div>
+        </div>
       </div>
     </Section>
+  )
+}
+
+function Faq() {
+  const [open, setOpen] = useState<number | null>(null)
+  return (
+    <div className="order-3 lg:mt-12">
+      <h3 className="text-lg">Perguntas frequentes</h3>
+      <ul className="mt-4 divide-y divide-border border-y border-border">
+        {faq.map((f, i) => (
+          <li key={f.q}>
+            <button
+              type="button"
+              aria-expanded={open === i}
+              aria-controls={`faq-${i}`}
+              onClick={() => setOpen(open === i ? null : i)}
+              className="flex min-h-12 w-full items-center gap-4 py-4 text-left font-semibold"
+            >
+              <span className="flex-1">{f.q}</span>
+              <ChevronDown className={cn('size-5 shrink-0 transition-transform', open === i && 'rotate-180')} aria-hidden="true" />
+            </button>
+            <p id={`faq-${i}`} hidden={open !== i} className="pb-5 text-muted-foreground">
+              {f.a}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

@@ -15,7 +15,7 @@ export function Footer() {
             <Link to="/" className="flex items-center gap-2 font-semibold">
               <Logo className="size-7" />
               <span>
-                Apresenta<span className="text-spark">.</span><span className="text-brand">ai</span>
+                Apresenta<span className="text-brand">.ai</span>
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
@@ -31,7 +31,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm">
               {site.nav.map((n) => (
                 <li key={n.to}>
-                  <Link to={n.to} className="text-foreground/80 hover:text-primary">
+                  <Link to={n.to} className="text-foreground/80 hover:text-link">
                     {n.label}
                   </Link>
                 </li>
@@ -45,27 +45,27 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/download" className="text-foreground/80 hover:text-primary">
+                <Link to="/download" className="text-foreground/80 hover:text-link">
                   Baixar o app (beta)
                 </Link>
               </li>
               <li>
-                <a href={repoUrl} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-primary">
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-link">
                   Repositório no GitHub
                 </a>
               </li>
               <li>
-                <a href={asset('tecnica/')} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-primary">
+                <a href={asset('tecnica/')} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-link">
                   Documentação técnica
                 </a>
               </li>
               <li>
-                <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-primary">
+                <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-link">
                   Todos os releases
                 </a>
               </li>
               <li>
-                <Link to="/#equipe" className="text-foreground/80 hover:text-primary">
+                <Link to="/#equipe" className="text-foreground/80 hover:text-link">
                   Equipe
                 </Link>
               </li>

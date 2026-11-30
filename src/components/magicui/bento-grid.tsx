@@ -55,7 +55,7 @@ export function BentoCard({
     >
       <div>{background}</div>
       <div className="pointer-events-none z-10 flex transform-gpu flex-col gap-1.5 p-6 transition-all duration-300 group-hover:-translate-y-10">
-        <Icon className="size-9 text-primary transition-all duration-300 ease-in-out group-hover:scale-90" />
+        <Icon className="size-9 text-link transition-all duration-300 ease-in-out group-hover:scale-90" />
         <h3 className="text-lg font-semibold text-card-foreground">{name}</h3>
         <p className="max-w-xl text-sm text-muted-foreground">{description}</p>
       </div>

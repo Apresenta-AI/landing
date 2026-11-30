@@ -59,15 +59,15 @@ export function Header() {
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild aria-label="GitHub">
+            <Button variant="ghost" size="icon" asChild aria-label="GitHub" className="hidden sm:inline-flex">
               <a href={repoUrl} target="_blank" rel="noopener noreferrer">
                 <Github className="size-4.5" />
               </a>
             </Button>
-            <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
+            <Button asChild size="sm" className="h-10 rounded-full bg-primary px-4 font-bold text-primary-foreground hover:bg-primary-hover">
               <Link to="/#contato">
                 <MessageCircle className="size-4" aria-hidden="true" />
-                Fale com a gente
+                Dar feedback
               </Link>
             </Button>
             <Button
@@ -100,12 +100,7 @@ export function Header() {
                 {n.label}
               </Link>
             ))}
-            <Button asChild className="mt-1 rounded-xl">
-              <Link to="/#contato">
-                <MessageCircle className="size-4" aria-hidden="true" />
-                Fale com a gente
-              </Link>
-            </Button>
+
           </nav>
         )}
       </div>
