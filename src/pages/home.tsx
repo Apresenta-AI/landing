@@ -12,22 +12,34 @@ import {
 } from '@/components/landing/sections'
 import { Contact } from '@/components/landing/contact'
 import { Team } from '@/components/sections/team'
+import { HeroB, HeroC } from '@/components/landing/variants/hero'
+import { FeaturesB, FeaturesC } from '@/components/landing/variants/features'
+import { AudiencesB } from '@/components/landing/variants/audiences'
+import { HomeLabToolbar, useHomeVariants } from '@/lab/home-lab'
+
+const HEROES = { a: Hero, b: HeroB, c: HeroC }
+const FEATURES = { a: AudienceFeatures, b: FeaturesB, c: FeaturesC }
 
 export function Home() {
+  const v = useHomeVariants()
+  const HeroV = HEROES[v.hero as keyof typeof HEROES] ?? Hero
+  const FeaturesV = FEATURES[v.features as keyof typeof FEATURES] ?? AudienceFeatures
   return (
     <>
-      <Hero />
+      <HeroV />
       <Proof />
       <Problem />
       <HowItWorks />
       <Bento />
-      <AudienceFeatures />
+      <FeaturesV />
       <PresenterFeatures />
+      {v.audiences === 'b' && <AudiencesB />}
       <Activities />
       <Examples />
       <Numbers />
       <Contact />
       <Team />
+      <HomeLabToolbar />
     </>
   )
 }
