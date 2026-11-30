@@ -78,10 +78,10 @@
       "id": "person-1",
       "source": "natural-haired-woman",
       "box": {
-        "x": 255,
-        "y": 580,
-        "w": 163,
-        "h": 250
+        "x": 254,
+        "y": 579,
+        "w": 164,
+        "h": 252
       },
       "phone": {
         "svgId": "phone-1",
@@ -122,7 +122,8 @@
       "hand": {
         "palmSvgId": "palm-1",
         "gripSvgId": "grip-1",
-        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
+        "note": "palm-N: palm + wrist behind the phone, bent to meet this forearm. grip-N: one-piece fingertips over the inner bezel + thumb on the outer edge (instance of Figma component \"hand\", Part=hold-front). Neither enters phoneScreen.",
+        "skin": "#88563E"
       }
     },
     {
@@ -131,9 +132,9 @@
       "source": "bearded-man-in-beanie",
       "box": {
         "x": 580,
-        "y": 540,
-        "w": 143,
-        "h": 221
+        "y": 539,
+        "w": 144,
+        "h": 222
       },
       "phone": {
         "svgId": "phone-2",
@@ -174,7 +175,8 @@
       "hand": {
         "palmSvgId": "palm-2",
         "gripSvgId": "grip-2",
-        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
+        "note": "palm-N: palm + wrist behind the phone, bent to meet this forearm. grip-N: one-piece fingertips over the inner bezel + thumb on the outer edge (instance of Figma component \"hand\", Part=hold-front). Neither enters phoneScreen.",
+        "skin": "#C58B67"
       }
     },
     {
@@ -183,9 +185,9 @@
       "source": "brazilian-woman",
       "box": {
         "x": 861,
-        "y": 540,
+        "y": 539,
         "w": 146,
-        "h": 220
+        "h": 222
       },
       "phone": {
         "svgId": "phone-3",
@@ -226,7 +228,8 @@
       "hand": {
         "palmSvgId": "palm-3",
         "gripSvgId": "grip-3",
-        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
+        "note": "palm-N: palm + wrist behind the phone, bent to meet this forearm. grip-N: one-piece fingertips over the inner bezel + thumb on the outer edge (instance of Figma component \"hand\", Part=hold-front). Neither enters phoneScreen.",
+        "skin": "#B97B56"
       }
     },
     {
@@ -234,10 +237,10 @@
       "id": "person-4",
       "source": "older-man-with-glasses",
       "box": {
-        "x": 1195,
-        "y": 580,
-        "w": 168,
-        "h": 250
+        "x": 1194,
+        "y": 579,
+        "w": 169,
+        "h": 252
       },
       "phone": {
         "svgId": "phone-4",
@@ -278,7 +281,8 @@
       "hand": {
         "palmSvgId": "palm-4",
         "gripSvgId": "grip-4",
-        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
+        "note": "palm-N: palm + wrist behind the phone, bent to meet this forearm. grip-N: one-piece fingertips over the inner bezel + thumb on the outer edge (instance of Figma component \"hand\", Part=hold-front). Neither enters phoneScreen.",
+        "skin": "#A46C4D"
       }
     }
   ],
