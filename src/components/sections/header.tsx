@@ -19,24 +19,27 @@ export function Header() {
   const ref = useRef<HTMLElement>(null)
   const orgUrl = `https://github.com/${site.repo.owner}`
 
+  // Na página inicial (história com rolagem) a barra fica sempre visível e sólida: o palco começa embaixo dela.
+  const pinned = pathname === '/'
+
   useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
       setScrolled(y > 8)
       const focusInside = ref.current?.contains(document.activeElement)
-      if (y > 240 && y > last + 4 && !focusInside) setHidden(true)
+      if (!pinned && y > 240 && y > last + 4 && !focusInside) setHidden(true)
       else if (y < last - 4 || y <= 240) setHidden(false)
       last = y
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [pinned])
 
   useEffect(() => setOpen(false), [pathname])
 
-  const solid = scrolled || open
+  const solid = scrolled || open || pinned
   return (
     <header
       ref={ref}

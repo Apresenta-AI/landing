@@ -18,6 +18,8 @@ import { HeroE, HeroF } from '@/components/landing/variants/hero-ef'
 import { HeroG } from '@/components/landing/variants/hero-g'
 import { FeaturesB, FeaturesC } from '@/components/landing/variants/features'
 import { AudiencesB } from '@/components/landing/variants/audiences'
+import { ScrollStory } from '@/components/landing/story/scroll-story'
+import { FaqSection, StoryEnding } from '@/components/landing/story/ending'
 import { HomeLabToolbar, useHomeVariants } from '@/lab/home-lab'
 
 const HEROES = { a: Hero, b: HeroB, c: HeroC, d: HeroD, e: HeroE, f: HeroF, g: HeroG }
@@ -27,6 +29,17 @@ export function Home() {
   const v = useHomeVariants()
   const HeroV = HEROES[v.hero as keyof typeof HEROES] ?? Hero
   const FeaturesV = FEATURES[v.features as keyof typeof FEATURES] ?? AudienceFeatures
+  if (v.page === 'story')
+    return (
+      <>
+        <ScrollStory />
+        <StoryEnding />
+        <Examples />
+        <FaqSection />
+        <Team />
+        <HomeLabToolbar />
+      </>
+    )
   return (
     <>
       <HeroV />

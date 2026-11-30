@@ -72,7 +72,18 @@
       "w": 187,
       "h": 330
     },
-    "darkLayer": "presenter-dark.svg"
+    "darkLayer": "presenter-dark.svg",
+    "phone": {
+      "groupSvgId": "presenter-phone",
+      "bodySvgId": "presenter-phone-body",
+      "screenSvgId": "presenter-phone-screen",
+      "handSvgIds": [
+        "presenter-palm",
+        "presenter-fingers",
+        "presenter-finger-creases",
+        "presenter-thumb"
+      ]
+    }
   },
   "people": [
     {
@@ -341,9 +352,49 @@
       }
     }
   ],
-  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone and hand). Phones were scaled 1.6x for legibility; hands were redrawn to hold them (2026-11-30).",
+  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone and hand). Phones were scaled 1.6x for legibility; hands were redrawn to hold them (2026-11-30). Presenter holds a phone (presenterPhone) instead of a clicker; seated people no longer show the resting hand (2026-11-30, 3).",
   "fg": {
     "layer": "fg.svg",
     "contains": "seat-row-5"
+  },
+  "presenterPhone": {
+    "svgId": "presenter-phone-screen",
+    "layer": "presenter.svg",
+    "x": 269.7,
+    "y": 307.4,
+    "w": 20.3,
+    "h": 40.4,
+    "perspective": false,
+    "corners": [
+      [
+        269.7,
+        307.4
+      ],
+      [
+        290.0,
+        307.4
+      ],
+      [
+        290.0,
+        347.8
+      ],
+      [
+        269.7,
+        347.8
+      ]
+    ],
+    "suggestedShot": "assets/decks/remote-sinais.jpg",
+    "thumbOverlay": {
+      "layer": "presenter-thumb.svg",
+      "svgId": "presenter-thumb",
+      "box": {
+        "x": 265.7,
+        "y": 342.6,
+        "w": 12.9,
+        "h": 16.8
+      },
+      "note": "The presenter taps the screen with the thumb. The thumb is also drawn in presenter.svg, so a screenshot placed on top of presenterPhone hides it: stack presenter-thumb.svg (same 1600x900 canvas, same file for light and dark) above the screenshot to bring it back."
+    },
+    "note": "Light screen of the phone the presenter uses to pass slides (the runtime remote page). Frontal, no skew; corner radius about 2px. Put the remote screenshot here."
   }
 }

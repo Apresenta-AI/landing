@@ -11,6 +11,14 @@ export const LAB_ENABLED = import.meta.env.DEV
 
 export const HOME_CONTROLS: LabControl[] = [
   {
+    key: 'page',
+    label: 'Página',
+    options: [
+      { value: 'story', label: 'História com rolagem (nova)' },
+      { value: 'classic', label: 'Seções (anterior)' },
+    ],
+  },
+  {
     key: 'hero',
     label: 'Hero',
     cycle: true,

@@ -28,19 +28,23 @@
   "nav": [
     {
       "label": "Como funciona",
-      "to": "/#como-funciona"
-    },
-    {
-      "label": "Recursos",
-      "to": "/#recursos"
+      "to": "/#sala-enquete"
     },
     {
       "label": "Acessibilidade",
-      "to": "/#para-quem-assiste"
+      "to": "/#sala-acessivel"
     },
     {
       "label": "Exemplos",
       "to": "/#exemplos"
+    },
+    {
+      "label": "FAQ",
+      "to": "/#faq"
+    },
+    {
+      "label": "Equipe",
+      "to": "/#equipe"
     }
   ],
   "stats": [
