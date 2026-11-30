@@ -278,3 +278,20 @@
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
   .fan-card { transition: none; }
 }
+
+/* Hero D (lab): esteira de slides passando pelo logo. Só transform; para no mouse,
+   no foco e no botão de pausa; parada com movimento reduzido. */
+@keyframes conveyor-move {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.conveyor-track { animation: conveyor-move 48s linear infinite; }
+.conveyor-out .conveyor-track { animation-duration: 56s; }
+.conveyor:hover .conveyor-track,
+.conveyor[data-paused] .conveyor-track,
+.conveyor-wrap:focus-within .conveyor-track { animation-play-state: paused; }
+.conveyor-in { mask-image: linear-gradient(to right, transparent, black 10%, black 82%, transparent); }
+.conveyor-out { mask-image: linear-gradient(to right, transparent, black 18%, black 90%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .conveyor-track { animation: none; transform: translateX(-12%); }
+}

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { hero } from '@/content/landing'
 import { HeroStage } from '../sections'
 
-function Ctas({ center = true }: { center?: boolean }) {
+export function Ctas({ center = true }: { center?: boolean }) {
   return (
     <div className={cn('flex flex-col gap-3 sm:flex-row', center && 'justify-center')}>
       <Button asChild size="lg" className="h-12 rounded-full bg-primary px-7 text-base font-bold text-primary-foreground hover:bg-primary-hover">

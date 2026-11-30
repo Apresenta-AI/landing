@@ -18,6 +18,7 @@ export const HOME_CONTROLS: LabControl[] = [
       { value: 'a', label: 'A · atual' },
       { value: 'b', label: 'B · palavra girando (#29 + #43)' },
       { value: 'c', label: 'C · logo + chips + código (#64 + #62)' },
+      { value: 'd', label: 'D · slides passando pelo logo (#64)' },
     ],
   },
   {
