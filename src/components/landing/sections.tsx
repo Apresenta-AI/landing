@@ -133,36 +133,43 @@ export function Hero() {
 
       <BlurFade delay={0.2}>
         <div className="container-page mt-16 sm:mt-20">
-          <div className="relative mx-auto max-w-5xl pb-10 sm:pb-16">
-            <Stacked>
-              <div className="rounded-[1.75rem] bg-band p-3 shadow-device sm:p-5">
-                <Projector src={hero.projector.src} alt={hero.projector.alt} priority className="border-0 p-0 shadow-none" />
-              </div>
-            </Stacked>
-            <Phone
-              src={hero.phones[0].src}
-              alt={hero.phones[0].alt}
-              priority
-              className="absolute -bottom-2 left-2 w-[26%] max-w-[13rem] -rotate-3 sm:-left-8 sm:w-[20%]"
-            />
-            <Phone
-              src={hero.phones[1].src}
-              alt={hero.phones[1].alt}
-              priority
-              className="absolute right-2 -bottom-6 w-[26%] max-w-[13rem] rotate-3 sm:-right-8 sm:w-[20%]"
-            />
-            <Chip className="absolute top-6 -left-3 hidden lg:inline-flex">
-              <QrCode className="size-4 text-link" aria-hidden="true" /> {hero.joinChip}
-            </Chip>
-            <Chip className="absolute top-1/3 -right-6 hidden lg:inline-flex">
-              <span aria-hidden="true" className="size-2 rounded-full bg-[#2f9e6b]" /> Só o professor vê
-            </Chip>
-            <Sparkle aria-hidden="true" className="absolute -top-6 right-[18%] size-7 fill-sparkle text-sparkle" />
-            <Sparkle aria-hidden="true" className="absolute -top-1 right-[14%] size-4 fill-sparkle text-sparkle" />
-          </div>
+          <HeroStage />
         </div>
       </BlurFade>
     </section>
+  )
+}
+
+/** O palco: o projetor de verdade com dois celulares da plateia na frente. */
+export function HeroStage() {
+  return (
+          <div className="relative mx-auto max-w-5xl pb-10 sm:pb-16">
+      <Stacked>
+        <div className="rounded-[1.75rem] bg-band p-3 shadow-device sm:p-5">
+          <Projector src={hero.projector.src} alt={hero.projector.alt} priority className="border-0 p-0 shadow-none" />
+        </div>
+      </Stacked>
+      <Phone
+        src={hero.phones[0].src}
+        alt={hero.phones[0].alt}
+        priority
+        className="absolute -bottom-2 left-2 w-[26%] max-w-[13rem] -rotate-3 sm:-left-8 sm:w-[20%]"
+      />
+      <Phone
+        src={hero.phones[1].src}
+        alt={hero.phones[1].alt}
+        priority
+        className="absolute right-2 -bottom-6 w-[26%] max-w-[13rem] rotate-3 sm:-right-8 sm:w-[20%]"
+      />
+      <Chip className="absolute top-6 -left-3 hidden lg:inline-flex">
+        <QrCode className="size-4 text-link" aria-hidden="true" /> {hero.joinChip}
+      </Chip>
+      <Chip className="absolute top-1/3 -right-6 hidden lg:inline-flex">
+        <span aria-hidden="true" className="size-2 rounded-full bg-[#2f9e6b]" /> Só o professor vê
+      </Chip>
+      <Sparkle aria-hidden="true" className="absolute -top-6 right-[18%] size-7 fill-sparkle text-sparkle" />
+      <Sparkle aria-hidden="true" className="absolute -top-1 right-[14%] size-4 fill-sparkle text-sparkle" />
+    </div>
   )
 }
 

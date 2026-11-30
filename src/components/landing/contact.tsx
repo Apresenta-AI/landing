@@ -53,7 +53,17 @@ function Choice({
   )
 }
 
-export function Contact() {
+export function ContactForm({
+  source = 'site',
+  className,
+  anchorId,
+  submitLabel = contact.submit,
+}: {
+  source?: string
+  className?: string
+  anchorId?: string
+  submitLabel?: string
+}) {
   const id = useId()
   const [role, setRole] = useState('')
   const [wouldUse, setWouldUse] = useState('')
@@ -90,7 +100,7 @@ export function Contact() {
           org: String(form.get('org') ?? ''),
           consent,
           website: String(form.get('website') ?? ''),
-          source: new URLSearchParams(location.search).get('origem') ?? 'site',
+          source: new URLSearchParams(location.search).get('origem') ?? source,
           page: location.pathname,
         }),
       })
@@ -107,28 +117,7 @@ export function Contact() {
   }
 
   return (
-    <Section id="contato" labelledBy="contato-title" className="bg-paper-2">
-      <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
-        <div className="contents lg:block">
-          <div className="order-1">
-            <Eyebrow>{contact.eyebrow}</Eyebrow>
-            <h2 id="contato-title" className="mt-4 text-3xl text-balance sm:text-[2.6rem] sm:leading-[1.1]">
-              {contact.titleLead} <span className="marker">{contact.titleMarked}</span>.
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">{contact.lead}</p>
-          </div>
-          <Faq />
-          {contact.direct && (
-            <p className="order-4 lg:mt-8">
-              {contact.direct.label}{' '}
-              <a href={contact.direct.href} className="font-semibold text-link underline underline-offset-4">
-                {contact.direct.text}
-              </a>
-            </p>
-          )}
-        </div>
-
-        <div className="relative isolate order-2 lg:order-none">
+        <div id={anchorId} className={cn('relative isolate scroll-mt-28', className)}>
           <div aria-hidden="true" className="absolute inset-0 translate-x-[-12px] translate-y-[12px] rounded-[1.75rem] bg-fill-lilac" />
           <div aria-hidden="true" className="absolute inset-0 -z-0 translate-x-[-24px] translate-y-[24px] rounded-[1.75rem] bg-gradient-to-br from-fill-cyan to-fill-pink" style={{ zIndex: -1 }} />
         <div className="relative rounded-[1.75rem] bg-card p-6 shadow-card sm:p-9">
@@ -193,7 +182,7 @@ export function Contact() {
               <div className="flex flex-wrap items-center gap-4">
                 <Button type="submit" size="lg" className="h-12 rounded-full bg-primary px-8 text-base font-bold text-primary-foreground hover:bg-primary-hover" disabled={status.kind === 'sending'}>
                   {status.kind === 'sending' && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-                  {status.kind === 'sending' ? 'Enviando…' : contact.submit}
+                  {status.kind === 'sending' ? 'Enviando…' : submitLabel}
                 </Button>
                 <p
                   ref={statusRef}
@@ -208,30 +197,58 @@ export function Contact() {
           )}
         </div>
         </div>
+  )
+}
+
+export function Contact() {
+  return (
+    <Section id="contato" labelledBy="contato-title" className="bg-paper-2">
+      <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+        <div className="contents lg:block">
+          <div className="order-1">
+            <Eyebrow>{contact.eyebrow}</Eyebrow>
+            <h2 id="contato-title" className="mt-4 text-3xl text-balance sm:text-[2.6rem] sm:leading-[1.1]">
+              {contact.titleLead} <span className="marker">{contact.titleMarked}</span>.
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">{contact.lead}</p>
+          </div>
+          <Faq />
+          {contact.direct && (
+            <p className="order-4 lg:mt-8">
+              {contact.direct.label}{' '}
+              <a href={contact.direct.href} className="font-semibold text-link underline underline-offset-4">
+                {contact.direct.text}
+              </a>
+            </p>
+          )}
+        </div>
+
+        <ContactForm className="order-2 lg:order-none" />
       </div>
     </Section>
   )
 }
 
-function Faq() {
+export function Faq({ items = faq, className = 'order-3 lg:mt-12', title = 'Perguntas frequentes' }: { items?: { q: string; a: string }[]; className?: string; title?: string }) {
   const [open, setOpen] = useState<number | null>(null)
+  const uid = useId()
   return (
-    <div className="order-3 lg:mt-12">
-      <h3 className="text-lg">Perguntas frequentes</h3>
+    <div className={className}>
+      <h3 className="text-lg">{title}</h3>
       <ul className="mt-4 divide-y divide-border border-y border-border">
-        {faq.map((f, i) => (
+        {items.map((f, i) => (
           <li key={f.q}>
             <button
               type="button"
               aria-expanded={open === i}
-              aria-controls={`faq-${i}`}
+              aria-controls={`${uid}-faq-${i}`}
               onClick={() => setOpen(open === i ? null : i)}
               className="flex min-h-12 w-full items-center gap-4 py-4 text-left font-semibold"
             >
               <span className="flex-1">{f.q}</span>
               <ChevronDown className={cn('size-5 shrink-0 transition-transform', open === i && 'rotate-180')} aria-hidden="true" />
             </button>
-            <p id={`faq-${i}`} hidden={open !== i} className="pb-5 text-muted-foreground">
+            <p id={`${uid}-faq-${i}`} hidden={open !== i} className="pb-5 text-muted-foreground">
               {f.a}
             </p>
           </li>

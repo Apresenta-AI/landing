@@ -6,6 +6,11 @@ const ROUTE_SEO: Record<string, { title: string; description: string }> = {
     description:
       'Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos.',
   },
+  '/participe': {
+    title: 'Apresenta.ai — Sua plateia participa pelo celular',
+    description:
+      'Quiz, enquete e perguntas no celular de cada pessoa, sem instalar nada, inclusive para quem é cego ou tem baixa visão. Teste o Apresenta.ai.',
+  },
   '/download': {
     title: 'Download — Apresenta.ai',
     description:

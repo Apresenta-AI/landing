@@ -4,6 +4,7 @@ import { Home } from '@/pages/home'
 import { DownloadPage } from '@/pages/download-page'
 import { ReleasesPage } from '@/pages/releases-page'
 import { DocsPage } from '@/pages/docs-page'
+import { ParticipePage } from '@/pages/participe'
 
 // import.meta.env.BASE_URL is '/' in dev and '/apresenta.ai/' on Pages.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
@@ -12,6 +13,7 @@ export default function App() {
   return (
     <BrowserRouter basename={basename || '/'}>
       <Routes>
+        <Route path="/participe" element={<ParticipePage />} />
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/download" element={<DownloadPage />} />
