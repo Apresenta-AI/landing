@@ -260,13 +260,14 @@
 @media (min-width: 1024px) {
   .fan-card {
     transform-origin: 50% 120%;
-    transform: translateX(calc(-50% + var(--k) * 4.5rem)) rotate(calc(var(--k) * 7deg));
+    transform: translateX(calc(-50% + var(--k) * 6rem)) rotate(calc(var(--k) * 6deg));
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.25s ease;
     height: 28rem;
   }
   .group\/fan:hover .fan-card,
   .group\/fan:focus-within .fan-card {
-    transform: translateX(calc(-50% + var(--k) * 15.75rem)) rotate(calc(var(--k) * 1.5deg));
+    /* o leque aberto cabe na tela: 5 cartas de 15rem entre 1024 e 1440px */
+    transform: translateX(calc(-50% + var(--k) * min(15.75rem, (100vw - 20rem) / 4))) rotate(calc(var(--k) * 1.5deg));
   }
   .fan-card:hover,
   .fan-card:focus-visible {

@@ -27,9 +27,9 @@ function Ctas({ center = true }: { center?: boolean }) {
 
 /* ─── B · palavra girando numa pílula laranja (#29) sobre o degradê do logo (#43) ─── */
 
-const WORDS = ['aula', 'palestra', 'treinamento', 'oficina']
+const WORDS = ['aula', 'palestra', 'oficina', 'reunião']
 
-/** Passa pelas quatro palavras uma vez (5 s, dentro do limite de 5 s da WCAG 2.2.2) e para na primeira. */
+/** Passa pelas quatro palavras uma vez e para na última, em menos de 4 s (WCAG 2.2.2). */
 function RotatingWord() {
   const reduce = useReducedMotion()
   const [i, setI] = useState(0)
@@ -38,9 +38,9 @@ function RotatingWord() {
     let n = 0
     const t = setInterval(() => {
       n += 1
-      setI(n % WORDS.length)
-      if (n >= WORDS.length) clearInterval(t)
-    }, 1250)
+      setI(n)
+      if (n >= WORDS.length - 1) clearInterval(t)
+    }, 1000)
     return () => clearInterval(t)
   }, [reduce])
   return (
@@ -63,11 +63,11 @@ export function HeroB() {
       />
       <div className="container-page text-center">
         <BlurFade>
-          <p className="font-mono text-[0.8rem] font-medium tracking-[0.06em] text-brand uppercase">{hero.title}</p>
+          <p className="font-mono text-[0.8rem] font-semibold tracking-[0.06em] text-foreground/80 uppercase">{hero.title}</p>
         </BlurFade>
         <BlurFade delay={0.05}>
           <h1 id="hero-title" className="mx-auto mt-6 max-w-5xl text-[2.5rem] leading-[1.12] font-extrabold tracking-[-0.03em] text-balance sm:text-6xl lg:text-7xl">
-            <span className="sr-only">Faça sua aula, palestra, treinamento ou oficina participar.</span>
+            <span className="sr-only">Faça sua aula, palestra, oficina ou reunião participar.</span>
             <span aria-hidden="true">
               Faça sua <RotatingWord />
               <br />
@@ -105,7 +105,7 @@ const LEFT_CHIPS = [
 const RIGHT_CHIPS = [
   { text: 'Tudo certo ✓', tag: 'Rodada' },
   { text: 'Quero tornar meu material acessível', tag: 'Voto' },
-  { text: 'Só o professor vê', tag: 'Pergunta' },
+  { text: 'Explicar mais devagar: 2', tag: 'Sinais' },
 ]
 
 function StreamChip({ text, tag, side, delay, mobile = true }: { text: string; tag: string; side: 'left' | 'right'; delay: number; mobile?: boolean }) {

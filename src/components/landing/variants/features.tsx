@@ -64,7 +64,7 @@ export function FeaturesB() {
   return (
     <Section id="para-quem-assiste" labelledBy={`${id}-t`}>
       <Heading id={`${id}-t`} />
-      <p className="mt-6 hidden text-center text-sm text-muted-foreground lg:block">
+      <p id={`${id}-hint`} className="mt-6 text-center text-sm text-muted-foreground max-lg:sr-only">
         Passe o mouse ou use Tab para abrir o leque.
       </p>
       {/* Desktop: leque que abre com o mouse ou com o foco. Celular: fila que rola de lado. */}
@@ -79,6 +79,7 @@ export function FeaturesB() {
               key={c.title}
               tabIndex={0}
               aria-labelledby={`${id}-c${i}`}
+              aria-describedby={`${id}-hint`}
               style={{ '--k': k } as React.CSSProperties}
               className={cn(
                 'fan-card flex w-[78%] shrink-0 snap-center flex-col overflow-hidden rounded-[1.75rem] p-6 shadow-card outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring sm:w-[46%] lg:absolute lg:bottom-0 lg:left-1/2 lg:w-[15rem] lg:p-6',
@@ -137,18 +138,22 @@ function PollCard() {
   const options = [
     'Quero tornar meu material acessível',
     'Tenho estudante com deficiência na turma',
+    'Quero conhecer o ADT Studio',
     'Quero entender como usar IA com cuidado',
     'Quero me atualizar sobre inclusão',
+    'Outro motivo',
   ]
+  const TARGET = [4, 2, 1, 2, 1, 1]
   const [mine, setMine] = useState<number | null>(null)
-  const sim = useSimulatedVotes([4, 3, 2, 2], mine !== null)
+  const sim = useSimulatedVotes(TARGET, mine !== null)
+  const simDone = sim.reduce((a, b) => a + b, 0) === TARGET.reduce((a, b) => a + b, 0)
   const votes = sim.map((v, i) => v + (mine === i ? 1 : 0))
   const total = votes.reduce((a, b) => a + b, 0)
   return (
     <div>
       <p className="font-mono text-xs font-semibold tracking-wide text-brand uppercase">Enquete · Oficina ADT Studio</p>
       <h3 className="mt-2 text-2xl">Vim para a oficina porque…</h3>
-      <fieldset className="mt-5 grid gap-2.5" disabled={mine !== null}>
+      <fieldset className="mt-5 grid gap-2.5">
         <legend className="sr-only">Escolha o motivo principal</legend>
         {options.map((o, i) => {
           const pct = total ? Math.round((votes[i] / total) * 100) : 0
@@ -156,8 +161,9 @@ function PollCard() {
             <button
               key={o}
               type="button"
-              onClick={() => setMine(i)}
+              onClick={() => mine === null && setMine(i)}
               aria-pressed={mine === i}
+              aria-disabled={mine !== null && mine !== i}
               className={cn(
                 'relative min-h-12 overflow-hidden rounded-xl border px-4 py-3 text-left font-semibold transition-colors',
                 mine === i ? 'border-foreground' : 'border-input/60 bg-card hover:bg-muted',
@@ -174,8 +180,11 @@ function PollCard() {
           )
         })}
       </fieldset>
-      <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">
-        {mine === null ? 'Toque numa opção para votar.' : `${total} votos, incluindo o seu. ${SIM_NOTE}`}
+      <p className="mt-3 text-sm text-muted-foreground">
+        {mine === null ? 'Toque numa opção para votar.' : `${total} ${total === 1 ? 'voto' : 'votos'}, incluindo o seu. ${SIM_NOTE}`}
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {mine !== null && simDone ? `Voto registrado. Resultado com ${total} votos, ${total - 1} de uma plateia simulada.` : ''}
       </p>
     </div>
   )
@@ -191,6 +200,10 @@ function BoardCard() {
   const id = useId()
   const [mine, setMine] = useState<string | null>(null)
   const [shown, setShown] = useState(0)
+  const mineRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (mine !== null) mineRef.current?.focus()
+  }, [mine])
   const reduce = useReducedMotion()
   useEffect(() => {
     if (mine === null) return
@@ -227,9 +240,9 @@ function BoardCard() {
           </Button>
         </form>
       ) : null}
-      <ul className="mt-5 grid gap-2.5" aria-live="polite">
+      <ul className="mt-5 grid gap-2.5">
         {mine && (
-          <li className="rounded-xl border border-foreground bg-card px-4 py-3">
+          <li ref={mineRef} tabIndex={-1} className="rounded-xl border border-foreground bg-card px-4 py-3 focus-visible:outline-2 focus-visible:outline-ring">
             <span className="block text-sm font-semibold text-muted-foreground">Você</span>
             {mine}
           </li>
@@ -242,7 +255,12 @@ function BoardCard() {
         ))}
       </ul>
       <p className="mt-3 text-sm text-muted-foreground">
-        {mine === null ? 'No projetor, as ideias aparecem sem o nome de quem escreveu.' : 'As outras ideias são exemplos para a demonstração.'}
+        {mine === null
+          ? 'No projetor, as ideias aparecem sem o nome de quem escreveu. Aqui, sua ideia não é enviada a ninguém.'
+          : 'As outras ideias são exemplos para a demonstração. Sua ideia não foi enviada a ninguém.'}
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {mine !== null && shown >= SAMPLE_IDEAS.length ? `${SAMPLE_IDEAS.length} exemplos simulados apareceram no mural.` : ''}
       </p>
     </div>
   )
@@ -257,16 +275,17 @@ function QuizCard() {
   const [mine, setMine] = useState<number | null>(null)
   return (
     <div>
-      <p className="font-mono text-xs font-semibold tracking-wide text-brand uppercase">Quiz · Oficina ADT Studio</p>
+      <p className="font-mono text-xs font-semibold tracking-wide text-brand uppercase">Quiz de exemplo · tema da Oficina ADT Studio</p>
       <h3 className="mt-2 text-2xl text-balance">Qual lei garante a estudantes com deficiência o acesso a materiais acessíveis?</h3>
-      <fieldset className="mt-5 grid gap-2.5" disabled={mine !== null}>
+      <fieldset className="mt-5 grid gap-2.5">
         <legend className="sr-only">Escolha uma resposta</legend>
         {options.map((o, i) => (
           <button
             key={o.t}
             type="button"
-            onClick={() => setMine(i)}
+            onClick={() => mine === null && setMine(i)}
             aria-pressed={mine === i}
+            aria-disabled={mine !== null && mine !== i}
             className={cn(
               'flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left font-semibold',
               mine === null && 'border-input/60 bg-card hover:bg-muted',
@@ -277,7 +296,7 @@ function QuizCard() {
           >
             <span>{o.t}</span>
             {mine !== null && o.ok && <Check className="size-5 shrink-0" aria-label="Resposta certa" />}
-            {mine === i && !o.ok && <X className="size-5 shrink-0 text-destructive" aria-label="Sua resposta" />}
+            {mine === i && !o.ok && <X className="size-5 shrink-0 text-destructive" aria-label="Sua resposta, errada" />}
           </button>
         ))}
       </fieldset>
@@ -329,30 +348,25 @@ const SLIDES = [
   { label: 'Enquete', fill: 'bg-fill-lilac', C: PollCard },
   { label: 'Mural', fill: 'bg-fill-peach', C: BoardCard },
   { label: 'Quiz', fill: 'bg-fill-cyan', C: QuizCard },
-  { label: 'No seu celular', fill: 'bg-fill-pink', C: TryCard },
+  { label: 'No celular', fill: 'bg-fill-pink', C: TryCard },
 ]
 
 export function FeaturesC() {
   const id = useId()
   const [i, setI] = useState(0)
-  const region = useRef<HTMLDivElement>(null)
-  const go = (n: number) => {
-    setI((n + SLIDES.length) % SLIDES.length)
-    requestAnimationFrame(() => region.current?.focus())
-  }
+  const go = (n: number) => setI((n + SLIDES.length) % SLIDES.length)
   const S = SLIDES[i]
   return (
     <Section id="para-quem-assiste" labelledBy={`${id}-t`}>
       <Heading id={`${id}-t`} />
       <div className="mx-auto mt-12 max-w-4xl" role="region" aria-roledescription="carrossel" aria-label="Atividades para testar">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="tablist" aria-label="Atividades" className="no-scrollbar flex gap-2 overflow-x-auto">
+          <div aria-label="Atividades" role="group" className="flex flex-wrap gap-2">
             {SLIDES.map((s, j) => (
               <button
                 key={s.label}
-                role="tab"
                 type="button"
-                aria-selected={j === i}
+                aria-pressed={j === i}
                 aria-controls={`${id}-panel`}
                 onClick={() => go(j)}
                 className={cn(
@@ -373,13 +387,14 @@ export function FeaturesC() {
             </Button>
           </div>
         </div>
+        <p className="sr-only" aria-live="polite">
+          Atividade {i + 1} de {SLIDES.length}: {S.label}
+        </p>
         <div
-          ref={region}
           id={`${id}-panel`}
-          role="tabpanel"
-          tabIndex={-1}
+          role="group"
           aria-label={`${S.label}, ${i + 1} de ${SLIDES.length}`}
-          className={cn('mt-5 rounded-[1.75rem] p-6 shadow-card focus:outline-none sm:p-10', S.fill)}
+          className={cn('mt-5 rounded-[1.75rem] p-6 shadow-card sm:p-10', S.fill)}
         >
           <div className="rounded-[1.25rem] bg-card p-6 sm:p-8">
             <S.C key={S.label} />

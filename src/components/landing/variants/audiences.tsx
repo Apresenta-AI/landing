@@ -74,7 +74,9 @@ export function AudiencesB() {
           <li
             key={c.label}
             className={cn(
-              'sticky grid items-center gap-8 overflow-hidden rounded-[1.75rem] border border-border p-7 shadow-card sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:min-h-[30rem]',
+              // focus-within: o cartão com foco sobe acima dos seguintes, então o link focado nunca fica coberto
+              // só gruda em telas com altura para o cartão inteiro (senão o link ficaria abaixo da dobra)
+              '[@media(min-height:700px)]:sticky relative grid grid-cols-[1fr_auto] items-center gap-6 overflow-hidden rounded-[1.75rem] border border-border p-6 shadow-card focus-within:z-20 sm:gap-8 sm:p-10 lg:min-h-[30rem] lg:grid-cols-[1.1fr_0.9fr]',
               c.fill,
             )}
             style={{ top: `calc(6rem + ${i * 1.25}rem)` }}
@@ -102,8 +104,8 @@ export function AudiencesB() {
                 <span className="sr-only"> (nova aba)</span>
               </a>
             </div>
-            <div className="hidden justify-center sm:flex">
-              <Phone src={c.shot.src} alt={c.shot.alt} className="w-[46%] max-w-[13rem] translate-y-10 lg:translate-y-16" />
+            <div className="flex justify-center self-end">
+              <Phone src={c.shot.src} alt={c.shot.alt} className="w-[6.5rem] translate-y-6 sm:w-[46%] sm:max-w-[13rem] sm:translate-y-10 lg:translate-y-16" />
             </div>
           </li>
         ))}
