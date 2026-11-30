@@ -864,7 +864,7 @@ function Team() {
 export function CosmosHome() {
   const [still, setStill] = useState(false)
   const v = useHomeVariants()
-  const scenes = v.historia === 'both' || v.historia === 'cards'
+  const scenes = v.cards !== 'covers'
   return (
     <div className="cosmos overflow-x-clip" data-still={still ? '' : undefined}>
       <Hero still={still} onToggle={() => setStill((s) => !s)} />
@@ -874,7 +874,7 @@ export function CosmosHome() {
         <Horizon to="day" />
         <Features />
         <Audiences scenes={scenes} />
-        {(v.historia === 'both' || v.historia === 'tour') && <HistoriaTour />}
+        {v.tour === 'on' && <HistoriaTour />}
         <OrbitStrip />
         {/* anoitecer: um planeta atravessa a passagem */}
         <Horizon to="night">

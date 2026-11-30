@@ -505,3 +505,15 @@
   background: oklch(0.82 0.15 70);
   box-shadow: 0 0 0 4px oklch(0.82 0.15 70 / 0.18), 0 0 14px oklch(0.82 0.15 70 / 0.7);
 }
+
+/* Lab (só em desenvolvimento): "Mostrar seções" contorna cada seção com o nome dela. */
+html[data-lab-sections] main section[data-lab-section] { outline: 2px dashed rgb(56 189 248 / 0.9); outline-offset: -2px; position: relative; }
+html[data-lab-sections] main section[data-lab-controlled] { outline-color: rgb(250 204 21 / 0.95); }
+html[data-lab-sections] main section[data-lab-section]::before {
+  content: attr(data-lab-section);
+  position: absolute; z-index: 60; top: 8px; left: 8px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgb(24 24 27 / 0.92); color: #fff;
+  font: 600 12px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none;
+}
+html[data-lab-sections] main section[data-lab-controlled]::before { background: rgb(161 98 7 / 0.95); }
