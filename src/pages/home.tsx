@@ -20,6 +20,7 @@ import { FeaturesB, FeaturesC } from '@/components/landing/variants/features'
 import { AudiencesB } from '@/components/landing/variants/audiences'
 import { ScrollStory } from '@/components/landing/story/scroll-story'
 import { FaqSection, StoryEnding } from '@/components/landing/story/ending'
+import { CosmosHome } from '@/components/cosmos/page'
 import { HomeLabToolbar, useHomeVariants } from '@/lab/home-lab'
 
 const HEROES = { a: Hero, b: HeroB, c: HeroC, d: HeroD, e: HeroE, f: HeroF, g: HeroG }
@@ -29,6 +30,16 @@ export function Home() {
   const v = useHomeVariants()
   const HeroV = HEROES[v.hero as keyof typeof HEROES] ?? Hero
   const FeaturesV = FEATURES[v.features as keyof typeof FEATURES] ?? AudienceFeatures
+  if (v.page === 'cosmos')
+    return (
+      <>
+        <CosmosHome />
+        <div className="cosmos">
+          <Team />
+        </div>
+        <HomeLabToolbar />
+      </>
+    )
   if (v.page === 'story')
     return (
       <>

@@ -19,27 +19,40 @@ export function Header() {
   const ref = useRef<HTMLElement>(null)
   const orgUrl = `https://github.com/${site.repo.owner}`
 
-  // Na página inicial (história com rolagem) a barra fica sempre visível e sólida: o palco começa embaixo dela.
-  const pinned = pathname === '/'
+  const { search } = useLocation()
+  // História com rolagem (#historia): barra sempre visível e sólida, o palco começa embaixo dela.
+  // Página cosmos: sobre o hero escuro ([data-header-dark]) a barra fica transparente com texto claro.
+  const [story, setStory] = useState(false)
+  const [overDark, setOverDark] = useState(false)
 
   useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
+      const isStory = !!document.getElementById('historia')
+      const darkEl = document.querySelector('[data-header-dark]')
+      setStory(isStory)
+      setOverDark(!!darkEl && darkEl.getBoundingClientRect().bottom > 72)
       setScrolled(y > 8)
       const focusInside = ref.current?.contains(document.activeElement)
-      if (!pinned && y > 240 && y > last + 4 && !focusInside) setHidden(true)
+      if (!isStory && y > 240 && y > last + 4 && !focusInside) setHidden(true)
       else if (y < last - 4 || y <= 240) setHidden(false)
       last = y
     }
+    const t = setTimeout(onScroll, 50)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [pinned])
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [pathname, search])
 
   useEffect(() => setOpen(false), [pathname])
 
-  const solid = scrolled || open || pinned
+  const onDark = overDark && !open
+  const solid = !onDark && (scrolled || open || story)
+  const fg = onDark ? 'text-white' : 'text-foreground'
   return (
     <header
       ref={ref}
@@ -52,14 +65,14 @@ export function Header() {
       <div
         className={cn(
           'border-b transition-[background-color,border-color] duration-300 motion-reduce:transition-none',
-          solid ? 'border-border bg-background/85 backdrop-blur-xl' : 'border-transparent bg-transparent',
+          solid ? 'border-border bg-background/85 backdrop-blur-xl' : onDark && scrolled ? 'border-white/10 bg-[#0b0a1a]/60 backdrop-blur-xl' : 'border-transparent bg-transparent',
         )}
       >
         <div className="mx-auto flex h-[72px] max-w-[75rem] items-center px-5 sm:px-8">
           <Link to="/" aria-label="Apresenta.ai, início" className="mr-8 flex shrink-0 items-center gap-2.5 rounded-full">
             <Logo className="size-8" />
-            <span className="font-display text-[19px] font-extrabold tracking-tight text-foreground">
-              Apresenta<span className="text-brand">.ai</span>
+            <span className={cn('font-display text-[19px] font-extrabold tracking-tight', fg)}>
+              Apresenta<span className={onDark ? 'text-[oklch(0.83_0.15_65)]' : 'text-brand'}>.ai</span>
             </span>
           </Link>
 
@@ -68,7 +81,7 @@ export function Header() {
               <Link
                 key={n.to}
                 to={n.to}
-                className="inline-flex h-10 items-center rounded-full px-3.5 text-[15px] font-bold text-foreground transition-colors hover:text-link"
+                className={cn('inline-flex h-10 items-center rounded-full px-3.5 text-[15px] font-bold transition-colors', fg, onDark ? 'hover:text-white/80' : 'hover:text-link')}
               >
                 {n.label}
               </Link>
@@ -80,13 +93,15 @@ export function Header() {
               href={orgUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-10 items-center gap-2 rounded-full px-3 text-[15px] font-bold text-foreground transition-colors hover:bg-muted sm:inline-flex"
+              className={cn('hidden h-10 items-center gap-2 rounded-full px-3 text-[15px] font-bold transition-colors sm:inline-flex', fg, onDark ? 'hover:bg-white/10' : 'hover:bg-muted')}
             >
               <Github className="size-[18px]" aria-hidden="true" />
               GitHub
               <span className="sr-only"> (nova aba)</span>
             </a>
-            <ThemeToggle />
+            <span className={cn(onDark && 'text-white [&_button:hover]:bg-white/10 [&_button:hover]:text-white')}>
+              <ThemeToggle />
+            </span>
             <Link
               to="/#contato"
               className="ml-1 inline-flex h-10 items-center rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground shadow-[0_6px_16px_-8px_rgb(255_169_77/0.9)] transition-colors hover:bg-primary-hover"
@@ -96,7 +111,7 @@ export function Header() {
             </Link>
             <button
               type="button"
-              className="ml-1 inline-flex size-10 items-center justify-center rounded-full hover:bg-muted md:hidden"
+              className={cn('ml-1 inline-flex size-10 items-center justify-center rounded-full md:hidden', fg, onDark ? 'hover:bg-white/10' : 'hover:bg-muted')}
               aria-label="Menu"
               aria-expanded={open}
               aria-controls="menu-celular"

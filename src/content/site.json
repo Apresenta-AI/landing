@@ -27,12 +27,16 @@
   },
   "nav": [
     {
-      "label": "Como funciona",
-      "to": "/#sala-enquete"
+      "label": "Recursos",
+      "to": "/#recursos"
     },
     {
       "label": "Acessibilidade",
-      "to": "/#sala-acessivel"
+      "to": "/#acessibilidade"
+    },
+    {
+      "label": "Para quem",
+      "to": "/#para-quem"
     },
     {
       "label": "Exemplos",
@@ -41,10 +45,6 @@
     {
       "label": "FAQ",
       "to": "/#faq"
-    },
-    {
-      "label": "Equipe",
-      "to": "/#equipe"
     }
   ],
   "stats": [

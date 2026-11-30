@@ -14,7 +14,8 @@ export const HOME_CONTROLS: LabControl[] = [
     key: 'page',
     label: 'Página',
     options: [
-      { value: 'story', label: 'História com rolagem (nova)' },
+      { value: 'cosmos', label: 'Cosmos (estilo Gamma, tema espaço)' },
+      { value: 'story', label: 'História com rolagem' },
       { value: 'classic', label: 'Seções (anterior)' },
     ],
   },
