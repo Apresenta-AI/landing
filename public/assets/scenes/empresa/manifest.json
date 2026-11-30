@@ -24,10 +24,15 @@
   "darkMode": {
     "replace": {
       "bg.svg": "bg-dark.svg",
-      "fg.svg": "fg-dark.svg"
+      "fg.svg": "fg-dark.svg",
+      "presenter.svg": "presenter-dark.svg",
+      "person-1.svg": "person-1-dark.svg",
+      "person-2.svg": "person-2-dark.svg",
+      "person-3.svg": "person-3-dark.svg",
+      "person-4.svg": "person-4-dark.svg"
     },
     "background": "#12142A",
-    "note": "People and presenter layers are shared by light and dark."
+    "note": "Dark variants of the people and presenter add a soft lavender halo (SVG drop-shadow filter) so navy clothing stays visible on #12142A. Swap every file in replace."
   },
   "screen": {
     "x": 520,
@@ -60,11 +65,12 @@
   "presenter": {
     "layer": "presenter.svg",
     "box": {
-      "x": 348,
+      "x": 347,
       "y": 185,
-      "w": 204,
+      "w": 203,
       "h": 390
-    }
+    },
+    "darkLayer": "presenter-dark.svg"
   },
   "people": [
     {
@@ -72,9 +78,9 @@
       "id": "person-1",
       "source": "natural-haired-woman",
       "box": {
-        "x": 256,
+        "x": 255,
         "y": 580,
-        "w": 154,
+        "w": 163,
         "h": 250
       },
       "phone": {
@@ -111,6 +117,12 @@
             674
           ]
         ]
+      },
+      "darkLayer": "person-1-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-1",
+        "gripSvgId": "grip-1",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -118,10 +130,10 @@
       "id": "person-2",
       "source": "bearded-man-in-beanie",
       "box": {
-        "x": 587,
+        "x": 580,
         "y": 540,
-        "w": 135,
-        "h": 220
+        "w": 143,
+        "h": 221
       },
       "phone": {
         "svgId": "phone-2",
@@ -157,6 +169,12 @@
             622
           ]
         ]
+      },
+      "darkLayer": "person-2-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-2",
+        "gripSvgId": "grip-2",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -164,9 +182,9 @@
       "id": "person-3",
       "source": "brazilian-woman",
       "box": {
-        "x": 869,
+        "x": 861,
         "y": 540,
-        "w": 137,
+        "w": 146,
         "h": 220
       },
       "phone": {
@@ -203,6 +221,12 @@
             620
           ]
         ]
+      },
+      "darkLayer": "person-3-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-3",
+        "gripSvgId": "grip-3",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -212,7 +236,7 @@
       "box": {
         "x": 1195,
         "y": 580,
-        "w": 159,
+        "w": 168,
         "h": 250
       },
       "phone": {
@@ -249,10 +273,16 @@
             668
           ]
         ]
+      },
+      "darkLayer": "person-4-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-4",
+        "gripSvgId": "grip-4",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     }
   ],
-  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone). Phones were scaled 1.6x around the hand for legibility.",
+  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone and hand). Phones were scaled 1.6x for legibility; hands were redrawn to hold them (2026-11-30).",
   "fg": {
     "layer": "fg.svg",
     "contains": "6 office chairs (backs occlude seated people)"

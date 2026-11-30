@@ -25,10 +25,16 @@
   "darkMode": {
     "replace": {
       "bg.svg": "bg-dark.svg",
-      "fg.svg": "fg-dark.svg"
+      "fg.svg": "fg-dark.svg",
+      "presenter.svg": "presenter-dark.svg",
+      "person-1.svg": "person-1-dark.svg",
+      "person-2.svg": "person-2-dark.svg",
+      "person-3.svg": "person-3-dark.svg",
+      "person-4.svg": "person-4-dark.svg",
+      "person-5.svg": "person-5-dark.svg"
     },
     "background": "#12142A",
-    "note": "People and presenter layers are shared by light and dark."
+    "note": "Dark variants of the people and presenter add a soft lavender halo (SVG drop-shadow filter) so navy clothing stays visible on #12142A. Swap every file in replace."
   },
   "screen": {
     "x": 440,
@@ -61,11 +67,12 @@
   "presenter": {
     "layer": "presenter.svg",
     "box": {
-      "x": 222,
+      "x": 221,
       "y": 215,
       "w": 187,
       "h": 330
-    }
+    },
+    "darkLayer": "presenter-dark.svg"
   },
   "people": [
     {
@@ -73,10 +80,10 @@
       "id": "person-1",
       "source": "attendee-braids",
       "box": {
-        "x": 58,
+        "x": 47,
         "y": 575,
-        "w": 208,
-        "h": 300
+        "w": 220,
+        "h": 301
       },
       "phone": {
         "svgId": "phone-1",
@@ -112,6 +119,12 @@
             678
           ]
         ]
+      },
+      "darkLayer": "person-1-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-1",
+        "gripSvgId": "grip-1",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -119,10 +132,10 @@
       "id": "person-2",
       "source": "attendee-red-curls",
       "box": {
-        "x": 321,
+        "x": 320,
         "y": 575,
-        "w": 210,
-        "h": 300
+        "w": 223,
+        "h": 301
       },
       "phone": {
         "svgId": "phone-2",
@@ -158,6 +171,12 @@
             679
           ]
         ]
+      },
+      "darkLayer": "person-2-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-2",
+        "gripSvgId": "grip-2",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -165,9 +184,9 @@
       "id": "person-3",
       "source": "attendee-pixie",
       "box": {
-        "x": 906,
+        "x": 894,
         "y": 575,
-        "w": 212,
+        "w": 225,
         "h": 300
       },
       "phone": {
@@ -204,6 +223,12 @@
             674
           ]
         ]
+      },
+      "darkLayer": "person-3-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-3",
+        "gripSvgId": "grip-3",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -211,9 +236,9 @@
       "id": "person-4",
       "source": "attendee-ponytail",
       "box": {
-        "x": 1160,
+        "x": 1159,
         "y": 575,
-        "w": 213,
+        "w": 225,
         "h": 300
       },
       "phone": {
@@ -250,6 +275,12 @@
             676
           ]
         ]
+      },
+      "darkLayer": "person-4-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-4",
+        "gripSvgId": "grip-4",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -257,10 +288,10 @@
       "id": "person-5",
       "source": "attendee-grey-scarf",
       "box": {
-        "x": 1382,
+        "x": 1371,
         "y": 575,
-        "w": 210,
-        "h": 300
+        "w": 222,
+        "h": 301
       },
       "phone": {
         "svgId": "phone-5",
@@ -296,10 +327,16 @@
             677
           ]
         ]
+      },
+      "darkLayer": "person-5-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-5",
+        "gripSvgId": "grip-5",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     }
   ],
-  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone). Phones were scaled 1.6x around the hand for legibility.",
+  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone and hand). Phones were scaled 1.6x for legibility; hands were redrawn to hold them (2026-11-30).",
   "fg": {
     "layer": "fg.svg",
     "contains": "seat-row-5"

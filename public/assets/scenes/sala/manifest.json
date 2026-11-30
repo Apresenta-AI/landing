@@ -23,10 +23,16 @@
   ],
   "darkMode": {
     "replace": {
-      "bg.svg": "bg-dark.svg"
+      "bg.svg": "bg-dark.svg",
+      "presenter.svg": "presenter-dark.svg",
+      "person-1.svg": "person-1-dark.svg",
+      "person-2.svg": "person-2-dark.svg",
+      "person-3.svg": "person-3-dark.svg",
+      "person-4.svg": "person-4-dark.svg",
+      "person-5.svg": "person-5-dark.svg"
     },
     "background": "#12142A",
-    "note": "People and presenter layers are shared by light and dark."
+    "note": "Dark variants of the people and presenter add a soft lavender halo (SVG drop-shadow filter) so navy clothing stays visible on #12142A. Swap every file in replace."
   },
   "screen": {
     "x": 520,
@@ -63,7 +69,8 @@
       "y": 120,
       "w": 204,
       "h": 380
-    }
+    },
+    "darkLayer": "presenter-dark.svg"
   },
   "people": [
     {
@@ -73,7 +80,7 @@
       "box": {
         "x": 312,
         "y": 555,
-        "w": 195,
+        "w": 206,
         "h": 330
       },
       "phone": {
@@ -110,6 +117,12 @@
             683
           ]
         ]
+      },
+      "darkLayer": "person-1-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-1",
+        "gripSvgId": "grip-1",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -117,10 +130,10 @@
       "id": "person-2",
       "source": "student-ponytail",
       "box": {
-        "x": 1084,
+        "x": 1073,
         "y": 555,
-        "w": 199,
-        "h": 330
+        "w": 210,
+        "h": 331
       },
       "phone": {
         "svgId": "phone-2",
@@ -156,6 +169,12 @@
             678
           ]
         ]
+      },
+      "darkLayer": "person-2-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-2",
+        "gripSvgId": "grip-2",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -163,9 +182,9 @@
       "id": "person-3",
       "source": "student-short-hair",
       "box": {
-        "x": 725,
+        "x": 724,
         "y": 490,
-        "w": 157,
+        "w": 166,
         "h": 260
       },
       "phone": {
@@ -202,6 +221,12 @@
             587
           ]
         ]
+      },
+      "darkLayer": "person-3-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-3",
+        "gripSvgId": "grip-3",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -209,9 +234,9 @@
       "id": "person-4",
       "source": "student-braids",
       "box": {
-        "x": 406,
+        "x": 400,
         "y": 412,
-        "w": 121,
+        "w": 128,
         "h": 200
       },
       "phone": {
@@ -248,6 +273,12 @@
             487
           ]
         ]
+      },
+      "darkLayer": "person-4-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-4",
+        "gripSvgId": "grip-4",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     },
     {
@@ -257,8 +288,8 @@
       "box": {
         "x": 1070,
         "y": 412,
-        "w": 120,
-        "h": 200
+        "w": 127,
+        "h": 201
       },
       "phone": {
         "svgId": "phone-5",
@@ -294,8 +325,14 @@
             487
           ]
         ]
+      },
+      "darkLayer": "person-5-dark.svg",
+      "hand": {
+        "palmSvgId": "palm-5",
+        "gripSvgId": "grip-5",
+        "note": "palm sits behind the phone; grip (thumb + fingers) sits on the phone bezel, outside phoneScreen"
       }
     }
   ],
-  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone). Phones were scaled 1.6x around the hand for legibility."
+  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone and hand). Phones were scaled 1.6x for legibility; hands were redrawn to hold them (2026-11-30)."
 }
