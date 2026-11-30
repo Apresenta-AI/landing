@@ -10,6 +10,8 @@ export function ThemeToggle() {
   )
 
   useEffect(() => {
+    // A página inicial (cosmos) tem um visual fixo e desliga o tema escuro enquanto está aberta.
+    if (document.documentElement.hasAttribute('data-fixed-theme')) return
     document.documentElement.classList.toggle('dark', dark)
     try {
       localStorage.setItem('apai-theme', dark ? 'dark' : 'light')

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useState } from 'react'
 import {
   Accessibility,
   ArrowRight,
@@ -39,6 +39,8 @@ import type { RoomId } from '@/components/landing/story/data'
  */
 
 const SLIDES = [
+  { src: 'assets/decks/ap-capa.jpg', alt: 'Capa “Não apresente slides. Dê aulas vivas.”, no tema do Apresenta.ai' },
+  { src: 'assets/decks/ap-acessivel.jpg', alt: 'Slide “Cegos e baixa visão na mesma aula”, no tema do Apresenta.ai' },
   { src: 'assets/decks/dlw-capa.jpg', alt: 'Capa da palestra na Digital Learning Week Rio 2026' },
   { src: 'assets/decks/oficina-enquete.jpg', alt: 'Enquete da Oficina ADT Studio' },
   { src: 'assets/decks/electron-capa.jpg', alt: 'Capa do seminário de Electron' },
@@ -240,8 +242,12 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
         {/* vitrine: projetor + celular, telas reais */}
         <div className="relative mx-auto mt-12 max-w-5xl pb-10 sm:mt-20">
           <div aria-hidden="true" className="absolute -inset-x-10 top-10 bottom-0 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,oklch(0.55_0.24_295/0.55),transparent)] blur-2xl" />
-          <Screen src={hero.projector.src} alt={hero.projector.alt} className="mr-[14%] sm:mr-[18%]" />
-          <Phone src={hero.phones[0].src} alt={hero.phones[0].alt} tilt={4} className="absolute right-0 bottom-0 w-[30%] max-w-[15rem] sm:right-[2%] sm:w-[24%]" />
+          <Screen
+            src="assets/decks/ap-enquete.jpg"
+            alt="Projetor com a enquete ao vivo “Qual recurso você quer ver primeiro numa aula sua?”, no tema do Apresenta.ai."
+            className="mr-[14%] sm:mr-[18%]"
+          />
+          <Phone src="assets/decks/phone-ap-enquete.jpg" alt="Celular de quem assiste com a mesma enquete, pronto para votar." tilt={4} className="absolute right-0 bottom-0 w-[30%] max-w-[15rem] sm:right-[2%] sm:w-[24%]" />
           <div className="absolute bottom-0 -left-4 hidden items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[14px] font-semibold text-[#0b0a1a] shadow-xl sm:flex">
             <QrCode className="size-4 text-[oklch(0.55_0.24_295)]" aria-hidden="true" /> {hero.joinChip}
           </div>
@@ -861,7 +867,25 @@ function Team() {
   )
 }
 
+/**
+ * A página tem um visual só (noite → dia → noite), como a Gamma: enquanto ela está aberta, o
+ * tema escuro do site fica desligado e volta ao sair dela.
+ */
+function useFixedLightTheme() {
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const wasDark = root.classList.contains('dark')
+    root.classList.remove('dark')
+    root.setAttribute('data-fixed-theme', '')
+    return () => {
+      root.removeAttribute('data-fixed-theme')
+      if (wasDark) root.classList.add('dark')
+    }
+  }, [])
+}
+
 export function CosmosHome() {
+  useFixedLightTheme()
   const [still, setStill] = useState(false)
   const v = useHomeVariants()
   const scenes = v.cards !== 'covers'

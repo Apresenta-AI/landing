@@ -99,7 +99,7 @@ export function Header() {
               GitHub
               <span className="sr-only"> (nova aba)</span>
             </a>
-            <span className={cn(onDark && 'text-white [&_button:hover]:bg-white/10 [&_button:hover]:text-white')}>
+            <span className={cn('[html[data-fixed-theme]_&]:hidden', onDark && 'text-white [&_button:hover]:bg-white/10 [&_button:hover]:text-white')}>
               <ThemeToggle />
             </span>
             <Link
