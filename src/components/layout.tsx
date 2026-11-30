@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
 import { Header } from './sections/header'
 import { Footer } from './sections/footer'
 import { ScrollProgress } from './magicui/scroll-progress'
@@ -26,6 +27,7 @@ function ScrollManager() {
 
 export function Layout() {
   return (
+    <MotionConfig reducedMotion="user">
     <ReleasesProvider>
       <a
         href="#conteudo"
@@ -43,5 +45,6 @@ export function Layout() {
         <Footer />
       </div>
     </ReleasesProvider>
+    </MotionConfig>
   )
 }

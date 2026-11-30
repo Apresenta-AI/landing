@@ -8,7 +8,7 @@
     "name": "landing"
   },
   "product": {
-    "name": "Apresenta.AI",
+    "name": "Apresenta.ai",
     "tagline": "Apresentações em que a plateia participa: aulas, palestras e treinamentos ao vivo, para todo mundo.",
     "headline": "Não crie slides.",
     "headlineAccent": "Crie experiências.",
@@ -351,5 +351,5 @@
   ],
   "advisor": "Prof. Fernando Kenji Kamei",
   "course": "IFAL · Programação Orientada a Objetos · 2026",
-  "footerNote": "Feito para transformar slides em experiências."
+  "footerNote": "Feito para professores, palestrantes e empresas."
 }

@@ -5,11 +5,12 @@ import { cn } from '@/lib/utils'
 export function Logo({ className }: { className?: string }) {
   return (
     <img
-      src={asset('assets/logo.png')}
+      src={asset('assets/logo-64.png')}
+      srcSet={`${asset('assets/logo-64.png')} 1x, ${asset('assets/logo-128.png')} 2x`}
       alt=""
       aria-hidden="true"
-      width={664}
-      height={605}
+      width={64}
+      height={58}
       className={cn('inline-block object-contain', className)}
     />
   )

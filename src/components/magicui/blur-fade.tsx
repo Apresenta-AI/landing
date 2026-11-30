@@ -3,6 +3,7 @@ import {
   AnimatePresence,
   motion,
   useInView,
+  useReducedMotion,
   type UseInViewOptions,
   type Variants,
 } from 'motion/react'
@@ -35,6 +36,7 @@ export function BlurFade({
   blur = '6px',
 }: BlurFadeProps) {
   const ref = useRef(null)
+  const reduce = useReducedMotion()
   const inViewResult = useInView(ref, { once: true, margin: inViewMargin })
   const isInView = !inView || inViewResult
   const defaultVariants: Variants = {
@@ -51,6 +53,7 @@ export function BlurFade({
     },
   }
   const combinedVariants = variant || defaultVariants
+  if (reduce) return <div className={className}>{children}</div>
   return (
     <AnimatePresence>
       <motion.div

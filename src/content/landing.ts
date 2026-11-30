@@ -22,12 +22,12 @@ export const hero = {
   primary: { label: 'Entrar numa apresentação de exemplo', href: deckUrl('apresenta') },
   secondary: { label: 'Dar feedback', href: '#contato' },
   projector: {
-    src: 'assets/decks/proj-quiz.jpg',
-    alt: 'Projetor com o quiz "Qual processo forma as nuvens?" da aula O ciclo da água.',
+    src: 'assets/decks/proj-hero.jpg',
+    alt: 'Projetor na Oficina ADT Studio com a enquete "O que te trouxe a esta oficina?": 6 de 6 responderam, metade quer tornar o próprio material acessível.',
   } as Shot,
   phones: [
-    { src: 'assets/decks/phone-quiz.jpg', alt: 'Celular de um aluno com as quatro opções do mesmo quiz.' },
-    { src: 'assets/decks/phone-reader.jpg', alt: 'Celular de um aluno no modo leitor de tela: o mesmo quiz como texto e lista de opções.' },
+    { src: 'assets/decks/phone-poll.jpg', alt: 'Celular de um participante com a mesma enquete e o voto registrado em "Quero tornar meu material acessível".' },
+    { src: 'assets/decks/phone-ask.jpg', alt: 'Celular de um participante escrevendo uma pergunta com a opção "Só o professor" marcada.' },
   ] as Shot[],
   joinChip: 'QR code ou código de 6 dígitos',
 }
@@ -72,28 +72,28 @@ export const how = {
       kind: 'image' as const,
       image: {
         src: 'assets/decks/describe.jpg',
-        alt: 'Página de revisão das descrições acessíveis: rascunho escrito pela IA para o slide O ciclo da água, em português e inglês, esperando aprovação.',
+        alt: 'Página de revisão das descrições acessíveis da Oficina ADT Studio: o rascunho escrito pela IA para a capa, com os botões Salvar como rascunho e Aprovar.',
       },
     },
     {
       title: 'Os recursos já vêm prontos',
       body: 'Quiz, enquete, mural, perguntas e modo acessível funcionam igual em qualquer apresentação.',
       kind: 'image' as const,
-      image: { src: 'assets/decks/proj-poll.jpg', alt: 'Enquete "Você já escreveu HTML alguma vez?" no projetor, na aula HTML do zero.' },
+      image: { src: 'assets/decks/electron-enquete.jpg', alt: 'Enquete "Você já ouviu falar de Electron?" no projetor do seminário de Electron, com o tema de área de trabalho.' },
     },
     {
       title: 'A plateia entra',
       body: 'QR code ou código de 6 dígitos. Sem conta e sem instalar nada.',
       kind: 'phone' as const,
-      image: { src: 'assets/decks/join.jpg', alt: 'Tela de entrada no celular: código da aula, nome e a escolha entre padrão, leitor de tela e baixa visão.' },
+      image: { src: 'assets/decks/join.jpg', alt: 'Tela "Entre na aula" da Oficina ADT Studio no celular: código, nome e a escolha entre Padrão, Com leitor de tela e Baixa visão.' },
     },
   ],
   sample: {
-    title: 'O ciclo da água',
+    title: 'Materiais didáticos acessíveis',
     lines: [
-      'A mesma água circula pelo planeta há bilhões de anos.',
-      'Ela evapora do mar, condensa em nuvens, cai como chuva e volta aos rios.',
-      'Pergunta para a turma: qual processo forma as nuvens?',
+      'Um livro que lê em voz alta, traduz, sinaliza em Libras e vira atividade.',
+      'Começo ouvindo a turma: o que trouxe cada um até aqui?',
+      'Depois, a Lei Brasileira de Inclusão e o que ela pede de cada material.',
     ],
   },
   note: 'A IA escreve o conteúdo. O comportamento vem de um runtime fixo e testado, então nada quebra na hora de apresentar.',
@@ -139,15 +139,6 @@ export const examples: { eyebrow: string; title: string; description: string; it
       imageAlt: 'Capa da Oficina ADT Studio desenhada como um quadro de sala de aula.',
     },
     {
-      deck: 'pmbok-completo',
-      title: 'PMBOK 7',
-      context: 'Aula · Governança de TI, IFAL',
-      body: 'Aula do Prof. Augusto César com uma atividade depois de cada conteúdo.',
-      tags: ['38 slides', '13 atividades'],
-      image: 'assets/decks/pmbok-capa.jpg',
-      imageAlt: 'Capa "PMBOK 7: entrega de valor que começa na governança".',
-    },
-    {
       deck: 'electron',
       title: 'Electron',
       context: 'Seminário · IFAL Maceió',
@@ -155,24 +146,6 @@ export const examples: { eyebrow: string; title: string; description: string; it
       tags: ['39 slides', '5 apresentadores'],
       image: 'assets/decks/electron-capa.jpg',
       imageAlt: 'Capa do seminário de Electron imitando uma área de trabalho de computador.',
-    },
-    {
-      deck: 'html-basico',
-      title: 'HTML do zero',
-      context: 'Aula · Informática',
-      body: 'Os alunos escrevem o primeiro código no celular e veem o resultado na hora.',
-      tags: ['Código ao vivo', 'Lacunas'],
-      image: 'assets/decks/html-codigo.jpg',
-      imageAlt: 'Atividade "Escreva seu primeiro título e parágrafo" com editor de código e resultado.',
-    },
-    {
-      deck: 'ciclo-da-agua',
-      title: 'O ciclo da água',
-      context: 'Aula · Ciências, ensino fundamental',
-      body: 'Mural, quizzes e desenho, com tradução para o inglês.',
-      tags: ['Mural', 'Quizzes'],
-      image: 'assets/decks/ciclo-capa.jpg',
-      imageAlt: 'Capa "O ciclo da água" com o diagrama de evaporação, condensação, precipitação e coleta.',
     },
   ],
 }
@@ -259,8 +232,8 @@ export const audienceFeatures: { eyebrow: string; title: string; lead: string; i
       ],
       fill: 'bg-fill-lilac',
       shots: [
-        { src: 'assets/decks/phone-ask.jpg', alt: 'Bandeja "Perguntas e comentários" no celular: campo da pergunta e a escolha "Só o professor", "A turma, sem o meu nome" ou "A turma, com o meu nome".' },
-        { src: 'assets/decks/remote-perguntas.jpg', alt: 'Celular de quem apresenta, aba Perguntas: uma pergunta nova marcada "Só o professor", com os botões Responder e Respondida.' },
+        { src: 'assets/decks/phone-ask.jpg', alt: 'Bandeja "Perguntas e comentários" no celular: a pergunta escrita e a escolha "Só o professor", "A turma, sem o meu nome" ou "A turma, com o meu nome".' },
+        { src: 'assets/decks/remote-turma.jpg', alt: 'Celular de quem apresenta, aba Turma: 6 conectados e o que cada pessoa respondeu na enquete, visível só para quem apresenta.' },
       ],
     },
     {
@@ -275,8 +248,8 @@ export const audienceFeatures: { eyebrow: string; title: string; lead: string; i
       ],
       fill: 'bg-fill-cyan',
       shots: [
-        { src: 'assets/decks/phone-quiz.jpg', alt: 'Celular de um aluno no quiz, com os botões Perguntar e Explicar mais devagar sempre na base da tela.' },
-        { src: 'assets/decks/remote-assist.jpg', alt: 'Celular de quem apresenta com o aviso "Pergunta nova" no topo, o slide atual e as ferramentas de caneta e laser.' },
+        { src: 'assets/decks/phone-slow.jpg', alt: 'Celular de um participante com o botão "Explicar mais devagar" acionado e a confirmação "Enviado. Toque de novo para desfazer."' },
+        { src: 'assets/decks/remote-sinais.jpg', alt: 'Celular de quem apresenta: em Sinais da turma, "Explicar mais devagar: 2", contagem sem nomes; abaixo, uma pergunta da turma sem o nome do autor.' },
       ],
     },
     {
@@ -293,7 +266,7 @@ export const audienceFeatures: { eyebrow: string; title: string; lead: string; i
       fill: 'bg-fill-peach',
       shots: [
         { src: 'assets/decks/phone-ajustes2.jpg', alt: 'Painel de acessibilidade no celular com Tamanho do texto, Mais contraste, Leitura facilitada, Fundo creme, Modo calmo e Roteiro da aula.' },
-        { src: 'assets/decks/phone-calm.jpg', alt: 'Mural da turma no celular com fundo creme e leitura facilitada, e o aviso "Agora: atividade (Mural). Responda aqui no celular."' },
+        { src: 'assets/decks/phone-calm.jpg', alt: 'Mural "Conte um caso da sua sala" no celular com fundo creme e leitura facilitada, e o aviso "Agora: atividade (Mural). Responda aqui no celular."' },
       ],
     },
     {
@@ -308,8 +281,8 @@ export const audienceFeatures: { eyebrow: string; title: string; lead: string; i
       ],
       fill: 'bg-fill-pink',
       shots: [
-        { src: 'assets/decks/phone-reader.jpg', alt: 'Modo leitor de tela: "Slide 7 de 10: Qual processo forma as nuvens?" em texto, com as opções do quiz em lista.' },
-        { src: 'assets/decks/phone-lowvision.jpg', alt: 'Modo baixa visão: a descrição do slide em letra grande, com Repetir a descrição e Ler em voz alta.' },
+        { src: 'assets/decks/phone-reader.jpg', alt: 'Modo leitor de tela: "Slide 6 de 87: O que te trouxe a esta oficina?" em texto, seguido da enquete.' },
+        { src: 'assets/decks/phone-lowvision.jpg', alt: 'Modo baixa visão: "Slide 2 de 87: O ADT Studio em 90 segundos" com a descrição em letra grande, Repetir a descrição e Ler em voz alta.' },
       ],
     },
   ],
@@ -328,8 +301,8 @@ export const presenterFeatures: { eyebrow: string; title: string; lead: string; 
   title: 'Um assistente no seu bolso',
   lead: 'O seu celular passa os slides, mostra as notas, desenha no projetor e recebe tudo o que a plateia envia.',
   image: {
-    src: 'assets/decks/remote-turma.jpg',
-    alt: 'Celular de quem apresenta, aba Turma: 8 conectados, cada aluno com o slide em que está e quantas atividades respondeu.',
+    src: 'assets/decks/remote-assist.jpg',
+    alt: 'Celular de quem apresenta no modo Assistente: o slide atual com os votos, ferramentas de caneta e laser, notas e os botões Voltar e Avançar.',
   },
   items: [
     {

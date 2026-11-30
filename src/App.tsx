@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
 import { Layout } from '@/components/layout'
 import { Home } from '@/pages/home'
 import { DownloadPage } from '@/pages/download-page'
@@ -13,7 +14,14 @@ export default function App() {
   return (
     <BrowserRouter basename={basename || '/'}>
       <Routes>
-        <Route path="/participe" element={<ParticipePage />} />
+        <Route
+          path="/participe"
+          element={
+            <MotionConfig reducedMotion="user">
+              <ParticipePage />
+            </MotionConfig>
+          }
+        />
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/download" element={<DownloadPage />} />

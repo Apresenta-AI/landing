@@ -25,12 +25,12 @@ export function Header() {
   const isActive = (to: string) => !to.includes('#') && to !== '/' && pathname === to
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:pt-4">
+    <header className="fixed inset-x-0 top-0 z-50 pt-3 sm:px-4 sm:pt-4">
       <div className="container-page">
         {/* floating island */}
         <div
           className={cn(
-            'flex h-14 items-center gap-3 rounded-2xl border px-3 transition-all duration-300 sm:px-4',
+            'flex h-14 items-center gap-2 rounded-2xl border px-2 transition-all duration-300 sm:gap-3 sm:px-4',
             scrolled || open
               ? 'border-border bg-background/80 shadow-lg shadow-black/[0.03] backdrop-blur-xl'
               : 'border-border/60 bg-background/50 backdrop-blur-md',
@@ -57,17 +57,18 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 md:ml-0">
             <ThemeToggle />
             <Button variant="ghost" size="icon" asChild aria-label="GitHub" className="hidden sm:inline-flex">
               <a href={repoUrl} target="_blank" rel="noopener noreferrer">
                 <Github className="size-4.5" />
               </a>
             </Button>
-            <Button asChild size="sm" className="h-10 rounded-full bg-primary px-4 font-bold text-primary-foreground hover:bg-primary-hover">
+            <Button asChild size="sm" className="h-10 rounded-full bg-primary px-3.5 font-bold sm:px-4 text-primary-foreground hover:bg-primary-hover">
               <Link to="/#contato">
-                <MessageCircle className="size-4" aria-hidden="true" />
-                Dar feedback
+                <MessageCircle className="hidden size-4 sm:block" aria-hidden="true" />
+                <span className="sm:hidden">Feedback</span>
+                <span className="hidden sm:inline">Dar feedback</span>
               </Link>
             </Button>
             <Button

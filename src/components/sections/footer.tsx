@@ -8,7 +8,7 @@ export function Footer() {
   const releasesUrl = `https://github.com/${site.releasesRepo.owner}/${site.releasesRepo.name}/releases`
 
   return (
-    <footer className="border-t border-border bg-card/40">
+    <footer className="border-t border-border bg-paper-2 dark:bg-band">
       <div className="container-page py-14">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
@@ -26,7 +26,7 @@ export function Footer() {
 
           <div>
             <h4 className="mb-3 text-xs font-semibold tracking-wide uppercase text-muted-foreground">
-              Navegação
+              Produto
             </h4>
             <ul className="space-y-2 text-sm">
               {site.nav.map((n) => (

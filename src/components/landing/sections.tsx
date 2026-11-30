@@ -74,7 +74,7 @@ function Chip({ children, className }: { children: ReactNode; className?: string
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-sm font-semibold shadow-card',
+        'inline-flex items-center gap-2 rounded-full border border-dashed border-input/70 bg-card/80 px-3.5 py-2 text-[0.95rem] font-semibold',
         className,
       )}
     >
@@ -143,7 +143,7 @@ export function Hero() {
 /** O palco: o projetor de verdade com dois celulares da plateia na frente. */
 export function HeroStage() {
   return (
-          <div className="relative mx-auto max-w-5xl pb-10 sm:pb-16">
+          <div className="relative mx-auto max-w-5xl pb-28 sm:pb-44">
       <Stacked>
         <div className="rounded-[1.75rem] bg-band p-3 shadow-device sm:p-5">
           <Projector src={hero.projector.src} alt={hero.projector.alt} priority className="border-0 p-0 shadow-none" />
@@ -153,18 +153,18 @@ export function HeroStage() {
         src={hero.phones[0].src}
         alt={hero.phones[0].alt}
         priority
-        className="absolute -bottom-2 left-2 w-[26%] max-w-[13rem] -rotate-3 sm:-left-8 sm:w-[20%]"
+        className="absolute bottom-0 left-2 w-[24%] max-w-[11rem] -rotate-3 sm:-left-6 sm:w-[16%]"
       />
       <Phone
         src={hero.phones[1].src}
         alt={hero.phones[1].alt}
         priority
-        className="absolute right-2 -bottom-6 w-[26%] max-w-[13rem] rotate-3 sm:-right-8 sm:w-[20%]"
+        className="absolute right-2 -bottom-4 w-[24%] max-w-[11rem] rotate-3 sm:-right-6 sm:-bottom-10 sm:w-[16%]"
       />
       <Chip className="absolute top-6 -left-3 hidden lg:inline-flex">
         <QrCode className="size-4 text-link" aria-hidden="true" /> {hero.joinChip}
       </Chip>
-      <Chip className="absolute top-1/3 -right-6 hidden lg:inline-flex">
+      <Chip className="absolute right-[19%] bottom-6 hidden lg:inline-flex">
         <span aria-hidden="true" className="size-2 rounded-full bg-[#2f9e6b]" /> Só o professor vê
       </Chip>
       <Sparkle aria-hidden="true" className="absolute -top-6 right-[18%] size-7 fill-sparkle text-sparkle" />
@@ -205,15 +205,15 @@ export function Problem() {
       </div>
       <ol className="mt-14 grid gap-5 md:grid-cols-3">
         {problem.items.map((p, i) => (
-          <BlurFade key={p.title} delay={i * 0.05}>
-            <li className="h-full rounded-[1.75rem] bg-card p-7 shadow-card">
+          <li key={p.title} className="h-full rounded-[1.75rem] bg-card p-7 shadow-card">
+            <BlurFade delay={i * 0.05}>
               <span className="font-mono text-sm font-semibold text-brand" aria-hidden="true">
                 0{i + 1}
               </span>
               <h3 className="mt-4 text-xl">{p.title}</h3>
               <p className="mt-3 text-muted-foreground">{p.body}</p>
-            </li>
-          </BlurFade>
+            </BlurFade>
+          </li>
         ))}
       </ol>
     </Section>
@@ -298,7 +298,7 @@ export function HowItWorks() {
           </ol>
           <p className="mt-8 rounded-2xl bg-fill-peach px-5 py-4 text-[0.98rem]">{how.note}</p>
         </div>
-        <div className="hidden lg:block" aria-hidden="true">
+        <div className="hidden lg:block">
           <div key={open} className="animate-in fade-in duration-300 motion-reduce:animate-none">
             <HowVisual step={how.steps[open]} />
           </div>
@@ -347,10 +347,10 @@ export function Bento() {
           className="bg-fill-lilac lg:col-span-7"
         >
           <img
-            src={asset('assets/decks/proj-poll.jpg')}
-            alt="Enquete no projetor, na aula HTML do zero, esperando os votos da turma."
+            src={asset('assets/decks/proj-totais.jpg')}
+            alt="Enquete no projetor da Oficina ADT Studio com só os totais: porcentagem e número de votos por opção, e 6 de 6 responderam."
             loading="lazy"
-            className="w-full translate-y-10 rounded-[1rem] border border-border shadow-device"
+            className="w-full max-w-md translate-y-10 rounded-[1rem] border border-border shadow-device"
           />
         </BentoCard>
         <BentoCard
@@ -358,14 +358,14 @@ export function Bento() {
           body="Passa os slides, mostra as notas e recebe as perguntas."
           className="bg-fill-peach lg:col-span-5"
         >
-          <Phone src="assets/decks/remote-assist.jpg" alt="Celular de quem apresenta com o aviso de pergunta nova e as ferramentas de desenho." className="w-[52%] max-w-[13rem] translate-y-16" />
+          <Phone src="assets/decks/remote-perguntas.jpg" alt="Celular de quem apresenta, aba Perguntas: sinais da turma sem nomes e uma pergunta nova com Projetar, Responder e Respondida." className="w-[52%] max-w-[13rem] translate-y-16" />
         </BentoCard>
         <BentoCard
           title="Celular de quem assiste"
           body="Acompanha, amplia, responde e pergunta sem se expor."
           className="bg-fill-cyan lg:col-span-5"
         >
-          <Phone src="assets/decks/phone-board.jpg" alt="Celular de um aluno escrevendo no mural da turma." className="w-[52%] max-w-[13rem] translate-y-16" />
+          <Phone src="assets/decks/phone-board.jpg" alt="Celular de um participante no mural &quot;Conte um caso da sua sala&quot;." className="w-[52%] max-w-[13rem] translate-y-16" />
         </BentoCard>
         <BentoCard
           title="Entra em segundos"
@@ -416,13 +416,13 @@ export function AudienceFeatures() {
                 ))}
               </ul>
             </div>
-            <div className={cn('relative flex items-end justify-center gap-4 rounded-[1.75rem] px-6 pt-10 pb-0 sm:gap-8 sm:px-10', f.fill)}>
+            <div className={cn('relative flex items-end justify-center gap-4 overflow-hidden rounded-[1.75rem] px-6 pt-10 pb-0 sm:gap-8 sm:px-10', f.fill)}>
               {f.shots.map((s, j) => (
                 <Phone
                   key={s.src}
                   src={s.src}
                   alt={s.alt}
-                  className={cn('w-[44%] max-w-[15rem] translate-y-8', j === 1 && 'mb-10 sm:mb-14')}
+                  className={cn('w-[64%] max-w-[16rem] translate-y-8 lg:w-[44%] lg:max-w-[15rem]', j === 1 && 'hidden lg:mb-14 lg:block')}
                 />
               ))}
             </div>
@@ -525,7 +525,7 @@ export function Examples() {
         {examples.items.map((ex) => (
           <li
             key={ex.deck}
-            className="group relative flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] bg-card shadow-card transition-shadow hover:shadow-device sm:w-auto"
+            className="group relative flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] bg-card shadow-card transition-shadow hover:shadow-device has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ring sm:w-auto"
           >
             <img
               src={asset(ex.image)}
@@ -552,7 +552,7 @@ export function Examples() {
               <p className="mt-2 flex-1 text-muted-foreground">{ex.body}</p>
               <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Destaques">
                 {ex.tags.map((t) => (
-                  <li key={t} className="rounded-full border border-input/60 px-3 py-1 text-xs font-semibold">
+                  <li key={t} className="rounded-full border border-input/60 px-3 py-1 text-[0.85rem] font-semibold">
                     {t}
                   </li>
                 ))}
@@ -579,9 +579,9 @@ export function Numbers() {
         </h2>
         <dl className="mt-10 grid grid-cols-2 gap-8 lg:grid-cols-4">
           {numbers.items.map((n) => (
-            <div key={n.label} className="flex flex-col-reverse border-l-2 border-primary/60 pl-5">
-              <dt className="mt-2 text-[0.95rem] opacity-90">{n.label}</dt>
-              <dd className="font-display text-4xl font-extrabold tracking-tight sm:text-[3.5rem]">
+            <div key={n.label} className="grid grid-rows-[auto_1fr] border-l-2 border-primary/60 pl-5">
+              <dt className="row-start-2 mt-2 text-[0.95rem] opacity-90">{n.label}</dt>
+              <dd className="row-start-1 font-display text-4xl font-extrabold tracking-tight sm:text-[3.5rem]">
                 {n.value}
                 {n.unit && <span className="ml-1 font-mono text-xl font-medium text-primary sm:text-2xl">{n.unit}</span>}
               </dd>

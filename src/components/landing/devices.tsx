@@ -43,11 +43,11 @@ export function Phone({
   return (
     <figure
       className={cn(
-        'relative rounded-[2rem] border-[6px] border-foreground/90 bg-foreground/90 shadow-2xl shadow-black/15',
+        'relative rounded-[2rem] border-[6px] border-[#1b2240] bg-[#1b2240] shadow-2xl shadow-black/15 dark:border-[#2e3254] dark:bg-[#2e3254]',
         className,
       )}
     >
-      <span aria-hidden="true" className="absolute top-1.5 left-1/2 z-10 h-1.5 w-10 -translate-x-1/2 rounded-full bg-foreground/60" />
+      <span aria-hidden="true" className="absolute top-1.5 left-1/2 z-10 h-1.5 w-10 -translate-x-1/2 rounded-full bg-[#3a4166]" />
       <img
         src={asset(src)}
         alt={alt}

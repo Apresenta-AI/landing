@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ExternalLink, MapPin, BookMarked } from 'lucide-react'
 import { BlurFade } from '@/components/magicui/blur-fade'
-import { BorderBeam } from '@/components/magicui/border-beam'
-import { SectionHeading } from './shared'
+import { Eyebrow } from '@/components/landing/sections'
 import { useGithubUsers } from '@/hooks/use-github-users'
 import { cn } from '@/lib/utils'
 import { site } from '@/content'
@@ -15,12 +14,13 @@ export function Team() {
 
   return (
     <section id="equipe" className="container-page scroll-mt-24 py-20 sm:py-28">
-      <SectionHeading
-        eyebrow="Equipe"
-        title="Quem está por trás"
-        description="Projeto da disciplina de Programação Orientada a Objetos — IFAL. Selecione um integrante para conhecê-lo."
-        center
-      />
+      <div className="mx-auto max-w-2xl text-center">
+        <Eyebrow>Equipe</Eyebrow>
+        <h2 className="mt-4 text-3xl text-balance sm:text-[2.6rem] sm:leading-[1.1]">Quem está por trás</h2>
+        <p className="mt-4 text-lg text-muted-foreground">
+          IFAL · Programação Orientada a Objetos · 2026
+        </p>
+      </div>
 
       <BlurFade delay={0.2} className="mt-12">
         <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
@@ -32,10 +32,10 @@ export function Team() {
                 onClick={() => setSelected(i)}
                 aria-pressed={i === selected}
                 className={cn(
-                  'group flex flex-col items-center gap-2 rounded-2xl border p-4 transition-all',
+                  'group flex flex-col items-center gap-2 rounded-[1.25rem] border p-4 transition-all',
                   i === selected
-                    ? 'border-primary bg-accent/50'
-                    : 'border-border bg-card hover:border-primary/40',
+                    ? 'border-input bg-fill-peach'
+                    : 'border-border bg-card hover:border-input',
                 )}
               >
                 <img
@@ -55,8 +55,7 @@ export function Team() {
           </div>
 
           {/* detail */}
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-md sm:p-8">
-            <BorderBeam size={120} duration={12} />
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-card p-6 shadow-card sm:p-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.login}
@@ -106,7 +105,7 @@ export function Team() {
                     href={active.html_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-medium text-link transition-colors hover:bg-primary/20"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-fill-lilac px-3 py-1 font-semibold text-link transition-colors hover:bg-accent"
                   >
                     <ExternalLink className="size-3.5" />
                     Ver no GitHub
