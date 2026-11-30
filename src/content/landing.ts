@@ -140,7 +140,7 @@ export const examples: { eyebrow: string; title: string; description: string; it
     },
     {
       deck: 'electron',
-      title: 'Electron',
+      title: 'Seminário Electron (IFAL)',
       context: 'Seminário · IFAL Maceió',
       body: 'Cinco apresentadores, um tema de desktop e enquetes de múltipla escolha.',
       tags: ['39 slides', '5 apresentadores'],

@@ -104,9 +104,10 @@ export function Header() {
             </span>
             <Link
               to="/#contato"
-              className="ml-1 inline-flex h-10 items-center rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground shadow-[0_6px_16px_-8px_rgb(255_169_77/0.9)] transition-colors hover:bg-primary-hover"
+              className="ml-1 inline-flex h-11 items-center rounded-full bg-primary px-3.5 text-[14px] font-bold whitespace-nowrap text-primary-foreground shadow-[0_6px_16px_-8px_rgb(255_169_77/0.9)] transition-colors hover:bg-primary-hover sm:px-5 sm:text-[15px]"
             >
-              Quero testar
+              <span className="min-[400px]:hidden">Testar</span>
+              <span className="max-[399px]:hidden">Quero testar</span>
             </Link>
             <button
               type="button"

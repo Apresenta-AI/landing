@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /*
@@ -182,35 +182,77 @@ export function Puff({ className }: { className?: string }) {
   )
 }
 
+/* lóbulos do "banco de nuvens": [x, y, raio] num quadro de 1440x300 */
+const BANK_BACK: [number, number, number][] = [
+  [-40, 190, 110], [120, 170, 95], [260, 188, 80], [400, 156, 120], [560, 184, 90], [700, 164, 110],
+  [860, 188, 84], [1000, 158, 118], [1160, 180, 96], [1300, 164, 112], [1460, 186, 100],
+]
+const BANK_FRONT: [number, number, number][] = [
+  [40, 230, 90], [190, 216, 76], [330, 232, 70], [470, 210, 96], [640, 230, 80], [790, 212, 92],
+  [940, 232, 74], [1080, 210, 98], [1240, 228, 82], [1390, 216, 94],
+]
+
 /**
- * Passagem entre a noite e o dia (ou o contrário): um degradê longo com um "banco de nuvens"
- * de nebulosa no meio e estrelas que somem do lado claro. Sem bordas retas entre as seções.
+ * Passagem entre a noite e o dia (ou o contrário). Curta (no máximo 320px): um degradê com
+ * paradas suaves, um "banco de nuvens" em lóbulos (como o topo das nuvens da Gamma, aqui em
+ * lavanda e rosa) na borda clara e três brilhos de nebulosa por cima da emenda. O lado escuro
+ * termina exatamente em var(--night) e o claro em var(--day), as mesmas cores das seções vizinhas.
  */
-export function Horizon({ to, className }: { to: 'day' | 'night'; className?: string }) {
+export function Horizon({ to, className, children }: { to: 'day' | 'night'; className?: string; children?: ReactNode }) {
+  const dir = to === 'day' ? 'bottom' : 'top'
   return (
     <div
       aria-hidden="true"
-      className={cn('pointer-events-none relative h-56 overflow-hidden sm:h-80', className)}
+      className={cn('cos-band pointer-events-none relative overflow-hidden', className)}
       style={{
-        background:
-          to === 'day'
-            ? 'linear-gradient(to bottom in oklab, var(--night), var(--dawn-1) 38%, var(--dawn-2) 66%, var(--day))'
-            : 'linear-gradient(to top in oklab, var(--night), var(--dawn-1) 38%, var(--dawn-2) 66%, var(--day))',
+        height: 'clamp(200px, 22vw, 320px)',
+        background: `linear-gradient(to ${dir} in oklab, var(--night), color-mix(in oklab, var(--night) 72%, var(--dawn-1)) 10%, var(--dawn-1) 26%, var(--dawn-2) 50%, color-mix(in oklab, var(--dawn-2) 40%, var(--day)) 66%, var(--day) 80%)`,
       }}
     >
-      <div
-        className="absolute inset-0"
-        style={{ maskImage: `linear-gradient(to ${to === 'day' ? 'bottom' : 'top'}, black, transparent 70%)` }}
-      >
+      <div className="absolute inset-0" style={{ maskImage: `linear-gradient(to ${dir}, black, transparent 55%)` }}>
         <Stars count={40} className="space-deep" />
       </div>
-      <div className="absolute inset-x-0 top-[55%] h-0">
-        <span className="absolute -top-16 left-[-6%] h-32 w-[46%] rounded-[50%] bg-[var(--cloud-1)] blur-[60px]" />
-        <span className="absolute -top-10 left-[28%] h-24 w-[40%] rounded-[50%] bg-[var(--cloud-2)] blur-[60px]" />
-        <span className="absolute -top-14 right-[-4%] h-28 w-[42%] rounded-[50%] bg-[var(--cloud-3)] blur-[60px]" />
-        <span className="absolute -top-6 left-[12%] h-16 w-[70%] rounded-[50%] bg-[var(--cloud-1)] opacity-60 blur-[50px]" />
+      {/* brilhos de nebulosa sobre a emenda */}
+      <div className={cn('absolute inset-x-0 h-0', to === 'day' ? 'top-[40%]' : 'top-[60%]')}>
+        <span className="absolute -top-20 left-[4%] h-40 w-[38%] rounded-[50%] bg-[var(--bank-glow-1)] blur-[60px]" />
+        <span className="absolute -top-16 left-[36%] h-32 w-[32%] rounded-[50%] bg-[var(--bank-glow-2)] blur-[60px]" />
+        <span className="absolute -top-20 right-[2%] h-40 w-[34%] rounded-[50%] bg-[var(--bank-glow-3)] blur-[60px]" />
       </div>
+      {/* banco de nuvens em lóbulos, na borda clara (a máscara fica no invólucro, que cobre a faixa toda) */}
+      <div className="absolute inset-0" style={{ maskImage: `linear-gradient(to ${dir}, black 72%, transparent)` }}>
+        <svg
+          viewBox="0 0 1440 300"
+          preserveAspectRatio="xMidYMax slice"
+          className={cn('absolute inset-x-0 h-[76%] w-full overflow-visible', to === 'day' ? 'bottom-0' : 'top-0 -scale-y-100')}
+          style={{ filter: 'blur(18px)', opacity: 0.85 }}
+        >
+          <g fill="var(--bank-1)">
+            {BANK_BACK.map(([x, y, r]) => (
+              <circle key={x} cx={x} cy={y} r={r} />
+            ))}
+            <rect x="-400" y="190" width="2240" height="140" />
+          </g>
+          <g fill="var(--bank-2)">
+            {BANK_FRONT.map(([x, y, r]) => (
+              <circle key={x} cx={x} cy={y} r={r} />
+            ))}
+            <rect x="-400" y="230" width="2240" height="100" />
+          </g>
+        </svg>
+      </div>
+      {children}
     </div>
+  )
+}
+
+/** Brilho de nebulosa de uma seção (cor e posição próprias), para o céu mudar de seção em seção. */
+export function Nebula({ className, color, darkOnly = true }: { className?: string; color: string; darkOnly?: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn('pointer-events-none absolute -z-10 rounded-[50%] blur-[110px]', darkOnly && 'hidden dark:block', className)}
+      style={{ background: color }}
+    />
   )
 }
 

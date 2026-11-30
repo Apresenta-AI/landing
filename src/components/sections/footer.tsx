@@ -85,18 +85,20 @@ export function Footer() {
         </div>
       </div>
       {/* marca gigante sob o céu noturno (como o rodapé da Gamma), cortada embaixo */}
-      <div aria-hidden="true" className="relative mx-auto mt-2 h-[clamp(52px,13vw,200px)] max-w-[100rem] overflow-hidden px-4">
+      <div aria-hidden="true" className="relative mx-auto mt-4 max-w-[100rem] overflow-hidden px-4">
+        <div className="aspect-[1000/141] overflow-hidden">
         <svg viewBox="0 0 1000 200" className="block w-full" preserveAspectRatio="xMidYMin meet">
           <defs>
             <linearGradient id="foot-mark" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="white" stopOpacity="0.2" />
-              <stop offset="0.75" stopColor="white" stopOpacity="0.02" />
+              <stop offset="0" stopColor="white" stopOpacity="0.22" />
+              <stop offset="1" stopColor="white" stopOpacity="0.05" />
             </linearGradient>
           </defs>
           <text x="500" y="168" textAnchor="middle" fontFamily="Geist, system-ui, sans-serif" fontWeight="700" fontSize="190" letterSpacing="-8" textLength="980" lengthAdjust="spacing" fill="url(#foot-mark)">
             Apresenta.ai
           </text>
         </svg>
+        </div>
       </div>
     </footer>
   )
