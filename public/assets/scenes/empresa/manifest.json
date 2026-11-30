@@ -1,0 +1,260 @@
+{
+  "scene": "empresa",
+  "canvas": {
+    "width": 1600,
+    "height": 900,
+    "units": "px"
+  },
+  "figma": {
+    "file": "https://www.figma.com/design/DRyQj5fvtQxjQbadv3OlSc",
+    "page": "Cenas interativas",
+    "sceneNode": "23:1178",
+    "darkNode": "23:1519"
+  },
+  "stackOrder": [
+    "bg.svg",
+    "screen.svg",
+    "presenter.svg",
+    "person-1.svg",
+    "person-2.svg",
+    "person-3.svg",
+    "person-4.svg",
+    "fg.svg"
+  ],
+  "darkMode": {
+    "replace": {
+      "bg.svg": "bg-dark.svg",
+      "fg.svg": "fg-dark.svg"
+    },
+    "background": "#12142A",
+    "note": "People and presenter layers are shared by light and dark."
+  },
+  "screen": {
+    "x": 520,
+    "y": 132,
+    "w": 560,
+    "h": 315,
+    "aspect": "16:9",
+    "perspective": false,
+    "corners": [
+      [
+        520,
+        132
+      ],
+      [
+        1080,
+        132
+      ],
+      [
+        1080,
+        447
+      ],
+      [
+        520,
+        447
+      ]
+    ],
+    "svgId": "screen-area",
+    "note": "Frontal, no skew. bg.svg has a plain white surface here (id screen-surface)."
+  },
+  "presenter": {
+    "layer": "presenter.svg",
+    "box": {
+      "x": 348,
+      "y": 185,
+      "w": 204,
+      "h": 390
+    }
+  },
+  "people": [
+    {
+      "layer": "person-1.svg",
+      "id": "person-1",
+      "source": "natural-haired-woman",
+      "box": {
+        "x": 256,
+        "y": 580,
+        "w": 154,
+        "h": 250
+      },
+      "phone": {
+        "svgId": "phone-1",
+        "box": {
+          "x": 367,
+          "y": 602,
+          "w": 42,
+          "h": 78
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-1",
+        "x": 372,
+        "y": 608,
+        "w": 33,
+        "h": 66,
+        "perspective": false,
+        "corners": [
+          [
+            372,
+            608
+          ],
+          [
+            405,
+            608
+          ],
+          [
+            405,
+            674
+          ],
+          [
+            372,
+            674
+          ]
+        ]
+      }
+    },
+    {
+      "layer": "person-2.svg",
+      "id": "person-2",
+      "source": "bearded-man-in-beanie",
+      "box": {
+        "x": 587,
+        "y": 540,
+        "w": 135,
+        "h": 220
+      },
+      "phone": {
+        "svgId": "phone-2",
+        "box": {
+          "x": 587,
+          "y": 559,
+          "w": 37,
+          "h": 69
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-2",
+        "x": 592,
+        "y": 564,
+        "w": 29,
+        "h": 58,
+        "perspective": false,
+        "corners": [
+          [
+            592,
+            564
+          ],
+          [
+            621,
+            564
+          ],
+          [
+            621,
+            622
+          ],
+          [
+            592,
+            622
+          ]
+        ]
+      }
+    },
+    {
+      "layer": "person-3.svg",
+      "id": "person-3",
+      "source": "brazilian-woman",
+      "box": {
+        "x": 869,
+        "y": 540,
+        "w": 137,
+        "h": 220
+      },
+      "phone": {
+        "svgId": "phone-3",
+        "box": {
+          "x": 869,
+          "y": 555,
+          "w": 38,
+          "h": 70
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-3",
+        "x": 874,
+        "y": 561,
+        "w": 29,
+        "h": 59,
+        "perspective": false,
+        "corners": [
+          [
+            874,
+            561
+          ],
+          [
+            903,
+            561
+          ],
+          [
+            903,
+            620
+          ],
+          [
+            874,
+            620
+          ]
+        ]
+      }
+    },
+    {
+      "layer": "person-4.svg",
+      "id": "person-4",
+      "source": "older-man-with-glasses",
+      "box": {
+        "x": 1195,
+        "y": 580,
+        "w": 159,
+        "h": 250
+      },
+      "phone": {
+        "svgId": "phone-4",
+        "box": {
+          "x": 1311,
+          "y": 593,
+          "w": 44,
+          "h": 81
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-4",
+        "x": 1316,
+        "y": 599,
+        "w": 34,
+        "h": 69,
+        "perspective": false,
+        "corners": [
+          [
+            1316,
+            599
+          ],
+          [
+            1350,
+            599
+          ],
+          [
+            1350,
+            668
+          ],
+          [
+            1316,
+            668
+          ]
+        ]
+      }
+    }
+  ],
+  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone). Phones were scaled 1.6x around the hand for legibility.",
+  "fg": {
+    "layer": "fg.svg",
+    "contains": "6 office chairs (backs occlude seated people)"
+  }
+}

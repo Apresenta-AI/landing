@@ -21,6 +21,7 @@ export const HOME_CONTROLS: LabControl[] = [
       { value: 'd', label: 'D · slides passando pelo logo (#64)' },
       { value: 'e', label: 'E · janela 3D + avisos (ADT Studio)' },
       { value: 'f', label: 'F · palco com a plateia em arco' },
+      { value: 'g', label: 'G · cenas ilustradas interativas' },
     ],
   },
   {

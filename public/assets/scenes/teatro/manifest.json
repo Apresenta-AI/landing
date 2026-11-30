@@ -1,0 +1,307 @@
+{
+  "scene": "teatro",
+  "canvas": {
+    "width": 1600,
+    "height": 900,
+    "units": "px"
+  },
+  "figma": {
+    "file": "https://www.figma.com/design/DRyQj5fvtQxjQbadv3OlSc",
+    "page": "Cenas interativas",
+    "sceneNode": "23:212",
+    "darkNode": "23:1115"
+  },
+  "stackOrder": [
+    "bg.svg",
+    "screen.svg",
+    "presenter.svg",
+    "person-1.svg",
+    "person-2.svg",
+    "person-3.svg",
+    "person-4.svg",
+    "person-5.svg",
+    "fg.svg"
+  ],
+  "darkMode": {
+    "replace": {
+      "bg.svg": "bg-dark.svg",
+      "fg.svg": "fg-dark.svg"
+    },
+    "background": "#12142A",
+    "note": "People and presenter layers are shared by light and dark."
+  },
+  "screen": {
+    "x": 440,
+    "y": 52,
+    "w": 720,
+    "h": 405,
+    "aspect": "16:9",
+    "perspective": false,
+    "corners": [
+      [
+        440,
+        52
+      ],
+      [
+        1160,
+        52
+      ],
+      [
+        1160,
+        457
+      ],
+      [
+        440,
+        457
+      ]
+    ],
+    "svgId": "screen-area",
+    "note": "Frontal, no skew. bg.svg has a plain white surface here (id screen-surface)."
+  },
+  "presenter": {
+    "layer": "presenter.svg",
+    "box": {
+      "x": 222,
+      "y": 215,
+      "w": 187,
+      "h": 330
+    }
+  },
+  "people": [
+    {
+      "layer": "person-1.svg",
+      "id": "person-1",
+      "source": "attendee-braids",
+      "box": {
+        "x": 58,
+        "y": 575,
+        "w": 208,
+        "h": 300
+      },
+      "phone": {
+        "svgId": "phone-1",
+        "box": {
+          "x": 58,
+          "y": 582,
+          "w": 57,
+          "h": 103
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-1",
+        "x": 64,
+        "y": 589,
+        "w": 45,
+        "h": 89,
+        "perspective": false,
+        "corners": [
+          [
+            64,
+            589
+          ],
+          [
+            109,
+            589
+          ],
+          [
+            109,
+            678
+          ],
+          [
+            64,
+            678
+          ]
+        ]
+      }
+    },
+    {
+      "layer": "person-2.svg",
+      "id": "person-2",
+      "source": "attendee-red-curls",
+      "box": {
+        "x": 321,
+        "y": 575,
+        "w": 210,
+        "h": 300
+      },
+      "phone": {
+        "svgId": "phone-2",
+        "box": {
+          "x": 475,
+          "y": 584,
+          "w": 56,
+          "h": 103
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-2",
+        "x": 481,
+        "y": 591,
+        "w": 45,
+        "h": 88,
+        "perspective": false,
+        "corners": [
+          [
+            481,
+            591
+          ],
+          [
+            526,
+            591
+          ],
+          [
+            526,
+            679
+          ],
+          [
+            481,
+            679
+          ]
+        ]
+      }
+    },
+    {
+      "layer": "person-3.svg",
+      "id": "person-3",
+      "source": "attendee-pixie",
+      "box": {
+        "x": 906,
+        "y": 575,
+        "w": 212,
+        "h": 300
+      },
+      "phone": {
+        "svgId": "phone-3",
+        "box": {
+          "x": 906,
+          "y": 577,
+          "w": 58,
+          "h": 105
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-3",
+        "x": 912,
+        "y": 584,
+        "w": 46,
+        "h": 90,
+        "perspective": false,
+        "corners": [
+          [
+            912,
+            584
+          ],
+          [
+            958,
+            584
+          ],
+          [
+            958,
+            674
+          ],
+          [
+            912,
+            674
+          ]
+        ]
+      }
+    },
+    {
+      "layer": "person-4.svg",
+      "id": "person-4",
+      "source": "attendee-ponytail",
+      "box": {
+        "x": 1160,
+        "y": 575,
+        "w": 213,
+        "h": 300
+      },
+      "phone": {
+        "svgId": "phone-4",
+        "box": {
+          "x": 1315,
+          "y": 580,
+          "w": 57,
+          "h": 104
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-4",
+        "x": 1321,
+        "y": 587,
+        "w": 45,
+        "h": 89,
+        "perspective": false,
+        "corners": [
+          [
+            1321,
+            587
+          ],
+          [
+            1366,
+            587
+          ],
+          [
+            1366,
+            676
+          ],
+          [
+            1321,
+            676
+          ]
+        ]
+      }
+    },
+    {
+      "layer": "person-5.svg",
+      "id": "person-5",
+      "source": "attendee-grey-scarf",
+      "box": {
+        "x": 1382,
+        "y": 575,
+        "w": 210,
+        "h": 300
+      },
+      "phone": {
+        "svgId": "phone-5",
+        "box": {
+          "x": 1382,
+          "y": 581,
+          "w": 57,
+          "h": 104
+        }
+      },
+      "phoneScreen": {
+        "svgId": "phone-screen-5",
+        "x": 1388,
+        "y": 588,
+        "w": 45,
+        "h": 89,
+        "perspective": false,
+        "corners": [
+          [
+            1388,
+            588
+          ],
+          [
+            1433,
+            588
+          ],
+          [
+            1433,
+            677
+          ],
+          [
+            1388,
+            677
+          ]
+        ]
+      }
+    }
+  ],
+  "notes": "All rects are in canvas px (top-left origin). box = click/hover hotspot (figure bounding box incl. phone). Phones were scaled 1.6x around the hand for legibility.",
+  "fg": {
+    "layer": "fg.svg",
+    "contains": "seat-row-5"
+  }
+}
