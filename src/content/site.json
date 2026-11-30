@@ -1,12 +1,23 @@
 {
-  "repo": { "owner": "Apresenta-AI", "name": "apresenta.ai" },
-  "releasesRepo": { "owner": "Apresenta-AI", "name": "landing" },
+  "repo": {
+    "owner": "Apresenta-AI",
+    "name": "apresenta.ai"
+  },
+  "releasesRepo": {
+    "owner": "Apresenta-AI",
+    "name": "landing"
+  },
   "product": {
     "name": "Apresenta.AI",
-    "tagline": "Mais que slides — experiências interativas em HTML, criadas com IA.",
+    "tagline": "Apresentações em que a plateia participa: aulas, palestras e treinamentos ao vivo, para todo mundo.",
     "headline": "Não crie slides.",
     "headlineAccent": "Crie experiências.",
-    "rotatingWords": ["interativa", "animada", "em HTML real", "feita por IA"],
+    "rotatingWords": [
+      "interativa",
+      "animada",
+      "em HTML real",
+      "feita por IA"
+    ],
     "lead": "O Apresenta.AI transforma suas ideias em apresentações HTML de verdade — interativas, navegáveis e cheias de vida. Você escreve, a IA dá forma e você refina conversando, até virar uma experiência que prende a plateia.",
     "eyebrow": "App desktop · IA · Experiências em HTML"
   },
@@ -15,18 +26,48 @@
     "url": "https://eliezir.github.io/IHC-Duolingo-WCAG-Presentation/#1"
   },
   "nav": [
-    { "label": "Recursos", "to": "/#recursos" },
-    { "label": "Interativo", "to": "/#interativo" },
-    { "label": "Exemplos", "to": "/#exemplos" },
-    { "label": "Download", "to": "/download" },
-    { "label": "Releases", "to": "/releases" },
-    { "label": "Docs", "to": "/docs" }
+    {
+      "label": "O problema",
+      "to": "/#problema"
+    },
+    {
+      "label": "Como funciona",
+      "to": "/#como-funciona"
+    },
+    {
+      "label": "Recursos",
+      "to": "/#recursos"
+    },
+    {
+      "label": "Exemplos",
+      "to": "/#exemplos"
+    },
+    {
+      "label": "Contato",
+      "to": "/#contato"
+    }
   ],
   "stats": [
-    { "value": 100, "suffix": "%", "label": "HTML interativo real" },
-    { "value": 4, "suffix": "", "label": "etapas até o resultado" },
-    { "value": 8, "suffix": "", "label": "recursos no app" },
-    { "value": 2, "suffix": "", "label": "provedores de IA" }
+    {
+      "value": 100,
+      "suffix": "%",
+      "label": "HTML interativo real"
+    },
+    {
+      "value": 4,
+      "suffix": "",
+      "label": "etapas até o resultado"
+    },
+    {
+      "value": 8,
+      "suffix": "",
+      "label": "recursos no app"
+    },
+    {
+      "value": 2,
+      "suffix": "",
+      "label": "provedores de IA"
+    }
   ],
   "features": [
     {
@@ -79,37 +120,55 @@
       "icon": "quiz",
       "title": "Quizzes",
       "body": "Perguntas clicáveis com feedback na hora — engaje a plateia, não só mostre slides.",
-      "points": ["Resposta imediata", "Acompanhe o raciocínio"]
+      "points": [
+        "Resposta imediata",
+        "Acompanhe o raciocínio"
+      ]
     },
     {
       "icon": "carousel",
       "title": "Carrosséis",
       "body": "Galerias e passos navegáveis dentro de um único slide, sem sair da apresentação.",
-      "points": ["Vários conteúdos num slide", "Navegação por pontos"]
+      "points": [
+        "Vários conteúdos num slide",
+        "Navegação por pontos"
+      ]
     },
     {
       "icon": "zoom",
       "title": "Zoom",
       "body": "Amplie diagramas e imagens em detalhe, direto na tela, sem ferramentas externas.",
-      "points": ["Foco em qualquer detalhe", "Sem sair do slide"]
+      "points": [
+        "Foco em qualquer detalhe",
+        "Sem sair do slide"
+      ]
     },
     {
       "icon": "shortcuts",
       "title": "Atalhos de teclado",
       "body": "Navegue com ← →, tela cheia, ir para um slide — fluxo de apresentador de verdade.",
-      "points": ["Setas e tela cheia", "Controle total no teclado"]
+      "points": [
+        "Setas e tela cheia",
+        "Controle total no teclado"
+      ]
     },
     {
       "icon": "theme",
       "title": "Tema claro/escuro",
       "body": "A própria apresentação alterna tema — perfeita para qualquer sala ou projetor.",
-      "points": ["Claro e escuro", "Ideal para qualquer ambiente"]
+      "points": [
+        "Claro e escuro",
+        "Ideal para qualquer ambiente"
+      ]
     },
     {
       "icon": "language",
       "title": "Troca de idioma",
       "body": "Apresente em dois idiomas e alterne na hora, sem refazer nada.",
-      "points": ["Troca instantânea", "Um arquivo, dois públicos"]
+      "points": [
+        "Troca instantânea",
+        "Um arquivo, dois públicos"
+      ]
     }
   ],
   "demo": {
@@ -152,7 +211,11 @@
         "pt": {
           "title": "Quiz relâmpago",
           "question": "O padrão Strategy favorece...",
-          "options": ["Herança profunda", "Composição", "Variáveis globais"],
+          "options": [
+            "Herança profunda",
+            "Composição",
+            "Variáveis globais"
+          ],
           "answer": 1,
           "correct": "Isso! Composição no lugar de herança.",
           "wrong": "Quase — a ideia é compor comportamentos."
@@ -160,7 +223,11 @@
         "en": {
           "title": "Lightning quiz",
           "question": "The Strategy pattern favors...",
-          "options": ["Deep inheritance", "Composition", "Global variables"],
+          "options": [
+            "Deep inheritance",
+            "Composition",
+            "Global variables"
+          ],
           "answer": 1,
           "correct": "Right! Composition over inheritance.",
           "wrong": "Close — the idea is to compose behaviors."
@@ -215,32 +282,76 @@
       "id": "mac",
       "label": "macOS",
       "icon": "apple",
-      "match": ["\\.dmg$", "-mac", "darwin", "\\.pkg$"]
+      "match": [
+        "\\.dmg$",
+        "-mac",
+        "darwin",
+        "\\.pkg$"
+      ]
     },
     {
       "id": "windows",
       "label": "Windows",
       "icon": "windows",
-      "match": ["\\.exe$", "-win", "windows", "setup", "\\.msi$"]
+      "match": [
+        "\\.exe$",
+        "-win",
+        "windows",
+        "setup",
+        "\\.msi$"
+      ]
     },
     {
       "id": "linux",
       "label": "Linux",
       "icon": "linux",
-      "match": ["\\.appimage$", "\\.deb$", "\\.rpm$", "linux", "\\.tar\\.gz$", "\\.snap$"]
+      "match": [
+        "\\.appimage$",
+        "\\.deb$",
+        "\\.rpm$",
+        "linux",
+        "\\.tar\\.gz$",
+        "\\.snap$"
+      ]
     }
   ],
   "stack": [
-    "TypeScript", "Electron", "React", "Hono", "Prisma", "SQLite",
-    "Monaco Editor", "Vitest", "Zod", "Anthropic (Claude)"
+    "TypeScript",
+    "Electron",
+    "React",
+    "Hono",
+    "Prisma",
+    "SQLite",
+    "Monaco Editor",
+    "Vitest",
+    "Zod",
+    "Anthropic (Claude)"
   ],
   "team": [
-    { "name": "Andrezza Abreu", "github": "dzzabreu" },
-    { "name": "Carlos Henrique Roque", "github": "Roque-if" },
-    { "name": "Eduardo Calado", "github": "doardoE" },
-    { "name": "Eliezir Moreira", "github": "Eliezir" },
-    { "name": "Maria Luísa Alaquoke", "github": "quokequack" },
-    { "name": "Thomas Pinheiro", "github": "thomas-pinheiro" }
+    {
+      "name": "Andrezza Abreu",
+      "github": "dzzabreu"
+    },
+    {
+      "name": "Carlos Henrique Roque",
+      "github": "Roque-if"
+    },
+    {
+      "name": "Eduardo Calado",
+      "github": "doardoE"
+    },
+    {
+      "name": "Eliezir Moreira",
+      "github": "Eliezir"
+    },
+    {
+      "name": "Maria Luísa Alaquoke",
+      "github": "quokequack"
+    },
+    {
+      "name": "Thomas Pinheiro",
+      "github": "thomas-pinheiro"
+    }
   ],
   "advisor": "Prof. Fernando Kenji Kamei",
   "course": "IFAL · Programação Orientada a Objetos · 2026",

@@ -15,7 +15,7 @@ export function Footer() {
             <Link to="/" className="flex items-center gap-2 font-semibold">
               <Logo className="size-7" />
               <span>
-                Apresenta<span className="text-primary">.AI</span>
+                Apresenta<span className="text-spark">.</span><span className="text-brand">ai</span>
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
@@ -44,6 +44,11 @@ export function Footer() {
               Projeto
             </h4>
             <ul className="space-y-2 text-sm">
+              <li>
+                <Link to="/download" className="text-foreground/80 hover:text-primary">
+                  Baixar o app (beta)
+                </Link>
+              </li>
               <li>
                 <a href={repoUrl} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-primary">
                   Repositório no GitHub

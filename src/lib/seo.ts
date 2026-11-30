@@ -1,22 +1,22 @@
-const SITE_URL = 'https://eliezir.github.io/apresenta.ai'
+const SITE_URL = 'https://apresenta-ai.github.io/landing'
 
 const ROUTE_SEO: Record<string, { title: string; description: string }> = {
   '/': {
-    title: 'Apresenta.AI — Apresentações interativas em HTML, criadas com IA',
+    title: 'Apresenta.ai — Apresentações em que a plateia participa',
     description:
-      'App desktop que transforma ideias em apresentações HTML interativas — quizzes, zoom, animações e troca de tema. Mais que slides: uma experiência criada com IA.',
+      'Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos.',
   },
   '/download': {
-    title: 'Download — Apresenta.AI',
+    title: 'Download — Apresenta.ai',
     description:
       'Baixe o Apresenta.AI para macOS, Windows ou Linux e comece a criar apresentações HTML interativas.',
   },
   '/releases': {
-    title: 'Releases — Apresenta.AI',
+    title: 'Releases — Apresenta.ai',
     description: 'Histórico de versões e notas de cada release do Apresenta.AI.',
   },
   '/docs': {
-    title: 'Documentação — Apresenta.AI',
+    title: 'Documentação — Apresenta.ai',
     description: 'Guia rápido para começar com o Apresenta.AI e criar sua primeira apresentação.',
   },
 }

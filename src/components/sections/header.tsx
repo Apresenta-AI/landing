@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Download, Github, Menu, X } from 'lucide-react'
+import { Github, Menu, MessageCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Logo } from '@/components/logo'
+import { Wordmark } from '@/components/logo'
 import { cn } from '@/lib/utils'
 import { site } from '@/content'
 
@@ -36,11 +36,8 @@ export function Header() {
               : 'border-border/60 bg-background/50 backdrop-blur-md',
           )}
         >
-          <Link to="/" className="flex shrink-0 items-center gap-2 font-semibold">
-            <Logo className="size-7" />
-            <span className="text-[0.95rem]">
-              Apresenta<span className="text-primary">.AI</span>
-            </span>
+          <Link to="/" className="flex shrink-0 items-center" aria-label="Apresenta.ai, início">
+            <Wordmark className="text-[1.02rem]" />
           </Link>
 
           <nav className="hidden flex-1 items-center justify-center gap-0.5 md:flex">
@@ -68,9 +65,9 @@ export function Header() {
               </a>
             </Button>
             <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
-              <Link to="/download">
-                <Download className="size-4" />
-                Baixar
+              <Link to="/#contato">
+                <MessageCircle className="size-4" aria-hidden="true" />
+                Fale com a gente
               </Link>
             </Button>
             <Button
@@ -78,6 +75,7 @@ export function Header() {
               size="icon"
               className="md:hidden"
               aria-label="Menu"
+              aria-expanded={open}
               onClick={() => setOpen((o) => !o)}
             >
               {open ? <X className="size-4.5" /> : <Menu className="size-4.5" />}
@@ -103,9 +101,9 @@ export function Header() {
               </Link>
             ))}
             <Button asChild className="mt-1 rounded-xl">
-              <Link to="/download">
-                <Download className="size-4" />
-                Baixar
+              <Link to="/#contato">
+                <MessageCircle className="size-4" aria-hidden="true" />
+                Fale com a gente
               </Link>
             </Button>
           </nav>

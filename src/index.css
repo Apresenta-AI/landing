@@ -4,60 +4,72 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ════════════════════════════════════════════════════════════════════════
-   Apresenta.AI — landing theme. Framer-grade: deep neutral surfaces, one
-   restrained violet accent (the brand), no rainbow gradients. Dark-first.
-   Token names follow shadcn so the ui/ primitives work unchanged.
+   Apresenta.ai — tema do site. Educacional e profissional: papel quente,
+   tinta azul-petróleo escura, um destaque (teal) e o ponto coral da marca
+   (só em ícones, pontos e texto grande: não passa AA em texto pequeno).
+   Trocar a marca = trocar só estes tokens. Nomes do shadcn para os ui/.
 ════════════════════════════════════════════════════════════════════════ */
 :root {
-  --background: oklch(0.99 0.003 285);
-  --foreground: oklch(0.17 0.02 285);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.17 0.02 285);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.17 0.02 285);
-  --primary: oklch(0.55 0.24 295);
-  --primary-foreground: oklch(0.99 0.003 285);
-  --secondary: oklch(0.96 0.006 285);
-  --secondary-foreground: oklch(0.24 0.02 285);
-  --muted: oklch(0.96 0.006 285);
-  --muted-foreground: oklch(0.5 0.018 285);
-  --accent: oklch(0.96 0.01 295);
-  --accent-foreground: oklch(0.4 0.18 295);
-  --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.008 285);
-  --input: oklch(0.91 0.008 285);
-  --ring: oklch(0.55 0.24 295);
+  --background: #fbfaf7;
+  --foreground: #14212b;
+  --card: #ffffff;
+  --card-foreground: #14212b;
+  --popover: #ffffff;
+  --popover-foreground: #14212b;
+  --primary: #0b6e6e;
+  --primary-foreground: #ffffff;
+  --secondary: #f1efe9;
+  --secondary-foreground: #14212b;
+  --muted: #f1efe9;
+  --muted-foreground: #4b5a66;
+  --accent: #e3f1ef;
+  --accent-foreground: #0a5a5a;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #e2ded5;
+  --input: #cfcac0;
+  --ring: #0b6e6e;
 
-  --radius: 0.85rem;
-  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --brand: #0b6e6e;
+  --spark: #f06a3b;
+  --spark-ink: #b33f16;
+  --paper-2: #f4f1ea;
+
+  --radius: 0.9rem;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --grid-color: oklch(0.55 0.05 285 / 0.08);
+  --grid-color: rgb(20 33 43 / 0.05);
 }
 
 .dark {
-  --background: oklch(0.115 0.018 285);
-  --foreground: oklch(0.97 0.006 285);
-  --card: oklch(0.16 0.02 285);
-  --card-foreground: oklch(0.97 0.006 285);
-  --popover: oklch(0.16 0.02 285);
-  --popover-foreground: oklch(0.97 0.006 285);
-  --primary: oklch(0.7 0.19 295);
-  --primary-foreground: oklch(0.13 0.02 285);
-  --secondary: oklch(0.21 0.022 285);
-  --secondary-foreground: oklch(0.97 0.006 285);
-  --muted: oklch(0.2 0.02 285);
-  --muted-foreground: oklch(0.68 0.018 285);
-  --accent: oklch(0.26 0.05 295);
-  --accent-foreground: oklch(0.9 0.06 295);
-  --destructive: oklch(0.66 0.22 25);
-  --destructive-foreground: oklch(0.97 0 0);
-  --border: oklch(0.27 0.022 285);
-  --input: oklch(0.3 0.025 285);
-  --ring: oklch(0.7 0.19 295);
+  --background: #0f1a21;
+  --foreground: #eef3f4;
+  --card: #15232c;
+  --card-foreground: #eef3f4;
+  --popover: #15232c;
+  --popover-foreground: #eef3f4;
+  --primary: #4cc9b8;
+  --primary-foreground: #0f1a21;
+  --secondary: #1c2c36;
+  --secondary-foreground: #eef3f4;
+  --muted: #1c2c36;
+  --muted-foreground: #a6b5bd;
+  --accent: #173a3c;
+  --accent-foreground: #9fe6db;
+  --destructive: #ff8a80;
+  --destructive-foreground: #0f1a21;
+  --border: #263842;
+  --input: #344954;
+  --ring: #4cc9b8;
 
-  --grid-color: oklch(0.85 0.05 285 / 0.06);
+  --brand: #4cc9b8;
+  --spark: #ff8a5c;
+  --spark-ink: #ff9c74;
+  --paper-2: #132029;
+
+  --grid-color: rgb(238 243 244 / 0.04);
 }
 
 @theme inline {
@@ -81,7 +93,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-brand: var(--brand);
+  --color-spark: var(--spark);
+  --color-spark-ink: var(--spark-ink);
+  --color-paper-2: var(--paper-2);
+
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -134,16 +152,17 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    letter-spacing: -0.011em;
+    letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 {
-    letter-spacing: -0.03em;
-    font-weight: 600;
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    font-weight: 700;
   }
   ::selection {
-    background: oklch(0.7 0.19 295 / 0.28);
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
