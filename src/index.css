@@ -389,7 +389,7 @@
   --cloud-3: oklch(0.94 0.06 65 / 0.5);
   --spark-amber: oklch(0.82 0.14 70);
   --spark-violet: oklch(0.72 0.15 295);
-  --ring-line: oklch(0.55 0.24 295 / 0.09);
+  --ring-line: oklch(0.55 0.24 295 / 0.12);
   --cos-ai-border: linear-gradient(135deg, oklch(0.55 0.24 295 / 0.45), oklch(0.62 0.22 340 / 0.35), oklch(0.7 0.17 50 / 0.4));
   --stage-glow: 0 0 0 1px oklch(0.55 0.24 295 / 0.12), 0 40px 90px -40px oklch(0.4 0.22 295 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
@@ -406,7 +406,7 @@
   --cos-ai-border: linear-gradient(135deg, oklch(0.74 0.15 295 / 0.45), oklch(0.7 0.16 340 / 0.3), oklch(0.8 0.14 60 / 0.35));
   --stage-glow: 0 0 0 1px oklch(0.55 0.24 295 / 0.25), 0 40px 120px -20px oklch(0.55 0.24 295 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
-.cos-ring { border: 1px solid var(--ring-line); }
+.cos-ring { border: 1.5px solid var(--ring-line); }
 .cos-stage { box-shadow: var(--stage-glow); }
 /* satélites do hero: cartões de vidro no estilo do logo */
 .cos-sat {
@@ -485,3 +485,23 @@
 /* trilho de exemplos no celular */
 .cos-rail { scrollbar-width: none; }
 .cos-rail::-webkit-scrollbar { display: none; }
+
+/* ---------- Cosmos, rodada 3: bordas sem emenda, noite contínua, faixa de órbita ---------- */
+/* brilhos desfocados somem antes da borda da caixa (o overflow-hidden não corta o desfoque numa linha reta) */
+.cos-fade-y { mask-image: linear-gradient(to bottom, transparent 0, #000 160px, #000 calc(100% - 160px), transparent 100%); }
+.cos-fade-b { mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 160px), transparent 100%); }
+.cos-fade-band { mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); }
+/* tema escuro: a passagem não tem cor própria (seria uma faixa mais clara); só o banco de nuvens e as estrelas */
+.dark .cosmos {
+  --dawn-1: var(--night);
+  --dawn-2: var(--night);
+  --bank-1: oklch(0.3 0.12 295 / 0.55);
+  --bank-2: oklch(0.32 0.12 340 / 0.4);
+}
+/* faixa de órbita: arco com as capas reais */
+.cos-orbit-line { stroke: oklch(0.55 0.24 295 / 0.28); }
+.dark .cos-orbit-line { stroke: oklch(0.8 0.12 295 / 0.3); }
+.cos-moon {
+  background: oklch(0.82 0.15 70);
+  box-shadow: 0 0 0 4px oklch(0.82 0.15 70 / 0.18), 0 0 14px oklch(0.82 0.15 70 / 0.7);
+}

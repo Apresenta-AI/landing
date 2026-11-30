@@ -23,7 +23,7 @@ import { deckUrl, examples, faq, hero, numbers } from '@/content/landing'
 import { site } from '@/content'
 import { useGithubUsers } from '@/hooks/use-github-users'
 import { ContactForm, Faq } from '@/components/landing/contact'
-import { DaySky, Horizon, Nebula, Puff, RingedPlanet, Space, Sparkle, Stars } from './space'
+import { DaySky, Glows, Horizon, Nebula, Puff, RingedPlanet, Space, Sparkle, Stars } from './space'
 import { HistoriaTour, RoomStill } from './historia'
 import { useHomeVariants } from '@/lab/home-lab'
 import type { RoomId } from '@/components/landing/story/data'
@@ -32,8 +32,8 @@ import type { RoomId } from '@/components/landing/story/data'
  * Página inicial "cosmos": estrutura no estilo da Gamma (hero centralizado com faixa de slides,
  * linhas de recurso alternadas com painel escuro, cartões por público, números, FAQ, CTA final),
  * com o tema "espaço" do app no lugar do céu. A página é um céu só, com duas passagens:
- * noite (hero) → amanhecer → dia (recursos, públicos, FAQ) → anoitecer → noite (exemplos no
- * horizonte de um planeta, números, formulário, equipe e rodapé). As passagens são curtas, com
+ * noite (hero) → amanhecer → dia (recursos, públicos, faixa de órbita) → anoitecer → noite (exemplos
+ * no horizonte de um planeta, números, FAQ, formulário, equipe e rodapé). As passagens são curtas, com
  * um banco de nuvens, e o conteúdo da seção seguinte já começa dentro delas. No tema escuro,
  * cada seção tem a sua nebulosa (cor e posição). Tudo o que aparece nas telas é captura real.
  */
@@ -201,8 +201,8 @@ function HeroSatellites() {
 
 function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
   return (
-    <section data-header-dark aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden pt-32 pb-10 sm:pt-44">
-      <Space className="-z-10" />
+    <section data-header-dark aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden pt-32 pb-2 sm:pt-44 sm:pb-10">
+      <Space className="-z-10" fade="bottom" />
       <EdgeFade edge="bottom" />
       <RingedPlanet className="cos-float-slow pointer-events-none absolute top-[88px] -right-[44px] size-[92px] sm:top-[96px] sm:-right-[56px] sm:size-[150px]" />
       <HeroSatellites />
@@ -250,8 +250,15 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
         {/* prova: eventos reais (texto, não logos) + o teste de carga */}
         <div className="mx-auto mt-8 max-w-4xl">
           <p className="text-[15px] text-[#cfcce6]">
-            <span className="font-semibold text-white">Já usado em:</span> Digital Learning Week Rio 2026 <span aria-hidden="true">·</span> Oficina ADT Studio{' '}
-            <span aria-hidden="true">·</span> Seminário Electron (IFAL)
+            <span className="font-semibold text-white">Já usado em:</span>{' '}
+            <a
+              href="#exemplos"
+              className="inline-flex min-h-11 items-center rounded-md px-1 decoration-[oklch(0.83_0.15_65)] underline-offset-4 hover:text-white hover:underline focus-visible:text-white focus-visible:underline"
+            >
+              <span>
+                Digital Learning Week Rio 2026 <span aria-hidden="true">·</span> Oficina ADT Studio <span aria-hidden="true">·</span> Seminário Electron (IFAL)
+              </span>
+            </a>
           </p>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-4 py-1.5 text-[14px] font-medium text-[#e6e4f5] ring-1 ring-white/15">
             <Gauge className="size-4 text-[oklch(0.83_0.15_65)]" aria-hidden="true" /> 3.000 celulares numa mesma sala no teste de carga
@@ -272,7 +279,7 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
           </ul>
         </div>
       </div>
-      <div className="container-page mt-6 flex justify-end">
+      <div className="container-page mt-4 flex justify-start sm:mt-6 sm:justify-end">
         <button
           type="button"
           onClick={onToggle}
@@ -380,7 +387,7 @@ const FEATURES: Feature[] = [
     bullets: [
       { icon: QrCode, text: 'Enquete, quiz e mural no meio da apresentação' },
       { icon: EyeOff, text: 'Resultado ao vivo, sem o nome de ninguém' },
-      { icon: Smartphone, text: '3.000 celulares numa mesma sala no teste de carga' },
+      { icon: Smartphone, text: 'Funciona no navegador de qualquer celular' },
     ],
     visual: (
       <ScreenAndPhone
@@ -488,8 +495,8 @@ function FeatureRow({ f, flip }: { f: Feature; flip: boolean }) {
 
 function Features() {
   return (
-    <section id="recursos" aria-labelledby="recursos-title" className="relative -mt-[120px] scroll-mt-16 pt-10 pb-24 sm:pb-32">
-      <Nebula className="top-[4%] -left-[10%] h-[700px] w-[60%]" color="oklch(0.42 0.2 295 / 0.4)" />
+    <section id="recursos" aria-labelledby="recursos-title" className="relative -mt-[120px] scroll-mt-16 pt-10 pb-24 sm:-mt-[180px] sm:pb-32">
+      <Nebula className="top-[2%] -left-[12%] h-[900px] w-[62%]" color="oklch(0.45 0.22 295 / 0.45)" />
       <div className="container-page">
         <SectionHead id="recursos-title" chip="Recursos" icon={Sparkles} lead="Projetor para todo mundo, celular para cada um.">
           Uma apresentação que <span className="bg-[image:var(--cos-ai)] bg-clip-text text-transparent">conversa com a sala</span>.
@@ -557,7 +564,7 @@ const AUDIENCES = [
 function Audiences({ scenes }: { scenes: boolean }) {
   return (
     <section id="para-quem" aria-labelledby="para-quem-title" className="relative scroll-mt-16 pb-24 sm:pb-32">
-      <Nebula className="right-[-12%] bottom-[-10%] h-[620px] w-[55%]" color="oklch(0.45 0.2 340 / 0.35)" />
+      <Nebula className="right-[-12%] bottom-[-14%] h-[800px] w-[55%]" color="oklch(0.5 0.2 340 / 0.35)" />
       {/* faixa de nebulosa (violeta e rosa) entre Recursos e Para quem, só no escuro */}
       <Nebula className="-top-48 left-[10%] h-72 w-[80%]" color="linear-gradient(90deg, oklch(0.45 0.22 295 / 0.35), oklch(0.5 0.2 340 / 0.35))" />
       <div className="container-page">
@@ -609,21 +616,72 @@ function Audiences({ scenes }: { scenes: boolean }) {
   )
 }
 
-/* ------------------------------------------------------------------ faq (ainda de dia) */
+/* ------------------------------------------------------------------ faixa de órbita (fim do dia) */
+
+/* curva quadrática no quadro 1440x260: (-20,230) → controle (720,-60) → (1460,230) */
+const ORBIT_TILES = [
+  { src: 'assets/decks/dlw-capa.jpg', x: 20, y: 135, r: -6 },
+  { src: 'assets/decks/oficina-capa.jpg', x: 50, y: 85, r: 0 },
+  { src: 'assets/decks/electron-capa.jpg', x: 80, y: 135, r: 6 },
+]
+
+/** O "momento de paisagem" do dia: uma órbita que cruza a página, com as capas reais nela (decorativo, parado). */
+function OrbitStrip() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none relative h-[200px] sm:h-[260px]">
+      <svg viewBox="0 0 1440 260" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+        <defs>
+          <linearGradient id="cos-orbit-grad" x1="0" x2="1">
+            <stop offset="0" stopColor="oklch(0.55 0.24 295)" stopOpacity="0" />
+            <stop offset="0.25" stopColor="oklch(0.55 0.24 295)" stopOpacity="0.45" />
+            <stop offset="0.6" stopColor="oklch(0.62 0.22 340)" stopOpacity="0.45" />
+            <stop offset="1" stopColor="oklch(0.7 0.17 50)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M -20 230 Q 720 -60 1460 230" fill="none" stroke="url(#cos-orbit-grad)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <path d="M -20 250 Q 720 -20 1460 250" fill="none" className="cos-orbit-line" strokeWidth="1" strokeDasharray="2 8" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {ORBIT_TILES.map((t) => (
+        <div
+          key={t.src}
+          className="absolute w-[84px] -translate-x-1/2 -translate-y-1/2 sm:w-[120px]"
+          style={{ left: `${t.x}%`, top: `${(t.y / 260) * 100}%` }}
+        >
+          <img
+            src={asset(t.src)}
+            alt=""
+            loading="lazy"
+            className="aspect-video w-full rounded-xl object-cover shadow-[0_18px_40px_-14px_oklch(0.35_0.2_295/0.6)] ring-2 ring-white/80 dark:ring-white/15"
+            style={{ transform: `rotate(${t.r}deg)` }}
+          />
+        </div>
+      ))}
+      <span className="cos-moon absolute top-[37.5%] left-[35%] size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      <Sparkle className="absolute top-[12%] left-[64%] size-3.5 text-[var(--spark-amber)]" />
+      <Sparkle className="absolute top-[58%] left-[8%] size-2.5 text-[var(--spark-violet)]" />
+      <Sparkle className="absolute top-[62%] right-[7%] size-3 text-[var(--spark-amber)]" />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ faq (na noite, depois da prova) */
 
 function FaqBlock() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="relative scroll-mt-16 pb-20 sm:pb-24">
-      <Nebula className="top-[-20%] -right-[12%] h-[640px] w-[55%]" color="oklch(0.45 0.22 295 / 0.38)" />
-      <Nebula className="-top-56 left-[5%] h-72 w-[70%]" color="linear-gradient(90deg, oklch(0.5 0.2 340 / 0.3), oklch(0.45 0.22 295 / 0.35))" />
+    <section id="faq" aria-labelledby="faq-title" className="dark space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-16 pb-12 text-foreground sm:pt-20 sm:pb-16">
+      <Stars count={40} className="-z-10" />
+      <Glows>
+        <Nebula darkOnly={false} className="top-[15%] -right-[10%] h-[560px] w-[50%]" color="oklch(0.45 0.18 260 / 0.35)" />
+        <Nebula darkOnly={false} className="top-[35%] -left-[8%] h-[360px] w-[35%]" color="oklch(0.45 0.22 295 / 0.25)" />
+      </Glows>
       <div className="container-page grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <div>
-          <SectionHead id="faq-title" chip="FAQ" icon={MessageCircleQuestion} align="left">
+          <SectionHead id="faq-title" chip="FAQ" icon={MessageCircleQuestion} align="left" dark>
             Perguntas frequentes
           </SectionHead>
-          <p className="mt-4 text-lg text-muted-foreground">
+          <p className="mt-4 text-lg text-[#cfcce6]">
             Não achou a resposta?{' '}
-            <a href="#contato" className="font-semibold text-[var(--cos-violet-ink)] underline underline-offset-4">
+            <a href="#contato" className="inline-flex min-h-11 items-center font-semibold text-[oklch(0.82_0.12_295)] underline underline-offset-4">
               Fale com a equipe
             </a>
             .
@@ -641,12 +699,11 @@ function Examples() {
   return (
     <section id="exemplos" aria-labelledby="exemplos-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden pt-24 pb-20 sm:pt-32">
       <Space variant="band" stars={70} className="-z-10" />
-      {/* horizonte de planeta no topo, com atmosfera (no lugar das colinas da Gamma) */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-[96rem] left-1/2 -z-10 size-[110rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_100%,oklch(0.72_0.16_295/0.5),oklch(0.24_0.09_295)_16%,#0b0a1a_40%)] shadow-[0_30px_120px_10px_oklch(0.6_0.22_300/0.5),0_-40px_120px_oklch(0.7_0.17_50/0.35),0_10px_60px_4px_oklch(0.68_0.2_345/0.45)]"
-      />
-      <EdgeFade edge="top" />
+      {/* horizonte de planeta no topo, com atmosfera (no lugar das colinas da Gamma). O invólucro some
+          nos 160px de cima, para a passagem do anoitecer encostar na noite pura, sem linha. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem] [mask-image:linear-gradient(to_bottom,transparent_0,#000_160px,#000_75%,transparent)]">
+        <div className="absolute -top-[96rem] left-1/2 size-[110rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_100%,oklch(0.72_0.16_295/0.5),oklch(0.24_0.09_295)_16%,#0b0a1a_40%)] shadow-[0_30px_120px_10px_oklch(0.6_0.22_300/0.5),0_-40px_120px_oklch(0.7_0.17_50/0.35),0_10px_60px_4px_oklch(0.68_0.2_345/0.45)]" />
+      </div>
       <Sparkle className="cos-float absolute top-[9rem] left-[12%] size-4 text-[oklch(0.83_0.15_65)]" />
       <Sparkle className="cos-float absolute top-[6rem] right-[15%] size-3 text-[oklch(0.82_0.12_295)] [animation-delay:-3s]" />
       <div className="container-page">
@@ -688,9 +745,8 @@ function Examples() {
 
 function Numbers() {
   return (
-    <section aria-labelledby="numeros-title" className="space-deep relative isolate overflow-hidden pt-16 pb-24 sm:pb-28">
+    <section aria-labelledby="numeros-title" className="space-deep relative isolate overflow-hidden pt-16 pb-12 sm:pb-16">
       <Space variant="band" stars={40} className="-z-10" />
-      <EdgeFade edge="bottom" />
       <div className="container-page">
         <SectionHead id="numeros-title" chip="Teste de carga" icon={Gauge} dark>
           Feito para a sala cheia.
@@ -717,21 +773,18 @@ function Numbers() {
 
 /* ------------------------------------------------------------------ cta final */
 
+const CTA_CHECKS = ['Sem app e sem login para a plateia', 'Funciona em qualquer projetor', 'Você fala direto com a equipe']
+
 function FinalCta() {
   return (
-    <section id="contato" aria-labelledby="contato-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden pt-16 pb-24 sm:pb-28">
-      <Space className="-z-10" />
-      <EdgeFade edge="top" />
-      <Stars count={40} />
-      <div className="container-page grid items-start gap-12 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:pt-16">
-        <div className="lg:sticky lg:top-28">
-          {/* colagem de telas reais acima do título */}
-          <div className="relative mb-10 hidden h-[15rem] lg:block" aria-hidden="true">
-            <img src={asset('assets/decks/dlw-capa.jpg')} alt="" className="cos-float absolute top-4 left-0 w-[74%] rounded-xl shadow-2xl ring-1 ring-white/15" style={{ ['--r' as string]: '-4deg' }} />
-            <div className="cos-float absolute -top-6 right-[8%] w-[26%] [animation-delay:-3s]" style={{ ['--r' as string]: '5deg' }}>
-              <Phone src="assets/decks/phone-dlw.jpg" alt="" />
-            </div>
-          </div>
+    <section id="contato" aria-labelledby="contato-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-16 pb-20 sm:pt-24 sm:pb-24">
+      <Stars count={50} className="-z-10" />
+      <Glows>
+        <Nebula darkOnly={false} className="top-[18%] -left-[10%] h-[620px] w-[55%]" color="oklch(0.46 0.24 295 / 0.4)" />
+        <Nebula darkOnly={false} className="top-[40%] -right-[8%] h-[520px] w-[45%]" color="oklch(0.5 0.2 330 / 0.28)" />
+      </Glows>
+      <div className="container-page grid items-start gap-12 lg:grid-cols-[5fr_6fr] lg:gap-16">
+        <div className="lg:sticky lg:top-24">
           <Pill dark>
             <Sparkles className="size-3.5" aria-hidden="true" /> Programa Centelha Alagoas
           </Pill>
@@ -741,9 +794,27 @@ function FinalCta() {
           <p className="mt-5 text-lg text-[#cfcce6]">
             Estamos no Programa Centelha Alagoas e construindo junto com quem apresenta. Conte como você usaria, ou o que falta, e a equipe fala com você.
           </p>
+          <ul className="mt-6 grid gap-3">
+            {CTA_CHECKS.map((t) => (
+              <li key={t} className="flex items-center gap-3 text-[16px] font-medium text-[oklch(0.86_0.09_295)]">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-white/15">
+                  <Check className="size-4" aria-hidden="true" />
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+          {/* colagem de telas reais, abaixo do texto */}
+          <div className="relative mt-12 hidden h-[15rem] lg:block" aria-hidden="true">
+            <img src={asset('assets/decks/dlw-capa.jpg')} alt="" className="cos-float absolute top-4 left-0 w-[74%] rounded-xl shadow-2xl ring-1 ring-white/15" style={{ ['--r' as string]: '-4deg' }} />
+            <div className="cos-float absolute -top-6 right-[8%] w-[26%] [animation-delay:-3s]" style={{ ['--r' as string]: '5deg' }}>
+              <Phone src="assets/decks/phone-dlw.jpg" alt="" />
+            </div>
+          </div>
         </div>
-        <div className="text-foreground">
-          <p className="mb-4 inline-flex items-center gap-2 text-[15px] font-semibold text-[#e6e4f5]">
+        {/* o topo do cartão fica na altura do título; "Leva 1 minuto." é a etiqueta do cartão */}
+        <div className="relative text-foreground lg:mt-12">
+          <p className="absolute top-0 left-6 z-10 inline-flex -translate-y-1/2 items-center gap-2 rounded-full bg-[#0b0a1a] px-3.5 py-1.5 text-[14px] font-semibold text-white ring-1 ring-white/20 sm:left-9">
             <Sparkle className="size-3.5 text-[oklch(0.83_0.15_65)]" /> Leva 1 minuto.
           </p>
           <ContactForm source="site" submitLabel="Enviar e quero testar" className="cos-form" />
@@ -760,8 +831,10 @@ function Team() {
   return (
     <section id="equipe" aria-labelledby="equipe-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-12 pb-24 sm:pb-28">
       <Stars count={50} className="-z-10" />
-      <Nebula darkOnly={false} className="top-[20%] left-1/2 h-[420px] w-[70%] -translate-x-1/2" color="oklch(0.6 0.14 60 / 0.18)" />
-      <Nebula darkOnly={false} className="top-[40%] left-[10%] h-[360px] w-[40%]" color="oklch(0.45 0.22 295 / 0.3)" />
+      <Glows>
+        <Nebula darkOnly={false} className="top-[20%] left-1/2 h-[420px] w-[70%] -translate-x-1/2" color="oklch(0.6 0.14 60 / 0.18)" />
+        <Nebula darkOnly={false} className="top-[40%] left-[10%] h-[360px] w-[40%]" color="oklch(0.45 0.22 295 / 0.3)" />
+      </Glows>
       <div className="container-page">
         <SectionHead id="equipe-title" chip="Equipe" icon={Users} dark lead={`Equipe do IFAL, com orientação do ${site.advisor}.`}>
           Quem está por trás
@@ -802,7 +875,7 @@ export function CosmosHome() {
         <Features />
         <Audiences scenes={scenes} />
         {(v.historia === 'both' || v.historia === 'tour') && <HistoriaTour />}
-        <FaqBlock />
+        <OrbitStrip />
         {/* anoitecer: um planeta atravessa a passagem */}
         <Horizon to="night">
           <RingedPlanet className="absolute top-[18%] left-[8%] hidden size-[110px] opacity-90 sm:block" />
@@ -810,9 +883,10 @@ export function CosmosHome() {
           <Sparkle className="absolute top-[56%] right-[22%] size-2.5 text-[var(--spark-violet)]" />
         </Horizon>
       </div>
-      {/* noite até o fim: exemplos, números, formulário, equipe e rodapé */}
+      {/* noite até o fim: exemplos, números, perguntas, formulário, equipe e rodapé */}
       <Examples />
       <Numbers />
+      <FaqBlock />
       <FinalCta />
       <Team />
     </div>

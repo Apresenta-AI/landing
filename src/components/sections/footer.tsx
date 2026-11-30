@@ -84,20 +84,30 @@ export function Footer() {
           <span className="text-pretty">{site.footerNote}</span>
         </div>
       </div>
-      {/* marca gigante sob o céu noturno (como o rodapé da Gamma), cortada embaixo */}
-      <div aria-hidden="true" className="relative mx-auto mt-4 max-w-[100rem] overflow-hidden px-4">
-        <div className="aspect-[1000/141] overflow-hidden">
-        <svg viewBox="0 0 1000 200" className="block w-full" preserveAspectRatio="xMidYMin meet">
-          <defs>
-            <linearGradient id="foot-mark" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="white" stopOpacity="0.22" />
-              <stop offset="1" stopColor="white" stopOpacity="0.05" />
-            </linearGradient>
-          </defs>
-          <text x="500" y="168" textAnchor="middle" fontFamily="Geist, system-ui, sans-serif" fontWeight="700" fontSize="190" letterSpacing="-8" textLength="980" lengthAdjust="spacing" fill="url(#foot-mark)">
-            Apresenta.ai
-          </text>
-        </svg>
+      {/* marca gigante sob o céu noturno (como o rodapé da Gamma), cortada embaixo (~15% das letras).
+          Uma cópia opaca na cor da noite fica por baixo, para as estrelas não aparecerem através do degradê. */}
+      <div aria-hidden="true" className="relative isolate mx-auto mt-6 max-w-[100rem] overflow-hidden px-4">
+        <div className="aspect-[1000/130] overflow-hidden">
+          <svg viewBox="0 0 1000 200" className="block w-full" preserveAspectRatio="xMidYMin meet">
+            <defs>
+              <linearGradient id="foot-mark" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="150">
+                <stop offset="0" stopColor="oklch(0.82 0.12 295)" stopOpacity="0.55" />
+                <stop offset="0.6" stopColor="oklch(0.6 0.22 320)" stopOpacity="0.25" />
+                <stop offset="1" stopColor="oklch(0.6 0.22 320)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <g fontFamily="Geist, system-ui, sans-serif" fontWeight="700" fontSize="190" letterSpacing="-8" textAnchor="middle">
+              <text x="500" y="150" textLength="980" lengthAdjust="spacing" fill="#0b0a1a">
+                Apresenta.ai
+              </text>
+              <text x="500" y="149" textLength="980" lengthAdjust="spacing" fill="rgb(255 255 255 / 0.12)">
+                Apresenta.ai
+              </text>
+              <text x="500" y="150" textLength="980" lengthAdjust="spacing" fill="url(#foot-mark)">
+                Apresenta.ai
+              </text>
+            </g>
+          </svg>
         </div>
       </div>
     </footer>

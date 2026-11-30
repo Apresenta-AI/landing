@@ -78,12 +78,36 @@ export function Backlight({ className, variant = 'hero' }: { className?: string;
   )
 }
 
-/** Um "céu" de espaço completo: fundo + luz + estrelas. */
-export function Space({ className, variant = 'hero', stars = 90 }: { className?: string; variant?: 'hero' | 'band'; stars?: number }) {
+/**
+ * Um "céu" de espaço completo: fundo + luz + estrelas. `fade` esmaece a luz antes das bordas
+ * (160px), para o desfoque nunca ser cortado numa linha reta pela borda da seção.
+ */
+export function Space({
+  className,
+  variant = 'hero',
+  stars = 90,
+  fade = 'y',
+}: {
+  className?: string
+  variant?: 'hero' | 'band'
+  stars?: number
+  fade?: 'y' | 'bottom' | 'none'
+}) {
   return (
     <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 overflow-hidden bg-[var(--space-bg)]', className)}>
-      <Backlight variant={variant} />
+      <div className={cn('absolute inset-0', fade === 'y' && 'cos-fade-y', fade === 'bottom' && 'cos-fade-b')}>
+        <Backlight variant={variant} />
+      </div>
       <Stars count={stars} />
+    </div>
+  )
+}
+
+/** Brilhos de uma seção da noite, num invólucro que some antes das bordas de cima e de baixo. */
+export function Glows({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn('cos-fade-y pointer-events-none absolute inset-0 -z-10', className)}>
+      {children}
     </div>
   )
 }
@@ -166,6 +190,10 @@ export function DaySky({ seed = 3, sparkles = 18, rings = 'right' }: { seed?: nu
         )}
       />
       <div className={cn('cos-ring absolute bottom-[-500px] size-[1100px] rounded-full', rings === 'right' ? '-left-[600px]' : '-right-[600px]')} />
+      {/* uma "lua" âmbar no anel maior, para ele ler como órbita e não como linha solta */}
+      <span
+        className={cn('cos-moon absolute top-[calc(8%+700px)] size-1.5 -translate-y-1/2 rounded-full', rings === 'right' ? 'left-[62%] -translate-x-1/2' : 'right-[62%] translate-x-1/2')}
+      />
       <SparkleField count={sparkles} seed={seed} />
     </div>
   )
@@ -206,17 +234,20 @@ export function Horizon({ to, className, children }: { to: 'day' | 'night'; clas
       className={cn('cos-band pointer-events-none relative overflow-hidden', className)}
       style={{
         height: 'clamp(200px, 22vw, 320px)',
-        background: `linear-gradient(to ${dir} in oklab, var(--night), color-mix(in oklab, var(--night) 72%, var(--dawn-1)) 10%, var(--dawn-1) 26%, var(--dawn-2) 50%, color-mix(in oklab, var(--dawn-2) 40%, var(--day)) 66%, var(--day) 80%)`,
+        // o lado claro termina transparente: o céu de dia (DaySky) e as nebulosas por trás aparecem sem emenda
+        background: `linear-gradient(to ${dir} in oklab, var(--night), color-mix(in oklab, var(--night) 72%, var(--dawn-1)) 10%, var(--dawn-1) 26%, var(--dawn-2) 50%, color-mix(in oklab, var(--dawn-2) 40%, transparent) 66%, transparent 82%)`,
       }}
     >
       <div className="absolute inset-0" style={{ maskImage: `linear-gradient(to ${dir}, black, transparent 55%)` }}>
-        <Stars count={40} className="space-deep" />
+        <Stars count={60} className="space-deep" />
       </div>
       {/* brilhos de nebulosa sobre a emenda */}
-      <div className={cn('absolute inset-x-0 h-0', to === 'day' ? 'top-[40%]' : 'top-[60%]')}>
-        <span className="absolute -top-20 left-[4%] h-40 w-[38%] rounded-[50%] bg-[var(--bank-glow-1)] blur-[60px]" />
-        <span className="absolute -top-16 left-[36%] h-32 w-[32%] rounded-[50%] bg-[var(--bank-glow-2)] blur-[60px]" />
-        <span className="absolute -top-20 right-[2%] h-40 w-[34%] rounded-[50%] bg-[var(--bank-glow-3)] blur-[60px]" />
+      <div className="cos-fade-band absolute inset-0">
+        <div className={cn('absolute inset-x-0 h-0', to === 'day' ? 'top-[40%]' : 'top-[60%]')}>
+          <span className="absolute -top-20 left-[4%] h-40 w-[38%] rounded-[50%] bg-[var(--bank-glow-1)] blur-[60px]" />
+          <span className="absolute -top-16 left-[36%] h-32 w-[32%] rounded-[50%] bg-[var(--bank-glow-2)] blur-[60px]" />
+          <span className="absolute -top-20 right-[2%] h-40 w-[34%] rounded-[50%] bg-[var(--bank-glow-3)] blur-[60px]" />
+        </div>
       </div>
       {/* banco de nuvens em lóbulos, na borda clara (a máscara fica no invólucro, que cobre a faixa toda) */}
       <div className="absolute inset-0" style={{ maskImage: `linear-gradient(to ${dir}, black 72%, transparent)` }}>
