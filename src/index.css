@@ -288,10 +288,9 @@
 .conveyor-track { animation: conveyor-move 48s linear infinite; }
 .conveyor-out .conveyor-track { animation-duration: 56s; }
 .conveyor:hover .conveyor-track,
-.conveyor[data-paused] .conveyor-track,
-.conveyor-wrap:focus-within .conveyor-track { animation-play-state: paused; }
+.conveyor[data-paused] .conveyor-track { animation-play-state: paused; }
 .conveyor-in { mask-image: linear-gradient(to right, transparent, black 10%, black 82%, transparent); }
 .conveyor-out { mask-image: linear-gradient(to right, transparent, black 18%, black 90%, transparent); }
 @media (prefers-reduced-motion: reduce) {
-  .conveyor-track { animation: none; transform: translateX(-12%); }
+  .conveyor-track { animation: none; }
 }
