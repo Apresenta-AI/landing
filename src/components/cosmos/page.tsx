@@ -464,15 +464,54 @@ function FaqBlock() {
 
 /* ------------------------------------------------------------------ exemplos + números (horizonte de um planeta) */
 
-function Examples() {
-  return (
-    <section id="exemplos" aria-labelledby="exemplos-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden pt-24 pb-20 sm:pt-32">
-      <Space variant="band" stars={70} className="-z-10" />
-      {/* horizonte de planeta no topo, com atmosfera (no lugar das colinas da Gamma). O invólucro some
-          nos 160px de cima, para a passagem do anoitecer encostar na noite pura, sem linha. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem] [mask-image:linear-gradient(to_bottom,transparent_0,#000_160px,#000_75%,transparent)]">
-        <div className="absolute -top-[96rem] left-1/2 size-[110rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_100%,oklch(0.72_0.16_295/0.5),oklch(0.24_0.09_295)_16%,#0b0a1a_40%)] shadow-[0_30px_120px_10px_oklch(0.6_0.22_300/0.5),0_-40px_120px_oklch(0.7_0.17_50/0.35),0_10px_60px_4px_oklch(0.68_0.2_345/0.45)]" />
+/**
+ * O céu de Exemplos (variantes no laboratório, controle "horizonte"):
+ *   abaixo  planeta nascendo atrás da base dos cartões (como as colinas da Gamma sob os cartões)
+ *   brilho  só um brilho violeta e rosa atrás do título, sem forma
+ *   arco    borda de planeta convexa logo abaixo do título, sumindo nas laterais
+ *   atual   o planeta visto por baixo, no topo (o anterior)
+ */
+function ExamplesSky({ v }: { v: string }) {
+  if (v === 'brilho')
+    return (
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute top-[4rem] left-1/2 h-[34rem] w-[min(76rem,140vw)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,oklch(0.55_0.24_300/0.75),oklch(0.5_0.22_330/0.3)_55%,transparent)] blur-2xl" />
+        <div className="absolute top-[14rem] left-[58%] h-[18rem] w-[min(36rem,80vw)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,oklch(0.65_0.2_350/0.45),transparent)] blur-2xl" />
       </div>
+    )
+  if (v === 'abaixo' || v === 'arco') {
+    const low = v === 'abaixo'
+    return (
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-x-0 -z-10 overflow-hidden',
+          low
+            ? 'bottom-0 h-[34rem] [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]'
+            : 'top-0 bottom-0 [mask-image:radial-gradient(70%_100%_at_50%_30%,#000_40%,transparent_85%)]',
+        )}
+      >
+        <div
+          className={cn(
+            'absolute left-1/2 size-[150rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_0%,oklch(0.72_0.16_300/0.55),oklch(0.3_0.12_295)_7%,oklch(0.16_0.06_290)_22%,#0b0a1a_45%)] shadow-[0_-24px_90px_6px_oklch(0.6_0.22_300/0.55),0_-50px_140px_oklch(0.7_0.17_50/0.3),0_-8px_40px_2px_oklch(0.68_0.2_345/0.45)]',
+            low ? 'top-[24rem] sm:top-[14rem]' : 'top-[22.5rem] sm:top-[22rem]',
+          )}
+        />
+      </div>
+    )
+  }
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem] [mask-image:linear-gradient(to_bottom,transparent_0,#000_160px,#000_75%,transparent)]">
+      <div className="absolute -top-[96rem] left-1/2 size-[110rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_100%,oklch(0.72_0.16_295/0.5),oklch(0.24_0.09_295)_16%,#0b0a1a_40%)] shadow-[0_30px_120px_10px_oklch(0.6_0.22_300/0.5),0_-40px_120px_oklch(0.7_0.17_50/0.35),0_10px_60px_4px_oklch(0.68_0.2_345/0.45)]" />
+    </div>
+  )
+}
+
+function Examples({ horizonte }: { horizonte: string }) {
+  return (
+    <section id="exemplos" aria-labelledby="exemplos-title" className={cn('space-deep relative isolate scroll-mt-16 overflow-hidden pt-24 sm:pt-32', horizonte === 'abaixo' ? 'pb-40 sm:pb-56' : 'pb-20')}>
+      <Space variant="band" stars={70} className="-z-10" />
+      <ExamplesSky v={horizonte} />
       <Sparkle className="cos-float absolute top-[9rem] left-[12%] size-4 text-[oklch(0.83_0.15_65)]" />
       <Sparkle className="cos-float absolute top-[6rem] right-[15%] size-3 text-[oklch(0.82_0.12_295)] [animation-delay:-3s]" />
       <div className="container-page">
@@ -670,7 +709,7 @@ export function CosmosHome() {
         </Horizon>
       </div>
       {/* noite até o fim: exemplos, números, perguntas, formulário, equipe e rodapé */}
-      <Examples />
+      <Examples horizonte={v.horizonte} />
       <Numbers />
       <FaqBlock />
       <FinalCta />

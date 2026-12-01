@@ -66,6 +66,19 @@ export const HOME_CONTROLS: PagedControl[] = [
     ],
   },
   {
+    key: 'horizonte',
+    label: 'Exemplos · céu',
+    pages: ['cosmos'],
+    sections: ['exemplos'],
+    cycle: true,
+    options: [
+      { value: 'abaixo', label: 'A · planeta abaixo dos cartões' },
+      { value: 'brilho', label: 'B · só brilho' },
+      { value: 'arco', label: 'C · arco sob o título' },
+      { value: 'atual', label: 'Atual (bacia)' },
+    ],
+  },
+  {
     key: 'cards',
     label: 'Para quem · imagem (anterior)',
     pages: ['cosmos'],
