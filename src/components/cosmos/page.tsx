@@ -1,5 +1,11 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
+import { CylinderCarousel } from '@/components/motion/cylinder-carousel'
+import { StarsBackground } from '@/components/ui/stars-background'
+import { ShootingStars } from '@/components/ui/shooting-stars'
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, navigationMenuTriggerStyle } from '@/components/ui/navigation-menu'
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { Button } from '@/components/ui/button'
 import {
   Accessibility,
   ArrowRight,
@@ -18,7 +24,6 @@ import {
   Smartphone,
   Sparkles,
   Users,
-  X,
 } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
@@ -149,77 +154,62 @@ const HERO_SLIDES = [
 ]
 
 /**
- * Faixa de slides em arco (como a da Gamma): os cartões andam devagar para a esquerda e, quanto
- * mais longe do centro, mais descem e giram, como numa roda. Pausa com o botão do hero e fica
- * parada com movimento reduzido. Só transform: nada de layout por quadro.
+ * Faixa de slides do hero: o Cylinder Carousel do beUI no modo "convexo" (o slide do meio maior e
+ * mais alto, os das pontas menores, como a roda de slides da Gamma). Gira sozinho, dá para arrastar,
+ * e para com o botão de pausa ou com movimento reduzido.
  */
 function SlideArc({ still }: { still: boolean }) {
   const reduce = !!useReducedMotion()
-  const wrap = useRef<HTMLDivElement>(null)
-  const track = useRef<HTMLUListElement>(null)
-  const pos = useRef(0)
-  useEffect(() => {
-    const w = wrap.current
-    const t = track.current
-    if (!w || !t) return
-    const items = Array.from(t.children) as HTMLElement[]
-    let raf = 0
-    let last = performance.now()
-    const moving = !still && !reduce
-    const place = () => {
-      const half = t.scrollWidth / 2
-      if (-pos.current >= half) pos.current += half
-      t.style.transform = `translate3d(${pos.current}px,0,0)`
-      const cx = w.clientWidth / 2
-      for (const el of items) {
-        const c = el.offsetLeft + pos.current + el.offsetWidth / 2
-        const d = Math.max(-1.6, Math.min(1.6, (c - cx) / (cx + el.offsetWidth / 2)))
-        el.style.transform = `translate3d(0,${d * d * 64}px,0) rotate(${d * 7}deg)`
-      }
-    }
-    const tick = (now: number) => {
-      pos.current -= Math.min(64, now - last) * 0.035
-      last = now
-      place()
-      raf = requestAnimationFrame(tick)
-    }
-    place()
-    if (moving) raf = requestAnimationFrame(tick)
-    window.addEventListener('resize', place)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('resize', place)
-    }
-  }, [still, reduce])
+  const [narrow, setNarrow] = useState(false)
+  useLayoutEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const on = () => setNarrow(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
   return (
-    <div ref={wrap} className="relative overflow-hidden pt-4 pb-24">
+    <div className="relative">
       <h2 className="sr-only">Slides feitos com o Apresenta.ai</h2>
-      <ul ref={track} className="flex w-max gap-6 will-change-transform sm:gap-8">
-        {[...HERO_SLIDES, ...HERO_SLIDES].map((s, i) => (
-          <li key={i} aria-hidden={i >= HERO_SLIDES.length ? true : undefined} className="w-[17rem] shrink-0 origin-bottom sm:w-[25rem] lg:w-[27rem]">
+      <CylinderCarousel
+        variant="convex"
+        key={narrow ? 'n' : 'w'}
+        itemSize={narrow ? 230 : 440}
+        visibleItems={narrow ? 1 : 3}
+        minScale={narrow ? 0.7 : 0.8}
+        arc={narrow ? 30 : 60}
+        height={narrow ? 230 : 330}
+        autoRotate={!still && !reduce}
+        autoRotateSpeed={0.12}
+        snap={false}
+        defaultIndex={2}
+        labels={{ roleDescription: 'carrossel de slides' }}
+        className="w-full"
+      >
+        {HERO_SLIDES.map((s) => (
+          <div key={s.src} className="grid size-full place-items-center">
             <img
               src={asset(s.src)}
-              alt={i >= HERO_SLIDES.length ? '' : s.alt}
-              loading={i < 4 ? 'eager' : 'lazy'}
-              className="aspect-video w-full rounded-[14px] object-cover shadow-[0_30px_60px_-20px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.12)]"
+              alt={s.alt}
+              draggable={false}
+              className="aspect-video w-full rounded-[14px] object-cover shadow-[0_30px_60px_-20px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.12)] select-none"
             />
-          </li>
+          </div>
         ))}
-      </ul>
+      </CylinderCarousel>
     </div>
   )
 }
 
-/** Barra do topo no estilo da Wise: na cor do hero, links na cor de destaque, pílula cheia à direita. */
+/** Barra do topo no estilo da Wise, com o Navigation Menu e o Sheet do shadcn/ui. */
 function CosmosNav() {
-  const [open, setOpen] = useState(false)
   const join = `${RUNTIME_URL}/aluno`
   const links = [
     { href: '#recursos', label: 'Recursos' },
     { href: '#para-quem', label: 'Para quem' },
     { href: '#exemplos', label: 'Exemplos' },
   ]
-  const link = 'inline-flex h-11 items-center rounded-full px-3 text-[16px] font-semibold text-[var(--nav-accent)] transition-colors hover:bg-white/10'
+  const accent = 'text-[var(--nav-accent)] hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white'
   return (
     <header className="relative z-30 [--nav-accent:oklch(0.86_0.09_295)]">
       <div className="container-page flex h-[76px] items-center gap-2">
@@ -229,58 +219,68 @@ function CosmosNav() {
             Apresenta<span className="text-[var(--nav-accent)]">.ai</span>
           </span>
         </a>
-        <nav aria-label="Principal" className="hidden items-center md:flex">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} className={link}>
-              {l.label}
-            </a>
-          ))}
-        </nav>
+        <NavigationMenu aria-label="Principal" className="hidden md:flex" viewport={false}>
+          <NavigationMenuList>
+            {links.map((l) => (
+              <NavigationMenuItem key={l.href}>
+                <NavigationMenuLink href={l.href} className={cn(navigationMenuTriggerStyle(), 'h-11 rounded-full bg-transparent px-3 text-[16px] font-semibold', accent)}>
+                  {l.label}
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
         <div className="ml-auto flex items-center gap-1">
-          <a href="#faq" className={cn(link, 'hidden md:inline-flex')}>
-            Ajuda
-          </a>
-          <a href={join} target="_blank" rel="noopener noreferrer" className={cn(link, 'hidden md:inline-flex')}>
-            Entrar<span className="sr-only"> numa apresentação (abre em nova aba)</span>
-          </a>
-          <a
-            href="#contato"
-            className="ml-1 inline-flex h-11 items-center rounded-full bg-[var(--nav-accent)] px-4 text-[15px] font-semibold whitespace-nowrap text-[#0b0a1a] sm:px-5 sm:text-[16px] transition-[filter] hover:brightness-110"
-          >
-            Quero testar
-          </a>
-          <button
-            type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 md:hidden"
-            aria-label="Menu"
-            aria-expanded={open}
-            aria-controls="menu-cosmos"
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
-          </button>
+          <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold md:inline-flex', accent)}>
+            <a href="#faq">Ajuda</a>
+          </Button>
+          <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold md:inline-flex', accent)}>
+            <a href={join} target="_blank" rel="noopener noreferrer">
+              Entrar<span className="sr-only"> numa apresentação (abre em nova aba)</span>
+            </a>
+          </Button>
+          <Button asChild className="ml-1 h-11 rounded-full bg-[var(--nav-accent)] px-4 text-[15px] font-semibold text-[#0b0a1a] hover:bg-[var(--nav-accent)] hover:brightness-110 sm:px-5 sm:text-[16px]">
+            <a href="#contato">Quero testar</a>
+          </Button>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-11 rounded-full text-white hover:bg-white/10 hover:text-white md:hidden" aria-label="Menu">
+                <Menu className="size-6" aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="cosmos space-deep w-[18rem] border-white/10 bg-[#0b0a1a] text-white [--nav-accent:oklch(0.86_0.09_295)]">
+              <SheetTitle className="px-5 pt-5 text-white">Menu</SheetTitle>
+              <nav aria-label="Principal" className="grid gap-1 px-3 pb-6">
+                {[...links, { href: '#faq', label: 'Ajuda' }].map((l) => (
+                  <SheetClose asChild key={l.href}>
+                    <a href={l.href} className={cn('flex h-12 items-center rounded-full px-4 text-[18px] font-semibold', accent)}>
+                      {l.label}
+                    </a>
+                  </SheetClose>
+                ))}
+                <a href={join} target="_blank" rel="noopener noreferrer" className={cn('flex h-12 items-center rounded-full px-4 text-[18px] font-semibold', accent)}>
+                  Entrar numa apresentação<span className="sr-only"> (abre em nova aba)</span>
+                </a>
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-      {open && (
-        <nav id="menu-cosmos" aria-label="Principal" className="container-page grid gap-1 border-t border-white/10 pt-2 pb-5 md:hidden">
-          {[...links, { href: '#faq', label: 'Ajuda' }].map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className={cn(link, 'h-12 text-[18px]')}>
-              {l.label}
-            </a>
-          ))}
-          <a href={join} target="_blank" rel="noopener noreferrer" className={cn(link, 'h-12 text-[18px]')}>
-            Entrar numa apresentação<span className="sr-only"> (abre em nova aba)</span>
-          </a>
-        </nav>
-      )}
     </header>
   )
 }
 
 function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
+  const reduce = !!useReducedMotion()
   return (
     <section aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden">
-      <Space className="-z-10" fade="bottom" />
+      <Space className="-z-10" fade="bottom" stars={still || reduce ? 90 : 0} />
+      {!still && !reduce && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <StarsBackground starDensity={0.00022} className="opacity-90" />
+          <ShootingStars starColor="#F1D9FF" trailColor="#A981FF" minDelay={2400} maxDelay={6000} />
+        </div>
+      )}
       <EdgeFade edge="bottom" />
       <CosmosNav />
       {/* como as águas-vivas da Gamma: um planeta e estrelas do logo flutuando */}
@@ -297,12 +297,9 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
           O Apresenta.ai transforma o seu conteúdo em apresentações interativas. Quem assiste acompanha, responde e pergunta pelo próprio celular, do jeito que precisa.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <a
-            href="#contato"
-            className="inline-flex h-14 w-full items-center justify-center rounded-full bg-white px-8 text-[17px] font-semibold text-[#0b0a1a] shadow-[0_10px_40px_-10px_rgb(168_140_255/0.8)] transition-transform hover:-translate-y-0.5 sm:w-auto"
-          >
-            Quero testar
-          </a>
+          <Button asChild className="h-14 w-full rounded-full bg-white px-8 text-[17px] font-semibold text-[#0b0a1a] shadow-[0_10px_40px_-10px_rgb(168_140_255/0.8)] transition-transform hover:-translate-y-0.5 hover:bg-white sm:w-auto">
+            <a href="#contato">Quero testar</a>
+          </Button>
           <a
             href={hero.primary.href}
             target="_blank"
@@ -318,7 +315,7 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
       <div className="mt-12 sm:mt-14">
         <SlideArc still={still} />
       </div>
-      <div className="container-page relative -mt-16 flex justify-end pb-6">
+      <div className="container-page relative mt-2 flex justify-end pb-6 sm:-mt-16">
         <button
           type="button"
           onClick={onToggle}
