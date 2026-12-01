@@ -11,19 +11,6 @@ const ROUTE_SEO: Record<string, { title: string; description: string }> = {
     description:
       'Quiz, enquete e perguntas no celular de cada pessoa, sem instalar nada, inclusive para quem é cego ou tem baixa visão. Teste o Apresenta.ai.',
   },
-  '/download': {
-    title: 'Download — Apresenta.ai',
-    description:
-      'Baixe o Apresenta.AI para macOS, Windows ou Linux e comece a criar apresentações HTML interativas.',
-  },
-  '/releases': {
-    title: 'Releases — Apresenta.ai',
-    description: 'Histórico de versões e notas de cada release do Apresenta.AI.',
-  },
-  '/docs': {
-    title: 'Documentação — Apresenta.ai',
-    description: 'Guia rápido para começar com o Apresenta.AI e criar sua primeira apresentação.',
-  },
 }
 
 function setMeta(name: string, content: string) {

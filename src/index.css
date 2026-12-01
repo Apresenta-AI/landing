@@ -229,6 +229,8 @@
   * {
     border-color: var(--border);
   }
+  /* seções que recebem foco ao navegar por âncora (layout.tsx) não ganham contorno */
+  main section[tabindex='-1']:focus { outline: none; }
   /* Tailwind v4 deixa o cursor padrão nos botões: volta a mãozinha em tudo que é clicável. */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),
@@ -269,8 +271,12 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      /* uma volta só: animação infinita com duração quase zero piscaria a cada quadro */
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    /* ícones de "carregando" ficam parados em vez de tremer */
+    .animate-spin { animation: none !important; }
   }
 }
 

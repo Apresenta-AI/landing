@@ -38,8 +38,10 @@ export async function sendContact(p: ContactPayload): Promise<{ ok: true } | { o
       }),
     })
     if (!res.ok) {
-      const data = (await res.json().catch(() => ({}))) as { error?: string }
-      throw new Error(res.status === 429 ? 'Muitos envios agora. Tente de novo em um minuto.' : data.error ?? '')
+      // só mensagens pensadas para pessoas; códigos internos do Worker ("vazio", "origem"…) viram a mensagem geral
+      throw new Error(
+        res.status === 429 ? 'Muitos envios agora. Tente de novo em um minuto.' : res.status === 503 ? 'Não foi possível guardar agora. Tente de novo em instantes.' : '',
+      )
     }
     return { ok: true }
   } catch (err) {

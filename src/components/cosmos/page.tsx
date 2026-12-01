@@ -3,7 +3,6 @@ import { useReducedMotion } from 'motion/react'
 import { CylinderCarousel } from '@/components/motion/cylinder-carousel'
 import { StarsBackground } from '@/components/ui/stars-background'
 import { ShootingStars } from '@/components/ui/shooting-stars'
-import { CosmosNav } from './nav'
 import { FeatureRows } from './feature-rows'
 import { useInView } from './anim'
 import { Modes } from './modes'
@@ -150,8 +149,10 @@ function SlideArc({ still }: { still: boolean }) {
         autoRotateSpeed={0.1}
         snap={false}
         defaultIndex={1}
-        labels={{ roleDescription: 'carrossel de slides' }}
-        className="w-full"
+        labels={{ roleDescription: 'carrossel' }}
+        ariaLabel="Slides feitos com o Apresenta.ai"
+        announce={(i, n) => `Slide ${i + 1} de ${n}`}
+        className="w-full focus-visible:!ring-white/80"
       >
         {HERO_SLIDES.map((s) => (
           <div key={s.src} className="grid size-full place-items-center">
@@ -173,7 +174,7 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
   // o céu animado (canvas + estrela cadente) só roda com o topo na tela
   const [heroRef, onScreen] = useInView<HTMLElement>()
   return (
-    <section ref={heroRef} aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden">
+    <section ref={heroRef} aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden pt-[clamp(76px,5vw,104px)]">
       <Space className="-z-10" fade="bottom" stars={still || reduce ? 90 : 0} />
       {!still && !reduce && onScreen && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -181,7 +182,6 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
           <ShootingStars starColor="#F1D9FF" trailColor="#A981FF" minDelay={2400} maxDelay={6000} />
         </div>
       )}
-      <CosmosNav />
       {/* como as águas-vivas da Gamma: um planeta e estrelas do logo flutuando */}
       <RingedPlanet className="cos-float-slow pointer-events-none absolute top-[clamp(150px,11vw,260px)] right-[6%] hidden size-[clamp(110px,8vw,190px)] lg:block" />
       <Sparkle className="cos-float absolute top-[210px] left-[12%] hidden size-7 text-[oklch(0.83_0.15_65)] opacity-90 lg:block" style={{ ['--r' as string]: '-8deg' }} />
@@ -358,7 +358,7 @@ function FaqAccordion() {
       <div aria-hidden="true" inert className="pointer-events-none invisible">
         <BouncyAccordion items={FAQ_ITEMS} defaultValue={FAQ_LONGEST} classNames={FAQ_CLASSES} />
       </div>
-      <BouncyAccordion items={FAQ_ITEMS} classNames={FAQ_CLASSES} />
+      <BouncyAccordion items={FAQ_ITEMS} classNames={FAQ_CLASSES} headingLevel={3} />
     </div>
   )
 }

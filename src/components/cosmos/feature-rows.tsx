@@ -442,7 +442,7 @@ const READ = [
   { at: 2, kind: 'Lista, 3 itens', text: 'Leitor de tela, Baixa visão, Modo calmo' },
   { at: 3, kind: 'Imagem', text: 'Turma em roda, cada um com o celular' },
   { at: 4, kind: 'Botão', text: 'Explicar mais devagar' },
-  { at: 4, kind: 'Baixa visão · 200%', text: 'Ampliado e lido em voz alta', zoom: true },
+  { at: 4, kind: 'Baixa visão · até 250%', text: 'Ampliado e lido em voz alta', zoom: true },
   { at: 0, kind: 'Título nível 2', text: 'Uma aula para todos' },
 ]
 const D_LEITOR = [1500, 1700, 1600, 1300, 1900, 1700]

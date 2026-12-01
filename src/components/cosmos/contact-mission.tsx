@@ -23,8 +23,9 @@ const MISSION_TOKENS = {
   '--foreground': 'oklch(0.98 0.01 290)',
   '--muted-foreground': 'oklch(0.8 0.04 290)',
   '--background': 'oklch(0.17 0.05 288)',
-  '--border': 'oklch(1 0 0 / 0.18)',
-  '--input': 'oklch(1 0 0 / 0.18)',
+  // bordas dos campos a ~3:1 sobre o cartão (1.4.11)
+  '--border': 'oklch(1 0 0 / 0.45)',
+  '--input': 'oklch(1 0 0 / 0.45)',
   '--primary': 'oklch(0.8 0.13 300)',
   '--primary-foreground': 'oklch(0.2 0.08 290)',
   '--ring': 'oklch(0.8 0.13 300)',
@@ -35,7 +36,7 @@ const MISSION_TOKENS = {
 const INTEREST = contact.wouldUse.filter((o) => o.id !== 'nao')
 
 const CHIP =
-  'rounded-full bg-white/[0.05] py-2.5 pr-4 pl-3 ring-1 ring-white/15 transition-[background-color,box-shadow] hover:bg-white/[0.1] has-[[aria-checked=true]]:bg-white/[0.14] has-[[aria-checked=true]]:ring-white/45 has-[[aria-checked=true]]:shadow-[0_0_24px_-6px_oklch(0.7_0.2_300/0.8)] [&_span]:text-[15px] [&_span]:font-semibold'
+  'rounded-full bg-white/[0.05] py-2.5 pr-4 pl-3 ring-1 ring-white/15 transition-[background-color,box-shadow] hover:bg-white/[0.1] has-[[aria-checked=true]]:bg-white/[0.14] has-[[aria-checked=true]]:ring-white/45 has-[[aria-checked=true]]:shadow-[0_0_24px_-6px_oklch(0.7_0.2_300/0.8)] [&_span]:text-[15px] [&_span]:font-semibold [&_[role=radio][aria-checked=false]]:border-white/70'
 
 function Group({ legend, children }: { legend: string; children: (labelId: string) => ReactNode }) {
   const id = useId()
@@ -55,11 +56,16 @@ export function ContactMission() {
   const [wouldUse, setWouldUse] = useState('')
   const [consent, setConsent] = useState(false)
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
+  const [consentError, setConsentError] = useState(false)
   const statusRef = useRef<HTMLParagraphElement>(null)
+  const errorId = `${uid}-error`
+  const consentId = `${uid}-consent`
 
-  const fail = (message: string) => {
+  // erro geral: o foco vai para a mensagem; erro de autorização: para a própria caixa, que aponta para a mensagem
+  const fail = (message: string, onConsent = false) => {
     setStatus({ kind: 'error', message })
-    requestAnimationFrame(() => statusRef.current?.focus())
+    setConsentError(onConsent)
+    requestAnimationFrame(() => (onConsent ? document.getElementById(consentId)?.focus() : statusRef.current?.focus()))
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -68,7 +74,8 @@ export function ContactMission() {
     const contactValue = String(f.get('contact') ?? '').trim()
     const why = String(f.get('why') ?? '').trim()
     if (!role && !wouldUse && !why && !contactValue) return fail('Responda pelo menos uma pergunta antes de enviar.')
-    if (contactValue && !consent) return fail('Para guardarmos o seu contato, marque a autorização.')
+    if (contactValue && !consent) return fail('Para guardarmos o seu contato, marque a autorização.', true)
+    setConsentError(false)
     setStatus({ kind: 'sending' })
     const r = await sendContact({ role, wouldUse, why, name: String(f.get('name') ?? ''), contact: contactValue, org: String(f.get('org') ?? ''), consent, website: String(f.get('website') ?? ''), source: 'site' })
     if (!r.ok) return fail(r.message)
@@ -140,14 +147,23 @@ export function ContactMission() {
               <label htmlFor={`${uid}-why`} className="px-1 text-[15px] font-semibold text-white">
                 Onde você usaria? <span className="font-normal text-[#cfcce6]">(aulas, eventos, formações…)</span>
               </label>
-              <Textarea id={`${uid}-why`} name="why" rows={3} maxLength={1200} className="rounded-[18px] border-white/18 bg-[oklch(0.16_0.04_290/0.7)] px-4 py-3 text-base text-white focus-visible:border-[oklch(0.8_0.13_300)] focus-visible:ring-[oklch(0.8_0.13_300/0.4)]" />
+              <Textarea id={`${uid}-why`} name="why" rows={3} maxLength={1200} className="rounded-[18px] border-white/45 bg-[oklch(0.16_0.04_290/0.7)] px-4 py-3 text-base text-white focus-visible:border-[oklch(0.8_0.13_300)] focus-visible:ring-[oklch(0.8_0.13_300/0.4)]" />
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <Input name="name" label="Nome (opcional)" autoComplete="name" maxLength={120} classNames={inputClasses} />
               <Input name="org" label="Escola ou evento (opcional)" autoComplete="organization" maxLength={160} classNames={inputClasses} />
             </div>
             <Input name="contact" label="E-mail ou WhatsApp (para a equipe falar com você)" autoComplete="email" maxLength={160} classNames={inputClasses} />
-            <Checkbox checked={consent} onCheckedChange={setConsent} label={contact.consent} className="items-start [&_[role=checkbox]]:rounded-[5px] [&>span]:text-[14px] [&>span]:leading-snug [&_span]:text-[#e4e1f5]" />
+            <Checkbox
+              id={consentId}
+              checked={consent}
+              onCheckedChange={(v) => {
+                setConsent(v)
+                if (v) setConsentError(false)
+              }}
+              label={contact.consent}
+              aria-describedby={consentError ? errorId : undefined}
+              className="items-start [&_[role=checkbox]]:rounded-[5px] [&_[role=checkbox][aria-checked=false]]:border-white/70 [&>span]:text-[14px] [&>span]:leading-snug [&_span]:text-[#e4e1f5]" />
             {/* Campo isca para robôs: escondido de pessoas e de leitores de tela. */}
             <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
               <label>
@@ -160,12 +176,16 @@ export function ContactMission() {
                 state={status.kind === 'sending' ? 'loading' : 'idle'}
                 loadingText="Decolando…"
                 icon={<Rocket className="size-5" aria-hidden="true" />}
-                className="h-12 rounded-full border-0 bg-[image:var(--cos-ai)] px-7 text-base font-bold text-white shadow-[0_14px_34px_-12px_oklch(0.6_0.22_330/0.9)] hover:brightness-110"
+                className="h-12 rounded-full border-0 bg-[linear-gradient(120deg,oklch(0.5_0.24_295),oklch(0.5_0.22_340),oklch(0.53_0.17_40))] px-7 text-base font-bold text-white shadow-[0_14px_34px_-12px_oklch(0.6_0.22_330/0.9)] hover:brightness-90"
               >
                 Embarcar na missão
               </StatefulButton>
-              <p ref={statusRef} tabIndex={-1} role={status.kind === 'error' ? 'alert' : undefined} className={cn('text-sm focus:outline-none', status.kind === 'error' ? 'font-medium text-[oklch(0.82_0.13_25)]' : 'sr-only')}>
+              <p id={errorId} ref={statusRef} tabIndex={-1} role={status.kind === 'error' ? 'alert' : undefined} className={cn('text-sm focus:outline-none', status.kind === 'error' ? 'font-medium text-[oklch(0.82_0.13_25)]' : 'sr-only')}>
                 {status.kind === 'error' ? status.message : ''}
+              </p>
+              {/* anuncia o envio (o texto do botão muda, mas fica dentro de um aria-busy) */}
+              <p role="status" className="sr-only">
+                {status.kind === 'sending' ? 'Enviando…' : ''}
               </p>
             </div>
           </form>

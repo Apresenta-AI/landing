@@ -65,6 +65,8 @@ export interface BouncyAccordionProps {
   className?: string;
   /** Classes for the root, items, triggers, icons, titles, chevrons and content. */
   classNames?: BouncyAccordionClassNames;
+  /** Local addition: wraps each trigger in a heading of this level (APG accordion). Default: none */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
 }
 
 // Local springs keep the accordion's connected groups moving together while
@@ -131,6 +133,13 @@ function useControllableAccordionValue({
   return [currentValue, setValue] as const;
 }
 
+/** Local addition: a heading around the trigger when a level is given, otherwise nothing. */
+function Heading({ level, children }: { level?: 2 | 3 | 4 | 5 | 6; children: ReactNode }) {
+  if (!level) return <>{children}</>;
+  const Tag = `h${level}` as const;
+  return <Tag className="m-0 text-[length:inherit] font-[inherit]">{children}</Tag>;
+}
+
 function BouncyAccordionRow({
   item,
   open,
@@ -143,6 +152,7 @@ function BouncyAccordionRow({
   closing,
   classNames,
   onToggle,
+  headingLevel,
 }: {
   item: BouncyAccordionItem;
   open: boolean;
@@ -155,6 +165,7 @@ function BouncyAccordionRow({
   reduce: boolean | null;
   classNames?: BouncyAccordionClassNames;
   onToggle: () => void;
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = useState(0);
@@ -209,6 +220,7 @@ function BouncyAccordionRow({
           classNames?.item,
         )}
       >
+        <Heading level={headingLevel}>
         <motion.button
           // The card scales while it resizes; layout here counter-scales the
           // header so its icon, title and chevron never stretch.
@@ -261,6 +273,7 @@ function BouncyAccordionRow({
             <ChevronDown className="h-4 w-4" />
           </motion.span>
         </motion.button>
+        </Heading>
 
         <motion.section
           layout={!reduce}
@@ -314,6 +327,7 @@ export function BouncyAccordion({
   collapsible = true,
   className,
   classNames,
+  headingLevel,
 }: BouncyAccordionProps) {
   const reduce = useReducedMotion();
   const baseId = useId();
@@ -374,6 +388,7 @@ export function BouncyAccordion({
             // Rows at or below a closing item move with it, on its curve.
             closing={closedIndex !== -1 && index >= closedIndex}
             classNames={classNames}
+            headingLevel={headingLevel}
             onToggle={() => toggleItem(item.id)}
           />
         );

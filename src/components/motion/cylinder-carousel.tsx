@@ -87,6 +87,10 @@ export interface CylinderCarouselProps {
   tilt?: number;
   /** Local addition: multiplies the distance between items (above 1 spreads them so wide items don't overlap). Default: 1 */
   spacing?: number;
+  /** Local addition: accessible name of the carousel region. */
+  ariaLabel?: string;
+  /** Local addition: text announced (politely) when the keyboard moves to another item, e.g. "Slide 3 de 15". */
+  announce?: (index: number, count: number) => string;
 }
 
 // The frame edge sits at this wall angle; how far the wall curves in frame.
@@ -219,6 +223,8 @@ export function CylinderCarousel({
   fill = 0.65,
   tilt = 0,
   spacing = 1,
+  ariaLabel,
+  announce,
 }: CylinderCarouselProps) {
   const reduce = useReducedMotion() ?? false;
   const t = useMessages("cylinderCarousel", cylinderCarouselMessages, labels);
@@ -275,6 +281,9 @@ export function CylinderCarousel({
   const glideRef = useRef<AnimationPlaybackControls | null>(null);
   const draggingRef = useRef(false);
   const hoverRef = useRef(false);
+  // local: keyboard focus also pauses auto-rotation, and keyboard moves are announced
+  const focusRef = useRef(false);
+  const [spoken, setSpoken] = useState("");
 
   useEffect(() => {
     if (count === 0) return;
@@ -283,10 +292,11 @@ export function CylinderCarousel({
       if (idx !== indexRef.current) {
         indexRef.current = idx;
         onIndexChange?.(idx);
+        if (focusRef.current && announce) setSpoken(announce(idx, count));
       }
     });
     return unsub;
-  }, [scroll, count, onIndexChange]);
+  }, [scroll, count, onIndexChange, announce]);
 
   const stopGlide = useCallback(() => {
     glideRef.current?.stop();
@@ -418,7 +428,7 @@ export function CylinderCarousel({
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      if (!draggingRef.current && !hoverRef.current && !glideRef.current) {
+      if (!draggingRef.current && !hoverRef.current && !focusRef.current && !glideRef.current) {
         scroll.set(scroll.get() + autoRotateSpeed * dt);
       }
       raf = requestAnimationFrame(tick);
@@ -432,8 +442,16 @@ export function CylinderCarousel({
   return (
       <div
         ref={stageRef}
-        role="application"
+        role="region"
+        aria-label={ariaLabel}
         aria-roledescription={t("roleDescription")}
+        onFocus={() => {
+          focusRef.current = true;
+        }}
+        onBlur={() => {
+          focusRef.current = false;
+          setSpoken("");
+        }}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable custom carousel widget
         tabIndex={0}
         onKeyDown={(e) => {
@@ -463,7 +481,7 @@ export function CylinderCarousel({
           // claim the same touch for its callout or a slide drag.
           TOUCH_GESTURE_CLASS,
           "cursor-grab active:cursor-grabbing",
-          "focus-visible:ring-2 focus-visible:ring-foreground/20",
+          "focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
         style={{ height: stageHeight }}
@@ -490,6 +508,9 @@ export function CylinderCarousel({
             {item}
           </CarouselBall>
         ))}
+        <span className="sr-only" aria-live="polite">
+          {spoken}
+        </span>
       </div>
   );
 }
