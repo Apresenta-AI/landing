@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useReducedMotion } from 'motion/react'
 import {
   Accessibility,
@@ -10,8 +10,10 @@ import {
   Hand,
   Lock,
   MessageCircle,
+  Monitor,
   Pause,
   Play,
+  Presentation,
   Smartphone,
   Users,
   type LucideIcon,
@@ -20,14 +22,16 @@ import { cn } from '@/lib/utils'
 import { hero } from '@/content/landing'
 
 /*
- * Recursos no estilo da Gamma: linhas alternadas com um cartão escuro animado (como um GIF em
- * loop, mas desenhado em código: nítido, leve e acessível) e o texto ao lado.
- * Cada animação é uma linha do tempo de passos (useLoop) que só roda quando o cartão está na tela.
- * "Pausar animações" vale para todas; com movimento reduzido mostra o último passo, parado.
+ * Recursos no estilo da Gamma: linhas alternadas com um cartão animado (como um GIF em loop,
+ * mas desenhado em código: nítido, leve e acessível) e o texto ao lado.
+ * Cada cena conta uma história curta em "tomadas" (Shot) que se trocam com fade, escala e desfoque,
+ * com um cursor que se move e clica. A linha do tempo é uma lista de passos (useLoop) que só roda
+ * quando o cartão está na tela. "Pausar animações" vale para todas; com movimento reduzido (ou
+ * pausada) a cena mostra o último passo, parado e sem cursor.
  */
 
-const V = 'oklch(0.62 0.22 295)' // violeta
-const A = 'oklch(0.8 0.15 65)' // âmbar
+const EASE = 'cubic-bezier(.22,1,.36,1)'
+const VIOLET = 'oklch(0.55 0.24 295)'
 
 /** Passo atual de uma animação em loop (ms por passo). Para fora da tela, pausada ou reduzida. */
 function useLoop(durations: number[], run: boolean) {
@@ -39,6 +43,26 @@ function useLoop(durations: number[], run: boolean) {
   }, [i, run, durations])
   return run ? i : durations.length - 1
 }
+
+/** Progresso 0→1 em `ms` enquanto `active` (para contadores e digitação). */
+function useTween(active: boolean, ms: number) {
+  const [p, setP] = useState(0)
+  useLayoutEffect(() => {
+    setP(0)
+    if (!active) return
+    let raf = 0
+    const t0 = performance.now()
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms)
+      setP(k)
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [active, ms])
+  return p
+}
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 
 function useInView<T extends HTMLElement>() {
   const ref = useRef<T>(null)
@@ -53,10 +77,134 @@ function useInView<T extends HTMLElement>() {
   return [ref, v] as const
 }
 
+/** Caixa de `el` em coordenadas de `root` (sem transforms: é a posição na tomada "em cena"). */
+function boxIn(el: HTMLElement, root: HTMLElement) {
+  let x = 0
+  let y = 0
+  let n: HTMLElement | null = el
+  while (n && n !== root) {
+    x += n.offsetLeft
+    y += n.offsetTop
+    n = n.offsetParent as HTMLElement | null
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight }
+}
+
 /* ---------------------------------------------------------------- peças visuais */
 
 function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-[18px] bg-white text-[#1b1530] shadow-[0_24px_50px_-20px_rgb(0_0_0/0.7)]', className)}>{children}</div>
+  return (
+    <div
+      className={cn(
+        'rounded-[24px] bg-white text-[#1b1530] shadow-[0_30px_60px_-20px_rgb(10_5_40/0.6),0_10px_24px_-12px_rgb(10_5_40/0.35)]',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Etiqueta de vidro fosco sobre o fundo escuro. */
+function Chip({ icon: I, children, className }: { icon: LucideIcon; children: ReactNode; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-[16px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md',
+        className,
+      )}
+    >
+      <I className="size-[18px] shrink-0" aria-hidden="true" />
+      {children}
+    </span>
+  )
+}
+
+/**
+ * Uma "tomada" da cena. A atual aparece (opacidade, escala 1.04→1, desfoque 6px→0, 500ms);
+ * a que sai some (escala 0.96, ou voa para cima com `fly`, 450ms); as próximas esperam ampliadas.
+ */
+function Shot({ at, cur, fly, children }: { at: number; cur: number; fly?: boolean; children: ReactNode }) {
+  const st = at === cur ? 0 : at < cur ? 1 : -1
+  const d = st === 0 ? 500 : 450
+  return (
+    <div
+      className="absolute inset-0 flex flex-col items-center justify-center"
+      style={{
+        opacity: st === 0 ? 1 : 0,
+        transform: st === 0 ? 'none' : st === 1 ? (fly ? 'translateY(-90px) scale(.9)' : 'scale(.96)') : 'scale(1.04)',
+        filter: st === 0 ? 'blur(0px)' : 'blur(6px)',
+        transition: `opacity ${d}ms ease, transform ${d}ms ${EASE}, filter ${d}ms ease`,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Cursor de mouse compartilhado: seta branca com contorno azul-marinho. Desliza até `to`
+ * (ponto `at` dentro do elemento, em frações) e, a cada novo `tap`, aperta e solta um anel violeta.
+ */
+function Cursor({
+  root,
+  to,
+  at = [0.55, 0.6],
+  tap = 0,
+  show,
+}: {
+  root: RefObject<HTMLDivElement | null>
+  to: RefObject<HTMLElement | null> | null
+  at?: [number, number]
+  tap?: number
+  show: boolean
+}) {
+  const [p, setP] = useState({ x: 600, y: 600 })
+  const [ax, ay] = at
+  useLayoutEffect(() => {
+    const measure = () => {
+      const r = root.current
+      const el = to?.current
+      if (!r || !el) return setP({ x: 600, y: 600 })
+      const b = boxIn(el, r)
+      setP({ x: b.x + b.w * ax, y: b.y + b.h * ay })
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+  }, [root, to, ax, ay])
+  return (
+    <div
+      className="pointer-events-none absolute top-0 left-0 z-30"
+      style={{
+        transform: `translate(${p.x}px, ${p.y}px)`,
+        opacity: show ? 1 : 0,
+        transition: `transform 750ms ${EASE}, opacity 300ms ease`,
+      }}
+    >
+      {tap > 0 && (
+        <span
+          key={tap}
+          className="absolute top-0 left-0 size-16 animate-[cos-ripple_.6s_ease-out_forwards] rounded-full border-[3px] border-[oklch(0.55_0.24_295)] bg-[oklch(0.55_0.24_295/0.3)]"
+        />
+      )}
+      <svg
+        key={`c${tap}`}
+        width="36"
+        height="45"
+        viewBox="0 0 24 30"
+        className={cn('-translate-x-[4.5px] -translate-y-[3px] drop-shadow-[0_6px_10px_rgb(10_5_40/0.45)]', tap > 0 && 'animate-[cos-press_.26s_ease-out]')}
+        style={{ transformOrigin: '4.5px 3px' }}
+      >
+        <path
+          d="M3 2 L3 24.5 L8.6 19.3 L12.4 28 L16.4 26.3 L12.7 17.8 L20.4 17.8 Z"
+          fill="#fff"
+          stroke="#1b1530"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  )
 }
 
 /* ---------------------------------------------------------------- 1 · interação */
@@ -66,195 +214,162 @@ const OPTS = [
   { t: 'Mural da turma', end: 22 },
   { t: 'Modo acessível', end: 30 },
 ]
+const D_INTERACAO = [900, 800, 450, 750, 650, 1700, 1700]
 function SceneInteracao({ run }: { run: boolean }) {
-  const s = useLoop([900, 700, 700, 700, 700, 2600], run)
-  const votes = Math.min(s, 4)
-  const grow = votes / 4
+  // 0 entra · 1 vai à opção · 2 toca · 3 marcada · 4 projetor · 5 barras e contagem · 6 segura
+  const s = useLoop(D_INTERACAO, run)
+  const root = useRef<HTMLDivElement>(null)
+  const opt = useRef<HTMLLIElement>(null)
+  const t = useTween(run && s === 5, 1500)
+  const prog = s < 5 ? 0 : s === 5 && run ? easeOut(t) : 1
+  const picked = s >= 2
   return (
-    <div className="relative flex h-full items-center justify-center gap-6 px-6">
-      <Card className="w-[330px] p-5">
-        <p className="font-mono text-[10px] tracking-[0.12em] text-[oklch(0.45_0.22_295)] uppercase">Enquete ao vivo</p>
-        <p className="mt-1.5 text-[17px] leading-snug font-semibold">Qual recurso você quer ver primeiro?</p>
-        <ul className="mt-4 grid gap-2">
-          {OPTS.map((o, k) => (
-            <li key={o.t} className="relative overflow-hidden rounded-lg bg-[#f1eefb] px-3 py-2 text-[13px] font-medium">
-              <span
-                className="absolute inset-y-0 left-0 rounded-lg transition-[width] duration-700 ease-out motion-reduce:transition-none"
-                style={{ width: `${o.end * grow}%`, background: k === 0 ? 'oklch(0.85 0.09 295)' : 'oklch(0.9 0.05 295)' }}
-              />
-              <span className="relative flex justify-between">
-                {o.t}
-                <span className="tabular-nums text-[#5d5875]">{Math.round(o.end * grow)}%</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 flex items-center gap-1.5 text-[12px] text-[#5d5875]">
-          <Users className="size-3.5" aria-hidden="true" /> {votes * 6} de 24 responderam · sem nomes
-        </p>
-      </Card>
-      <div className="flex flex-col gap-3">
-        {['Ana', 'Bruno', 'Carla', 'Davi'].map((n, k) => (
-          <div
-            key={n}
-            className={cn(
-              'flex items-center gap-2 rounded-full bg-white/10 py-1.5 pr-3 pl-1.5 text-[13px] text-white ring-1 ring-white/15 transition-all duration-500 motion-reduce:transition-none',
-              k < votes ? 'opacity-100' : 'translate-x-2 opacity-40',
-            )}
-          >
-            <span className="grid size-7 place-items-center rounded-full bg-white/15">
-              <Smartphone className="size-3.5" aria-hidden="true" />
-            </span>
-            {n}
-            <span className={cn('grid size-5 place-items-center rounded-full transition-colors', k < votes ? 'bg-[oklch(0.72_0.17_150)]' : 'bg-white/10')}>
-              {k < votes && <Check className="size-3 text-white" aria-hidden="true" />}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/* ---------------------------------------------------------------- visão de quem apresenta */
-
-/** Janela do modo apresentador (desenhada): slide atual, próximo, notas, tempo e o painel da turma. */
-function PresenterView({ panel, tab, toast }: { panel: ReactNode; tab: 'sinais' | 'perguntas'; toast?: ReactNode }) {
-  return (
-    <div className="absolute top-[58px] right-[22px] w-[470px] overflow-hidden rounded-[18px] bg-[#f7f6fb] text-[#1b1530] shadow-[0_40px_80px_-24px_rgb(0_0_0/0.8)] ring-1 ring-white/20">
-      <div className="flex items-center gap-2 border-b border-[#e6e1f3] bg-white px-3.5 py-2.5">
-        <span className="flex gap-1.5" aria-hidden="true">
-          <i className="size-2.5 rounded-full bg-[#ff5f57]" />
-          <i className="size-2.5 rounded-full bg-[#febc2e]" />
-          <i className="size-2.5 rounded-full bg-[#28c840]" />
-        </span>
-        <span className="ml-2 text-[12px] font-semibold">Modo apresentador</span>
-        <span className="ml-auto font-mono text-[11px] text-[#5d5875] tabular-nums">06 / 21 · 12:04</span>
-      </div>
-      <div className="grid grid-cols-[1fr_168px] gap-3 p-3">
-        <div>
-          <p className="mb-1.5 font-mono text-[9px] tracking-[0.1em] text-[#5d5875] uppercase">No projetor</p>
-          <div className="aspect-video rounded-lg bg-[linear-gradient(160deg,#1f1a4d,#3b2c86)] p-3">
-            <div className="h-2 w-16 rounded bg-[oklch(0.8_0.12_295)]" />
-            <div className="mt-2 h-3 w-40 rounded bg-white/90" />
-            <div className="mt-1.5 h-3 w-28 rounded bg-white/90" />
-            <div className="mt-3 flex gap-1.5">
-              <div className="h-9 flex-1 rounded bg-white/15" />
-              <div className="h-9 flex-1 rounded bg-white/15" />
-              <div className="h-9 flex-1 rounded bg-white/15" />
-            </div>
-          </div>
-          <div className="mt-2.5 flex gap-2">
-            <div className="aspect-video w-[86px] shrink-0 rounded-md bg-[#e6e1f3]" />
-            <div className="flex-1">
-              <p className="font-mono text-[9px] tracking-[0.1em] text-[#5d5875] uppercase">Notas</p>
-              <div className="mt-1.5 h-1.5 w-full rounded bg-[#1b1530]/12" />
-              <div className="mt-1 h-1.5 w-4/5 rounded bg-[#1b1530]/12" />
-              <div className="mt-1 h-1.5 w-3/5 rounded bg-[#1b1530]/12" />
-            </div>
-          </div>
-        </div>
-        <div className="rounded-xl bg-white p-2.5 ring-1 ring-[#e6e1f3]">
-          <div className="grid grid-cols-2 gap-1 rounded-full bg-[#f1eefb] p-0.5 text-center text-[10px] font-semibold">
-            <span className={cn('rounded-full py-1', tab === 'sinais' && 'bg-white shadow-sm')}>Sinais</span>
-            <span className={cn('rounded-full py-1', tab === 'perguntas' && 'bg-white shadow-sm')}>Perguntas</span>
-          </div>
-          <div className="mt-2.5">{panel}</div>
-        </div>
-      </div>
-      {toast}
-    </div>
-  )
-}
-
-/** Celular pequeno de quem assiste, na frente da janela. */
-function StudentPhone({ children, label }: { children: ReactNode; label: string }) {
-  return (
-    <div className="absolute bottom-[26px] left-[22px] z-10 flex flex-col items-center gap-2">
-      <div className="w-[176px] rounded-[28px] border-[6px] border-[#0e0c22] bg-[#f7f6fb] p-2.5 shadow-[0_30px_60px_-16px_rgb(0_0_0/0.85)] ring-1 ring-white/20">
-        <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-[#0e0c22]/15" />
-        {children}
-      </div>
-      <span className="font-mono text-[11px] tracking-[0.1em] text-white/70 uppercase">{label}</span>
+    <div ref={root} className="relative h-full">
+      <Shot at={0} cur={s >= 4 ? 1 : 0}>
+        <Chip icon={Smartphone}>No celular de quem assiste</Chip>
+        <Card className="mt-5 w-[480px] p-7">
+          <p className="text-[15px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Enquete ao vivo</p>
+          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Qual recurso você quer ver primeiro?</p>
+          <ul className="mt-5 grid gap-3">
+            {OPTS.map((o, k) => {
+              const on = k === 0 && picked
+              return (
+                <li
+                  key={o.t}
+                  ref={k === 0 ? opt : undefined}
+                  className={cn(
+                    'flex h-14 items-center gap-3 rounded-2xl px-5 text-[20px] font-medium transition-[background-color,color,transform] duration-300',
+                    on ? 'bg-[oklch(0.55_0.24_295)] text-white' : 'bg-[#f5f3fb] ring-1 ring-[#e6e1f3]',
+                    k === 0 && s === 2 && 'scale-[.97]',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-300',
+                      on ? 'border-white bg-white text-[oklch(0.5_0.24_295)]' : 'border-[#b9b2d1]',
+                    )}
+                  >
+                    {on && <Check className="size-4" strokeWidth={3} aria-hidden="true" />}
+                  </span>
+                  {o.t}
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      </Shot>
+      <Shot at={1} cur={s >= 4 ? 1 : 0}>
+        <Chip icon={Presentation}>No projetor</Chip>
+        <Card className="mt-5 w-[480px] p-7">
+          <p className="text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Qual recurso você quer ver primeiro?</p>
+          <ul className="mt-6 grid gap-4">
+            {OPTS.map((o, k) => (
+              <li key={o.t}>
+                <p className="flex justify-between text-[20px] font-medium">
+                  {o.t}
+                  <span className="text-[oklch(0.45_0.22_295)] tabular-nums">{Math.round(o.end * prog)}%</span>
+                </p>
+                <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#efecf8]">
+                  <div
+                    className="h-full origin-left rounded-full"
+                    style={{
+                      background: k === 0 ? VIOLET : 'oklch(0.75 0.12 295)',
+                      transform: `scaleX(${s >= 5 ? o.end / 100 : 0})`,
+                      transition: `transform 1100ms ${EASE} ${k * 180}ms`,
+                    }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Chip icon={Users} className="mt-4 text-[17px] tabular-nums">
+          {Math.round(24 * prog)} de 24 · sem nomes
+        </Chip>
+      </Shot>
+      <Cursor root={root} to={s >= 1 && s <= 3 ? opt : null} at={[0.62, 0.6]} tap={s >= 2 ? 1 : 0} show={run && s <= 3} />
     </div>
   )
 }
 
 /* ---------------------------------------------------------------- 2 · feedback */
 
+const D_FEEDBACK = [1000, 450, 650, 600, 750, 800, 2400]
 function SceneFeedback({ run }: { run: boolean }) {
-  // 0 parado · 1 toque · 2 voa · 3 conta 1 · 4 toque de outro · 5 conta 2 · 6 segura
-  const s = useLoop([1000, 300, 600, 900, 300, 700, 2600], run)
-  const count = s >= 5 ? 2 : s >= 3 ? 1 : 0
-  const tap = s === 1 || s === 4
-  const flying = s === 2 || s === 5
+  // 0 vai ao botão · 1 toque · 2 afasta · 3 outro toque · 4 modo apresentador · 5 conta 1 · 6 conta 2
+  const s = useLoop(D_FEEDBACK, run)
+  const root = useRef<HTMLDivElement>(null)
+  const pill = useRef<HTMLDivElement>(null)
+  const count = s >= 6 ? 2 : s >= 5 ? 1 : 0
+  const press = s === 1 || s === 3
+  const tap = s >= 3 ? 2 : s >= 1 ? 1 : 0
   return (
-    <div className="relative h-full">
-      <PresenterView
-        tab="sinais"
-        panel={
-          <>
+    <div ref={root} className="relative h-full">
+      <Shot at={0} cur={s >= 4 ? 1 : 0}>
+        <Chip icon={Smartphone}>No celular de quem assiste</Chip>
+        <Card className="mt-5 w-[460px] p-7">
+          <p className="text-[15px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Física · slide 6</p>
+          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Como está o ritmo?</p>
+          <div className="relative mt-6">
             <div
+              ref={pill}
               className={cn(
-                'rounded-lg p-2 transition-colors duration-300',
-                count > 0 ? 'bg-[oklch(0.95_0.05_295)] ring-2 ring-[oklch(0.55_0.24_295)]' : 'bg-[#f7f6fb] ring-1 ring-[#e6e1f3]',
+                'flex h-16 items-center justify-center gap-3 rounded-full text-[22px] font-semibold transition-[background-color,color,transform] duration-200',
+                press ? 'scale-[.96] bg-[oklch(0.55_0.24_295)] text-white' : 'bg-[oklch(0.96_0.03_295)] text-[oklch(0.42_0.22_295)] ring-2 ring-[oklch(0.55_0.24_295/0.35)]',
               )}
             >
-              <p className="flex items-center gap-1 text-[10px] font-semibold text-[#5d5875]">
-                <Hand className="size-3" aria-hidden="true" /> Explicar mais devagar
-              </p>
-              <p key={count} className="mt-0.5 animate-[cos-pop_.4s_ease-out] text-[30px] leading-none font-bold text-[oklch(0.45_0.22_295)] tabular-nums">
-                {count}
-              </p>
-              <p className="mt-1 text-[9px] text-[#5d5875]">sem nomes · últimos 3 min</p>
+              <Hand className="size-6" aria-hidden="true" /> Explicar mais devagar
             </div>
-            <div className="mt-2 rounded-lg bg-[#f7f6fb] p-2 ring-1 ring-[#e6e1f3]">
-              <p className="text-[10px] font-semibold text-[#5d5875]">Tudo certo</p>
-              <p className="text-[18px] leading-tight font-bold text-[#5d5875] tabular-nums">14</p>
-            </div>
-          </>
-        }
-        toast={
-          <div
-            className={cn(
-              'absolute right-[184px] bottom-[64px] flex items-center gap-1.5 rounded-full bg-[#1b1530] px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg transition-all duration-300',
-              count === 2 && s >= 5 ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0',
+            {tap > 0 && run && (
+              <span
+                key={tap}
+                className="absolute top-0 left-[86%] animate-[cos-rise_.9s_ease-out_forwards] rounded-full bg-[oklch(0.55_0.24_295)] px-3 py-1 text-[16px] font-bold text-white opacity-0"
+              >
+                +1
+              </span>
             )}
-          >
-            <Hand className="size-3.5 text-[oklch(0.8_0.15_65)]" aria-hidden="true" /> 2 pessoas pediram mais devagar
           </div>
-        }
+          <div className="mt-3 flex h-14 items-center justify-center rounded-full text-[19px] font-medium text-[#5d5875] ring-1 ring-[#e6e1f3]">Tudo certo</div>
+        </Card>
+      </Shot>
+      <Shot at={1} cur={s >= 4 ? 1 : 0}>
+        <Chip icon={Monitor}>No modo apresentador · só você vê</Chip>
+        <Card className="mt-5 w-[460px] p-7">
+          <p className="text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Sinais da turma</p>
+          <div className="mt-5 flex items-center gap-4">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[oklch(0.95_0.04_295)] text-[oklch(0.45_0.22_295)]">
+              <Hand className="size-7" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[20px] leading-tight font-semibold">Explicar mais devagar</p>
+              <p className="mt-1 text-[16px] text-[#5d5875]">sem nomes · últimos 3 min</p>
+            </div>
+            <span
+              key={count}
+              className="w-12 animate-[cos-count_.3s_cubic-bezier(.34,1.56,.64,1)] text-right text-[72px] leading-none font-bold tracking-[-0.04em] text-[oklch(0.5_0.24_295)] tabular-nums"
+            >
+              {count}
+            </span>
+          </div>
+          <div className="mt-5 flex items-center justify-between border-t border-[#ece8f6] pt-4 text-[18px] text-[#5d5875]">
+            <span>Tudo certo</span>
+            <span className="font-semibold tabular-nums">14</span>
+          </div>
+        </Card>
+        <Chip
+          icon={Hand}
+          className={cn('mt-4 text-[17px] transition-[opacity,transform] duration-500', count === 2 ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}
+        >
+          2 pessoas pediram mais devagar
+        </Chip>
+      </Shot>
+      <Cursor
+        root={root}
+        to={s <= 3 ? pill : null}
+        at={s === 2 ? [0.78, 1.25] : s === 3 ? [0.5, 0.55] : [0.6, 0.6]}
+        tap={tap}
+        show={run && s <= 3}
       />
-      <StudentPhone label="Quem assiste">
-        <div className="rounded-xl bg-white p-2.5 shadow-sm">
-          <div className="h-2 w-20 rounded bg-[#1b1530]/80" />
-          <div className="mt-1.5 h-1.5 w-28 rounded bg-[#1b1530]/15" />
-          <div className="mt-1 h-1.5 w-24 rounded bg-[#1b1530]/15" />
-          <div className="mt-2.5 h-14 rounded-lg bg-[oklch(0.95_0.03_295)]" />
-        </div>
-        <div className="relative mt-2.5">
-          <div
-            className={cn(
-              'flex w-full items-center justify-center gap-1.5 rounded-xl border-2 py-2 text-[11px] font-semibold transition-all duration-200',
-              s >= 1 ? 'border-[oklch(0.55_0.24_295)] bg-[oklch(0.95_0.04_295)] text-[oklch(0.4_0.22_295)]' : 'border-transparent bg-white text-[#1b1530]',
-              tap && 'scale-95',
-            )}
-          >
-            <Hand className="size-3.5" aria-hidden="true" /> Explicar mais devagar
-          </div>
-          {tap && <span className="absolute inset-0 animate-ping rounded-xl bg-[oklch(0.62_0.22_295/0.4)]" />}
-        </div>
-      </StudentPhone>
-      {/* o sinal "voa" do celular para o painel de quem apresenta */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute z-20 grid size-7 place-items-center rounded-full bg-[oklch(0.55_0.24_295)] text-white shadow-[0_0_24px_oklch(0.62_0.22_295)] transition-all duration-500 ease-in-out',
-          flying ? 'top-[150px] left-[470px] opacity-100' : 'top-[410px] left-[110px] opacity-0',
-        )}
-      >
-        <Hand className="size-3.5" />
-      </span>
     </div>
   )
 }
@@ -262,122 +377,178 @@ function SceneFeedback({ run }: { run: boolean }) {
 /* ---------------------------------------------------------------- 3 · perguntas anônimas */
 
 const Q = 'Pode explicar de novo a diferença?'
+const D_ANONIMA = [800, 1600, 800, 450, 800, 650, 2700]
 function SceneAnonima({ run }: { run: boolean }) {
-  // 0 vazio · 1 digitando · 2 completo · 3 escolhe "Só o professor" · 4 enviar · 5 chega · 6 segura
-  const s = useLoop([700, 1300, 500, 700, 500, 600, 2800], run)
-  const typed = s === 0 ? 0 : s === 1 ? 17 : Q.length
-  const only = s >= 3
+  // 0 vai à caixa · 1 digita · 2 vai a "Só o professor" · 3 marca · 4 vai a Enviar · 5 envia · 6 chega ao professor
+  const s = useLoop(D_ANONIMA, run)
+  const root = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const only = useRef<HTMLDivElement>(null)
+  const send = useRef<HTMLDivElement>(null)
+  const t = useTween(run && s === 1, 1450)
+  const typed = s === 0 ? 0 : s === 1 && run ? Math.round(Q.length * t) : Q.length
+  const picked = s >= 3
   const sent = s >= 5
+  const target = s <= 1 ? box : s <= 3 ? only : send
   return (
-    <div className="relative h-full">
-      <PresenterView
-        tab="perguntas"
-        panel={
-          <div className="grid gap-2">
+    <div ref={root} className="relative h-full">
+      <Shot at={0} cur={s >= 6 ? 1 : 0} fly>
+        <Chip icon={Smartphone}>No celular de quem assiste</Chip>
+        <Card className="mt-5 w-[480px] p-7">
+          <p className="text-[16px] font-semibold text-[#5d5875]">Sua pergunta</p>
+          <div ref={box} className="mt-2 min-h-[68px] rounded-2xl bg-[#f6f4fc] px-5 py-4 text-[24px] leading-[1.3] ring-1 ring-[#e6e1f3]">
+            {Q.slice(0, typed)}
+            {s < 5 && <span className="ml-0.5 inline-block h-[26px] w-[2px] translate-y-[5px] animate-[cos-caret_1s_steps(1)_infinite] bg-[oklch(0.55_0.24_295)]" />}
+          </div>
+          <p className="mt-5 text-[16px] font-semibold text-[#5d5875]">Quem vê</p>
+          <div className="mt-2 grid grid-cols-2 gap-3">
             <div
+              ref={only}
               className={cn(
-                'rounded-lg bg-[oklch(0.96_0.03_295)] p-2 ring-2 ring-[oklch(0.55_0.24_295)] transition-all duration-500',
-                sent ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0',
+                'flex h-[52px] items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-semibold transition-all duration-300',
+                picked ? 'bg-[oklch(0.96_0.03_295)] text-[oklch(0.42_0.22_295)] ring-2 ring-[oklch(0.55_0.24_295)]' : 'ring-1 ring-[#e6e1f3]',
+                s === 3 && 'scale-[.97]',
               )}
             >
-              <p className="flex items-center gap-1">
-                <span className="rounded-full bg-[oklch(0.55_0.24_295)] px-1.5 py-px text-[9px] font-bold text-white">NOVA</span>
-                <span className="flex items-center gap-0.5 text-[9px] font-semibold text-[oklch(0.4_0.22_295)]">
-                  <Lock className="size-2.5" aria-hidden="true" /> Só você vê
-                </span>
-              </p>
-              <p className="mt-1 text-[11px] leading-snug font-semibold">“{Q}”</p>
-              <div className="mt-1.5 grid grid-cols-2 gap-1 text-center text-[9px] font-semibold">
-                <span className="rounded-md bg-white py-1 ring-1 ring-[#e6e1f3]">Responder</span>
-                <span className="rounded-md bg-white py-1 ring-1 ring-[#e6e1f3]">Projetar</span>
-              </div>
+              <Lock className="size-[18px]" aria-hidden="true" /> Só o professor
             </div>
-            <div className="rounded-lg bg-[#f7f6fb] p-2 ring-1 ring-[#e6e1f3]">
-              <p className="text-[9px] font-semibold text-[#5d5875]">Turma, sem nome</p>
-              <p className="mt-0.5 text-[10px] leading-snug text-[#4a4560]">Vai ter material depois?</p>
+            <div className="flex h-[52px] items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-medium text-[#5d5875] ring-1 ring-[#e6e1f3]">
+              <Users className="size-[18px]" aria-hidden="true" /> Turma, sem nome
             </div>
-          </div>
-        }
-      />
-      <StudentPhone label="Quem assiste">
-        <div className="rounded-xl bg-white p-2.5 shadow-sm">
-          <p className="text-[9px] font-semibold text-[#5d5875]">Sua pergunta</p>
-          <p className="mt-1 min-h-[38px] rounded-md bg-[#f1eefb] px-2 py-1.5 text-[10px] leading-snug">
-            {Q.slice(0, typed)}
-            {s < 4 && <span className="ml-px inline-block h-3 w-px translate-y-0.5 animate-pulse bg-[#1b1530]" />}
-          </p>
-          <p className="mt-2 text-[9px] font-semibold text-[#5d5875]">Quem vê</p>
-          <div className={cn('mt-1 flex items-center gap-1.5 rounded-md border-2 px-2 py-1.5 text-[10px] font-semibold transition-colors', only ? 'border-[oklch(0.55_0.24_295)] bg-[oklch(0.97_0.02_295)]' : 'border-[#e6e1f3]')}>
-            <Lock className="size-3 text-[oklch(0.5_0.22_295)]" aria-hidden="true" /> Só o professor
-          </div>
-          <div className="mt-1 flex items-center gap-1.5 rounded-md border-2 border-[#e6e1f3] px-2 py-1.5 text-[10px] text-[#5d5875]">
-            <Users className="size-3" aria-hidden="true" /> A turma, sem nome
           </div>
           <div
+            ref={send}
             className={cn(
-              'mt-2 rounded-md py-1.5 text-center text-[10px] font-semibold text-white transition-all',
-              sent ? 'bg-[oklch(0.5_0.14_150)]' : 'bg-[oklch(0.55_0.24_295)]',
-              s === 4 && 'scale-95',
+              'mt-5 flex h-14 items-center justify-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] text-[20px] font-semibold text-white transition-transform duration-200',
+              s === 5 && 'scale-[.97]',
             )}
           >
+            {sent && <Check className="size-5" strokeWidth={3} aria-hidden="true" />}
             {sent ? 'Enviada' : 'Enviar'}
           </div>
-        </div>
-      </StudentPhone>
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute z-20 grid size-7 place-items-center rounded-full bg-[oklch(0.55_0.24_295)] text-white shadow-[0_0_24px_oklch(0.62_0.22_295)] transition-all duration-500 ease-in-out',
-          s === 4 ? 'top-[440px] left-[110px] opacity-100' : s === 5 ? 'top-[140px] left-[470px] opacity-100' : 'top-[440px] left-[110px] opacity-0',
-        )}
-      >
-        <MessageCircle className="size-3.5" />
-      </span>
-      <div className="absolute right-[22px] bottom-[26px] flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1.5 text-[12px] text-white/80 ring-1 ring-white/15">
-        <EyeOff className="size-3.5" aria-hidden="true" /> Turma e projetor não veem
-      </div>
+        </Card>
+      </Shot>
+      <Shot at={1} cur={s >= 6 ? 1 : 0}>
+        <Chip icon={Monitor}>No modo apresentador</Chip>
+        <Card className="mt-5 w-[480px] p-7">
+          <p className="flex items-baseline justify-between">
+            <span className="text-[24px] font-semibold tracking-[-0.02em]">Perguntas</span>
+            <span className="text-[16px] font-medium text-[#5d5875]">1 nova</span>
+          </p>
+          <div className="mt-4 rounded-2xl bg-[oklch(0.97_0.02_295)] p-5 ring-2 ring-[oklch(0.55_0.24_295)]">
+            <p className="flex items-center gap-3">
+              <span className="rounded-full bg-[oklch(0.5_0.24_295)] px-2.5 py-0.5 text-[15px] font-bold tracking-[0.04em] text-white">NOVA</span>
+              <span className="flex items-center gap-1.5 text-[16px] font-semibold text-[oklch(0.42_0.22_295)]">
+                <Lock className="size-4" aria-hidden="true" /> Só você vê
+              </span>
+            </p>
+            <p className="mt-3 text-[23px] leading-[1.3] font-semibold">“{Q}”</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-[18px] font-semibold">
+              <span className="flex h-[52px] items-center justify-center rounded-full bg-[oklch(0.5_0.24_295)] text-white">Responder</span>
+              <span className="flex h-[52px] items-center justify-center rounded-full bg-white text-[#1b1530] ring-1 ring-[#e6e1f3]">Projetar</span>
+            </div>
+          </div>
+        </Card>
+        <Chip icon={EyeOff} className="mt-4">
+          A turma e o projetor não veem
+        </Chip>
+      </Shot>
+      <Cursor
+        root={root}
+        to={s <= 5 ? target : null}
+        at={s <= 1 ? [0.82, 0.78] : [0.55, 0.6]}
+        tap={s >= 5 ? 2 : s >= 3 ? 1 : 0}
+        show={run && s <= 5}
+      />
     </div>
   )
 }
 
 /* ---------------------------------------------------------------- 4 · leitor de tela */
 
-const LINES = [
-  { role: 'Título nível 2', text: 'Cegos e baixa visão na mesma aula', h: true },
-  { role: 'Texto', text: 'A aula vira texto organizado por títulos.' },
-  { role: 'Lista, 3 itens', text: 'Leitor de tela · Baixa visão · Modo calmo' },
-  { role: 'Botão', text: 'Explicar mais devagar' },
+// passo → alvo do foco (0 título, 1 texto, 2 lista, 3 botão) e o que é lido
+const READ = [
+  { at: 1, kind: 'Texto', text: 'O slide vira texto com títulos.' },
+  { at: 2, kind: 'Lista, 3 itens', text: 'Leitor de tela, Baixa visão, Modo calmo' },
+  { at: 3, kind: 'Botão', text: 'Explicar mais devagar' },
+  { at: 3, kind: 'Baixa visão · 200%', text: 'Ampliado e lido em voz alta', zoom: true },
+  { at: 0, kind: 'Título nível 2', text: 'Uma aula para todos' },
 ]
+const D_LEITOR = [1500, 1700, 1300, 1900, 1700]
+type Box = { x: number; y: number; w: number; h: number }
 function SceneLeitor({ run }: { run: boolean }) {
-  const s = useLoop([1500, 1500, 1500, 1500], run)
-  const cur = LINES[s]
+  const s = useLoop(D_LEITOR, run)
+  const card = useRef<HTMLDivElement>(null)
+  const rH = useRef<HTMLParagraphElement>(null)
+  const rT = useRef<HTMLParagraphElement>(null)
+  const rL = useRef<HTMLUListElement>(null)
+  const rB = useRef<HTMLSpanElement>(null)
+  const [boxes, setBoxes] = useState<Box[]>([])
+  useLayoutEffect(() => {
+    const measure = () => {
+      const c = card.current
+      if (!c) return
+      setBoxes([rH, rT, rL, rB].map((r: RefObject<HTMLElement | null>) => (r.current ? boxIn(r.current, c) : { x: 0, y: 0, w: 0, h: 0 })))
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const cur = READ[s]
+  const b = boxes[cur.at]
+  const btn = boxes[3]
   return (
-    <div className="relative flex h-full flex-col items-center justify-center gap-5 px-6">
-      <Card className="w-full max-w-[420px] p-5">
-        {LINES.map((l, k) => (
-          <div
-            key={l.text}
-            className={cn(
-              'rounded-lg px-2 py-1.5 transition-shadow duration-300',
-              l.h ? 'text-[18px] font-semibold' : k === 3 ? 'mt-2 inline-flex text-[13px] font-semibold' : 'text-[14px] text-[#4a4560]',
-              k === 3 && 'rounded-full bg-[#f1eefb] px-3',
-              s === k && 'shadow-[0_0_0_3px_oklch(0.55_0.24_295),0_0_0_6px_white]',
-            )}
-          >
-            {l.text}
-          </div>
-        ))}
-      </Card>
-      <div className="flex w-full max-w-[420px] items-center gap-3 rounded-2xl bg-[#0e0c22]/80 px-4 py-3 text-white ring-1 ring-white/15">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: V }}>
-          <AudioLines className="size-4" aria-hidden="true" />
+    <div className="relative flex h-full flex-col items-center justify-center">
+      <div
+        ref={card}
+        className="relative w-[500px] rounded-[24px] bg-white p-7 text-[#1b1530] shadow-[0_30px_60px_-20px_rgb(10_5_40/0.6),0_10px_24px_-12px_rgb(10_5_40/0.35)]"
+        style={{
+          transform: cur.zoom ? 'translateY(26px) scale(1.17)' : 'none',
+          transformOrigin: btn ? `${btn.x + btn.w / 2}px ${btn.y + btn.h / 2}px` : '30% 85%',
+          transition: `transform 800ms ${EASE}`,
+        }}
+      >
+        <p ref={rH} className="w-fit text-[30px] leading-tight font-semibold tracking-[-0.025em]">
+          Uma aula para todos
+        </p>
+        <p ref={rT} className="mt-5 w-fit text-[20px] text-[#4a4560]">
+          O slide vira texto com títulos.
+        </p>
+        <ul ref={rL} className="mt-6 grid w-fit gap-1.5 text-[19px] text-[#1b1530]">
+          {['Leitor de tela', 'Baixa visão', 'Modo calmo'].map((x) => (
+            <li key={x} className="flex items-center gap-3">
+              <span className="size-2 rounded-full bg-[oklch(0.55_0.24_295)]" /> {x}
+            </li>
+          ))}
+        </ul>
+        <span ref={rB} className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] px-5 text-[18px] font-semibold text-white">
+          <Hand className="size-5" aria-hidden="true" /> Explicar mais devagar
         </span>
-        <p key={s} className="animate-[cos-fade_.3s_ease-out] text-[14px] leading-snug">
-          <span className="font-mono text-[11px] tracking-[0.06em] uppercase" style={{ color: A }}>
-            {cur.role}
-          </span>
-          <br />
-          {cur.text}
+        {b && (
+          <span
+            className="pointer-events-none absolute top-0 left-0 rounded-[14px] border-[3px] border-[oklch(0.55_0.24_295)] shadow-[0_0_0_4px_oklch(0.55_0.24_295/0.15)]"
+            style={{
+              transform: `translate(${b.x - 11}px, ${b.y - 11}px)`,
+              width: b.w + 22,
+              height: b.h + 22,
+              transition: `transform 450ms ${EASE}, width 450ms ${EASE}, height 450ms ${EASE}`,
+            }}
+          />
+        )}
+      </div>
+      <div className="relative z-10 mt-6 flex w-[500px] items-center gap-4 rounded-2xl bg-white/14 px-5 py-3.5 ring-1 ring-white/20 backdrop-blur-md">
+        <span className="flex size-12 shrink-0 items-center justify-center gap-[3px] rounded-full bg-[oklch(0.55_0.24_295)]">
+          {[0, 1, 2, 3, 4].map((k) => (
+            <i
+              key={k}
+              className={cn('block h-5 w-[3px] rounded-full bg-white', run ? 'animate-[cos-wave_.9s_ease-in-out_infinite]' : 'scale-y-[.6]')}
+              style={{ animationDelay: `${k * 0.12}s` }}
+            />
+          ))}
+        </span>
+        <p key={s} className="min-w-0 animate-[cos-fade_.3s_ease-out]">
+          <span className="block text-[14px] font-semibold tracking-[0.12em] text-[oklch(0.87_0.08_295)] uppercase">{cur.kind}</span>
+          <span className="mt-0.5 block text-[19px] leading-snug text-white">{cur.text}</span>
         </p>
       </div>
     </div>
@@ -410,7 +581,7 @@ const ROWS: Row[] = [
       { icon: EyeOff, text: 'Ninguém vê quem votou em quê' },
     ],
     scene: SceneInteracao,
-    label: 'Animação: quatro alunos votam pelo celular e as barras da enquete crescem no slide, sem nomes.',
+    label: 'Animação: no celular, quem assiste toca em “Perguntas sem expor”; no projetor, as barras da enquete crescem até 24 de 24 respostas, sem nomes.',
     cta: true,
   },
   {
@@ -424,7 +595,7 @@ const ROWS: Row[] = [
       { icon: EyeOff, text: 'O projetor não mostra nada' },
     ],
     scene: SceneFeedback,
-    label: 'Animação: no celular, quem assiste toca em “Explicar mais devagar”; no modo apresentador, o contador sobe para 1 e depois 2, sem nomes, e o projetor não muda.',
+    label: 'Animação: no celular, quem assiste toca em “Explicar mais devagar”; no modo apresentador, só você vê o contador subir para 1 e depois 2, sem nomes.',
   },
   {
     tag: 'Perguntas anônimas',
@@ -451,17 +622,17 @@ const ROWS: Row[] = [
       { icon: Smartphone, text: 'Cada pessoa escolhe no celular' },
     ],
     scene: SceneLeitor,
-    label: 'Animação: o foco do leitor de tela passa por título, texto, lista e botão, e a legenda mostra o que é lido em voz alta.',
+    label: 'Animação: o foco do leitor de tela passa pelo texto, pela lista e pelo botão do slide, que depois é ampliado para baixa visão, e a legenda mostra o que é lido em voz alta.',
   },
 ]
 
-/** A cena é desenhada em 640×520 e encolhe para caber no cartão (celular). */
+/** A cena é desenhada em 560×520 e encolhe para caber no cartão (celular). */
 function useFit(ref: RefObject<HTMLDivElement | null>) {
   const [k, setK] = useState(1)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setK(Math.min(1, e.contentRect.width / 640)))
+    const ro = new ResizeObserver(([e]) => setK(Math.min(1, e.contentRect.width / 560)))
     ro.observe(el)
     return () => ro.disconnect()
   }, [ref])
@@ -479,13 +650,12 @@ function FeatureRow({ r, flip, paused, reduce }: { r: Row; flip: boolean; paused
         role="img"
         aria-label={r.label}
         className={cn(
-          'relative isolate overflow-hidden rounded-[2rem] bg-[linear-gradient(180deg,#141233_0%,#1f1a4d_55%,#3b2c86_100%)] shadow-[0_40px_80px_-30px_rgb(20_15_60/0.6)]',
+          'relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,oklch(0.24_0.08_280)_0%,oklch(0.36_0.16_290)_70%,oklch(0.45_0.2_295)_100%)] shadow-[0_40px_80px_-30px_rgb(20_15_60/0.6)]',
           flip && 'lg:order-2',
         )}
       >
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_70%_100%,oklch(0.6_0.2_295/0.35),transparent_70%)]" />
         <div style={{ height: 520 * k }}>
-          <div aria-hidden="true" className="absolute top-0 left-1/2 h-[520px] w-[640px] origin-top" style={{ transform: `translateX(-50%) scale(${k})` }}>
+          <div aria-hidden="true" className="absolute top-0 left-1/2 h-[520px] w-[560px] origin-top" style={{ transform: `translateX(-50%) scale(${k})` }}>
             <Scene run={inView && !paused && !reduce} />
           </div>
         </div>
