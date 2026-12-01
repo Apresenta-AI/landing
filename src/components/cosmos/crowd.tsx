@@ -1,4 +1,4 @@
-import { RefreshCw, Smartphone, Wifi, type LucideIcon } from 'lucide-react'
+import { RefreshCw, Smartphone, WifiOff, type LucideIcon } from 'lucide-react'
 
 /*
  * "Feito para a sala cheia", sem jargão: um número grande (3.000 pessoas) com uma plateia de pontos
@@ -13,9 +13,9 @@ const POINTS: { icon: LucideIcon; title: string; body: string }[] = [
     body: 'Você passa o slide e ele aparece no celular de cada pessoa na mesma hora, do fundo da sala à primeira fila.',
   },
   {
-    icon: Wifi,
-    title: 'Aguenta internet fraca',
-    body: 'Abre em poucos segundos mesmo com sinal ruim, e volta sozinho se a conexão cair.',
+    icon: WifiOff,
+    title: 'Funciona até sem internet',
+    body: 'Sem sinal na escola? O seu computador abre a sala na rede Wi-Fi do lugar e os celulares entram pelo QR code. Com internet fraca, volta sozinho se a conexão cair.',
   },
   {
     icon: Smartphone,

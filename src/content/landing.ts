@@ -167,8 +167,8 @@ export const faq = [
     a: 'Não. Basta ler o QR code ou digitar o código de 6 dígitos no navegador do celular. Não precisa de conta.',
   },
   {
-    q: 'Funciona com internet ruim?',
-    a: 'A página de quem assiste abre em cerca de 2,3 s numa conexão 3G lenta e volta sozinha se a conexão cair.',
+    q: 'Funciona sem internet?',
+    a: 'Sim. Sem internet, o seu computador abre a sala na rede Wi-Fi da escola (ou num roteador ou hotspot) e o QR code já leva os celulares até ela. Com internet ruim, a página de quem assiste abre em poucos segundos e volta sozinha se a conexão cair.',
   },
   {
     q: 'É acessível para quem é cego ou tem baixa visão?',
