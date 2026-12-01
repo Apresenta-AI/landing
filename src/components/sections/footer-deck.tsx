@@ -4,13 +4,10 @@ import { useReducedMotion } from 'motion/react'
 import {
   ArrowRight,
   ArrowUp,
-  BookOpen,
   ChevronLeft,
   ChevronRight,
-  Download,
   ExternalLink,
   Gauge,
-  Github,
   GraduationCap,
   HelpCircle,
   LayoutGrid,
@@ -20,11 +17,9 @@ import {
   Rocket,
   School,
   Sparkles,
-  Tag,
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/logo'
 import { site } from '@/content'
@@ -39,8 +34,6 @@ import { site } from '@/content'
  * fora de cena ficam inertes; um aviso para leitores de tela diz em qual slide se está.
  */
 
-const repoUrl = `https://github.com/${site.repo.owner}/${site.repo.name}`
-const releasesUrl = `https://github.com/${site.releasesRepo.owner}/${site.releasesRepo.name}/releases`
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
@@ -156,22 +149,14 @@ const SLIDES: { id: string; title: string; render: () => ReactNode }[] = [
         <div>
           <Kicker>O projeto</Kicker>
           <Title>
-            Feito no IFAL, <Accent>com código aberto.</Accent>
+            Feito no IFAL, <Accent>em beta fechado.</Accent>
           </Title>
           <p className="mt-6 max-w-lg text-[clamp(1rem,1.4vw,1.2rem)] text-white/65">Do Programa Centelha Alagoas para qualquer sala onde alguém apresenta.</p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Chip icon={Download} to="/download">
-            Baixar o app (beta)
-          </Chip>
-          <Chip icon={Github} to={repoUrl} external>
-            Repositório
-          </Chip>
-          <Chip icon={BookOpen} to={asset('tecnica/')} external>
-            Documentação
-          </Chip>
-          <Chip icon={Tag} to={releasesUrl} external>
-            Releases
+        <div className="grid gap-3">
+          <p className="rounded-2xl bg-white/[0.04] p-5 text-[16px] leading-relaxed text-white/80 ring-1 ring-white/12">Estamos em beta fechado, testando com um grupo seleto de professores, escolas e apresentadores.</p>
+          <Chip icon={Rocket} to="/#contato">
+            Quero participar dos testes
           </Chip>
         </div>
       </div>
@@ -193,18 +178,11 @@ const SLIDES: { id: string; title: string; render: () => ReactNode }[] = [
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {site.team.map((m) => (
-            <li key={m.github}>
-              <a
-                href={`https://github.com/${m.github}`}
-                {...ext}
-                className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.04] p-2.5 pr-3 ring-1 ring-white/12 transition-colors hover:bg-white/[0.09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.8_0.13_300)]"
-              >
-                <img src={`https://github.com/${m.github}.png?size=80`} alt="" width={36} height={36} loading="lazy" className="size-9 shrink-0 rounded-full bg-white/10" />
-                <span className="text-[14px] leading-tight font-medium text-white">
-                  {m.name}
-                  <span className="sr-only"> no GitHub (abre em nova aba)</span>
-                </span>
-              </a>
+            <li key={m.github} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.04] p-2.5 pr-3 ring-1 ring-white/12">
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[oklch(0.4_0.14_300)] text-[12px] font-bold text-white">
+                {m.name.split(' ').filter((_, i, a) => i === 0 || i === a.length - 1).map((p) => p[0]).join('')}
+              </span>
+              <span className="text-[14px] leading-tight font-medium text-white">{m.name}</span>
             </li>
           ))}
         </ul>
@@ -371,8 +349,6 @@ export function FooterDeck() {
               <LayoutGrid className="size-[18px]" aria-hidden="true" />
             </button>
             <DockButton label="Perguntas frequentes" icon={MessageSquare} href="#faq" />
-            <DockButton label="Repositório no GitHub" icon={Github} href={repoUrl} external />
-            <DockButton label="Baixar o app (beta)" icon={Download} to="/download" />
             <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/12" />
             <DockButton label="Voltar ao início" icon={ArrowUp} href="#conteudo" />
           </div>

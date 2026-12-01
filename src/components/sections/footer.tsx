@@ -23,8 +23,6 @@ import { FooterDeck } from './footer-deck'
  * A equipe aparece no rodapé desde que a seção Equipe saiu da página.
  */
 
-const repoUrl = `https://github.com/${site.repo.owner}/${site.repo.name}`
-const releasesUrl = `https://github.com/${site.releasesRepo.owner}/${site.releasesRepo.name}/releases`
 
 type FootLink = { label: string; to: string; external?: boolean }
 const PRODUCT: FootLink[] = [
@@ -33,12 +31,6 @@ const PRODUCT: FootLink[] = [
   { label: 'Exemplos', to: '/#exemplos' },
   { label: 'Perguntas frequentes', to: '/#faq' },
   { label: 'Quero testar', to: '/#contato' },
-]
-const PROJECT: FootLink[] = [
-  { label: 'Baixar o app (beta)', to: '/download' },
-  { label: 'Repositório no GitHub', to: repoUrl, external: true },
-  { label: 'Documentação técnica', to: asset('tecnica/'), external: true },
-  { label: 'Todos os releases', to: releasesUrl, external: true },
 ]
 const TAGLINE = 'Seus slides falam. Agora a plateia responde.'
 
@@ -83,18 +75,28 @@ function Column({ title, links }: { title: string; links: FootLink[] }) {
   )
 }
 
+/** O projeto está em beta fechado (código privado): no lugar dos links de GitHub, download e docs. */
+const initials = (n: string) => n.split(' ').filter((_, i, a) => i === 0 || i === a.length - 1).map((p) => p[0]).join('')
+
+function BetaColumn() {
+  return (
+    <div>
+      <h2 className="mb-3 text-xs font-semibold tracking-wide text-white/70 uppercase">Projeto</h2>
+      <p className="max-w-[16rem] text-sm leading-relaxed text-white/75">Em beta fechado, com um grupo seleto de professores, escolas e apresentadores.</p>
+      <Link to="/#contato" className="mt-2 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-white hover:text-[oklch(0.82_0.12_300)]">
+        Quero participar <ArrowRight className="size-3.5" aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
 function TeamColumn() {
   return (
     <div>
       <h2 className="mb-3 text-xs font-semibold tracking-wide text-white/70 uppercase">Equipe</h2>
       <ul className="space-y-1.5 text-sm text-white/75">
         {site.team.map((m) => (
-          <li key={m.github}>
-            <a href={`https://github.com/${m.github}`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-              {m.name}
-              <span className="sr-only"> no GitHub (abre em nova aba)</span>
-            </a>
-          </li>
+          <li key={m.github}>{m.name}</li>
         ))}
         <li className="pt-1 text-white/60">Orientação: {site.advisor}</li>
       </ul>
@@ -158,7 +160,7 @@ function FooterMark() {
             <p className="mt-3 max-w-xs text-sm text-white/70">{TAGLINE}</p>
           </div>
           <Column title="Produto" links={PRODUCT} />
-          <Column title="Projeto" links={PROJECT} />
+          <BetaColumn />
           <TeamColumn />
         </div>
         <Legal className="mt-10" />
@@ -191,7 +193,7 @@ function FooterEclipse() {
         </div>
         <nav aria-label="Rodapé">
           <ul className="flex flex-wrap justify-center gap-x-7 gap-y-1 text-[15px]">
-            {[...PRODUCT, ...PROJECT].map((l) => (
+            {PRODUCT.map((l) => (
               <li key={l.label}>
                 <FLink l={l} />
               </li>
@@ -219,7 +221,7 @@ function FooterHorizon() {
             <p className="mt-3 max-w-xs text-sm text-white/70">{TAGLINE}</p>
           </div>
           <Column title="Produto" links={PRODUCT} />
-          <Column title="Projeto" links={PROJECT} />
+          <BetaColumn />
           <TeamColumn />
         </div>
       </div>
@@ -257,7 +259,7 @@ function FooterCard() {
             </p>
           </div>
           <Column title="Produto" links={PRODUCT} />
-          <Column title="Projeto" links={PROJECT} />
+          <BetaColumn />
           <div className="rounded-[22px] bg-[linear-gradient(150deg,oklch(0.42_0.2_298),oklch(0.32_0.14_320))] p-6 ring-1 ring-white/15">
             <p className="text-[1.2rem] leading-snug font-semibold">Leve o Apresenta.ai para a sua sala.</p>
             <p className="mt-2 text-sm text-white/80">Professores, escolas e apresentadores.</p>
@@ -270,10 +272,9 @@ function FooterCard() {
           <div className="flex items-center gap-4">
             <ul className="flex flex-wrap gap-1.5 sm:flex-nowrap sm:gap-0 sm:-space-x-2.5" aria-label="Equipe">
               {site.team.map((m) => (
-                <li key={m.github}>
-                  <a href={`https://github.com/${m.github}`} target="_blank" rel="noopener noreferrer" className="block rounded-full ring-2 ring-[#0b0a1a] transition-transform hover:-translate-y-1">
-                    <img src={`https://github.com/${m.github}.png?size=80`} alt={`${m.name} no GitHub`} width={36} height={36} loading="lazy" className="size-9 rounded-full bg-white/10" />
-                  </a>
+                <li key={m.github} title={m.name} className="grid size-9 place-items-center rounded-full bg-[oklch(0.4_0.14_300)] text-[12px] font-bold ring-2 ring-[#0b0a1a]">
+                  <span aria-hidden="true">{initials(m.name)}</span>
+                  <span className="sr-only">{m.name}</span>
                 </li>
               ))}
             </ul>
@@ -335,7 +336,7 @@ function FooterConstellation() {
             <p className="mt-3 max-w-xs text-sm text-white/70">{TAGLINE}</p>
           </div>
           <Column title="Produto" links={PRODUCT} />
-          <Column title="Projeto" links={PROJECT} />
+          <BetaColumn />
         </div>
         <div>
           <h2 className="text-xs font-semibold tracking-wide text-white/70 uppercase">A tripulação</h2>
@@ -359,10 +360,7 @@ function FooterConstellation() {
                     />
                     <span className={cn('absolute top-1/2 -translate-y-1/2 text-[13px] leading-tight whitespace-nowrap', right ? 'right-5 text-right' : 'left-5', advisor ? 'font-semibold text-[oklch(0.9_0.1_70)]' : 'text-white/85')}>
                       {m ? (
-                        <a href={`https://github.com/${m.github}`} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
-                          {name}
-                          <span className="sr-only"> no GitHub (abre em nova aba)</span>
-                        </a>
+                        name
                       ) : (
                         <>
                           {name}
@@ -470,14 +468,7 @@ function FooterSlide() {
         </nav>
 
         <div className="mx-auto mt-10 max-w-5xl">
-          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            {PROJECT.map((l) => (
-              <li key={l.label}>
-                <FLink l={l} />
-              </li>
-            ))}
-          </ul>
-          <Legal className="mt-6" />
+          <Legal />
         </div>
       </div>
     </Shell>
@@ -583,7 +574,7 @@ function LinkCard() {
           </p>
         </div>
         <Column title="Produto" links={PRODUCT} />
-        <Column title="Projeto" links={PROJECT} />
+        <BetaColumn />
         <TeamColumn />
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm">
@@ -647,13 +638,7 @@ function FooterClassroom() {
               </li>
             ))}
           </ul>
-          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px]">
-            {PROJECT.map((l) => (
-              <li key={l.label}>
-                <FLink l={l} className="text-white/60" />
-              </li>
-            ))}
-          </ul>
+          <p className="text-[13px] text-white/60">Em beta fechado com um grupo seleto.</p>
         </nav>
       </div>
       {/* a sala: até 1600px de largura; acima disso as bordas somem no céu, em vez de a imagem crescer */}
