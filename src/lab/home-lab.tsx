@@ -102,7 +102,6 @@ const NAMES: Record<string, string> = {
   exemplos: 'Exemplos',
   faq: 'Perguntas frequentes',
   contato: 'Quero testar (formulário)',
-  equipe: 'Equipe',
   historia: 'História com rolagem',
   'para-quem-assiste': 'Para quem assiste',
 }

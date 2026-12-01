@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import {
   ArrowRight,
   Check,
-  ExternalLink,
   MessageCircleQuestion,
   Pause,
   Play,
@@ -21,9 +20,8 @@ import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { deckUrl, examples, faq, hero } from '@/content/landing'
 import { Crowd } from './crowd'
-import { site } from '@/content'
-import { useGithubUsers } from '@/hooks/use-github-users'
-import { ContactForm, Faq } from '@/components/landing/contact'
+import { ContactForm } from '@/components/landing/contact'
+import { BouncyAccordion } from '@/components/motion/bouncy-accordion'
 import { DaySky, Glows, Horizon, Nebula, RingedPlanet, Space, Sparkle, Stars } from './space'
 import { HistoriaTour } from './historia'
 import { useHomeVariants } from '@/lab/home-lab'
@@ -33,7 +31,7 @@ import { useHomeVariants } from '@/lab/home-lab'
  * linhas de recurso alternadas com painel escuro, cartões por público, números, FAQ, CTA final),
  * com o tema "espaço" do app no lugar do céu. A página é um céu só, com duas passagens:
  * noite (hero) → amanhecer → dia (recursos, públicos, faixa de órbita) → anoitecer → noite (exemplos
- * no horizonte de um planeta, números, FAQ, formulário, equipe e rodapé). As passagens são curtas, com
+ * no horizonte de um planeta, números, FAQ, formulário e rodapé). As passagens são curtas, com
  * um banco de nuvens, e o conteúdo da seção seguinte já começa dentro delas. No tema escuro,
  * cada seção tem a sua nebulosa (cor e posição). Tudo o que aparece nas telas é captura real.
  */
@@ -365,10 +363,18 @@ function FaqBlock() {
             <a href="#contato" className="inline-flex min-h-11 items-center font-semibold text-[oklch(0.82_0.12_295)] underline underline-offset-4">
               Fale com a equipe
             </a>
-            .
           </p>
         </div>
-        <Faq items={faq} className="cos-glass rounded-[1.75rem] px-6 py-2 sm:px-8 [&>h3]:sr-only [&>ul]:mt-0 [&>ul]:border-y-0" />
+        <BouncyAccordion
+          items={faq.map((f, i) => ({ id: `faq-${i}`, title: f.q, description: f.a }))}
+          classNames={{
+            item: 'bg-white/[0.06] text-white ring-1 ring-inset ring-white/10 backdrop-blur',
+            trigger: 'min-h-16 gap-4 px-6 py-4 sm:px-7 focus-visible:outline-[oklch(0.82_0.12_295)]',
+            title: '!whitespace-normal !overflow-visible text-[17px] leading-snug font-semibold text-white',
+            chevron: 'size-8 rounded-full bg-white/10 text-white',
+            description: 'px-1 text-[16px] leading-relaxed text-[#cfcce6] sm:px-2',
+          }}
+        />
       </div>
     </section>
   )
@@ -497,47 +503,6 @@ function FinalCta() {
   )
 }
 
-/* ------------------------------------------------------------------ equipe (na noite, antes do rodapé) */
-
-function Team() {
-  const users = useGithubUsers(site.team)
-  return (
-    <section id="equipe" aria-labelledby="equipe-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-12 pb-24 sm:pb-28">
-      <Stars count={50} className="-z-10" />
-      <Glows>
-        <Nebula darkOnly={false} className="top-[20%] left-1/2 h-[420px] w-[70%] -translate-x-1/2" color="oklch(0.6 0.14 60 / 0.18)" />
-        <Nebula darkOnly={false} className="top-[40%] left-[10%] h-[360px] w-[40%]" color="oklch(0.45 0.22 295 / 0.3)" />
-      </Glows>
-      <div className="container-page">
-        <SectionHead id="equipe-title" chip="Equipe" icon={Users} dark lead={`Equipe do IFAL, com orientação do ${site.advisor}.`}>
-          Quem está por trás
-        </SectionHead>
-        <ul className="mx-auto mt-12 grid max-w-[1100px] grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {users.map((u) => (
-            <li key={u.login} className="cos-glass-night flex flex-col items-center rounded-[1.5rem] px-3 pt-5 pb-3 text-center">
-              <img src={u.avatar_url} alt="" loading="lazy" className="size-[72px] rounded-full object-cover ring-2 ring-white/15" />
-              <h3 className="mt-3 text-[15px] leading-tight font-semibold text-white">{u.name}</h3>
-              <a
-                href={u.html_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-flex min-h-11 max-w-full items-center gap-1 text-[13px] font-semibold text-[oklch(0.82_0.12_295)] hover:underline"
-              >
-                <span className="truncate">@{u.login}</span> <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                <span className="sr-only"> no GitHub (abre em nova aba)</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-/**
- * A página tem um visual só (noite → dia → noite), como a Gamma: enquanto ela está aberta, o
- * tema escuro do site fica desligado e volta ao sair dela.
- */
 function useFixedLightTheme() {
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -572,12 +537,11 @@ export function CosmosHome() {
           <Sparkle className="absolute top-[56%] right-[22%] size-2.5 text-[var(--spark-violet)]" />
         </Horizon>
       </div>
-      {/* noite até o fim: exemplos, números, perguntas, formulário, equipe e rodapé */}
+      {/* noite até o fim: exemplos, números, perguntas, formulário e rodapé */}
       <Examples />
       <Numbers />
       <FaqBlock />
       <FinalCta />
-      <Team />
     </div>
   )
 }
