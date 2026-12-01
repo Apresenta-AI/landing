@@ -5,6 +5,7 @@ import { StarsBackground } from '@/components/ui/stars-background'
 import { ShootingStars } from '@/components/ui/shooting-stars'
 import { CosmosNav } from './nav'
 import { HowItWorks } from './demo'
+import { FeatureRows } from './feature-rows'
 import { Button } from '@/components/ui/button'
 import {
   ArrowRight,
@@ -246,7 +247,7 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
 
 
 
-function Features() {
+function Features({ recursos }: { recursos: string }) {
   return (
     <section id="recursos" aria-labelledby="recursos-title" className="relative scroll-mt-16 pt-6 pb-24 sm:pt-10 sm:pb-32">
       <Nebula className="top-[2%] -left-[12%] h-[900px] w-[62%]" color="oklch(0.45 0.22 295 / 0.45)" />
@@ -254,9 +255,7 @@ function Features() {
         <SectionHead id="recursos-title" chip="Recursos" icon={Sparkles} lead="Projetor para todo mundo, celular para cada um.">
           Uma apresentação que <span className="bg-[image:var(--cos-ai)] bg-clip-text text-transparent">conversa com a sala</span>.
         </SectionHead>
-        <div className="mt-16 sm:mt-20">
-          <HowItWorks />
-        </div>
+        <div className="mt-16 sm:mt-20">{recursos === 'videos' ? <HowItWorks /> : <FeatureRows />}</div>
         {/* um CTA depois das linhas de recurso (como a Gamma repete o botão) */}
         <div className="mt-20 flex flex-col items-stretch justify-center gap-3 sm:mt-28 sm:flex-row sm:items-center">
           <a
@@ -640,7 +639,7 @@ export function CosmosHome() {
       {/* amanhecer → dia: recursos, públicos e perguntas */}
       <div className="relative isolate">
         <DaySky seed={3} sparkles={22} rings="right" />
-        <Features />
+        <Features recursos={v.recursos} />
         <Audiences scenes={scenes} />
         {v.tour === 'on' && <HistoriaTour />}
         <OrbitStrip />

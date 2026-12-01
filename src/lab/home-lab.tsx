@@ -35,6 +35,16 @@ export const HOME_CONTROLS: PagedControl[] = [
   PAGE,
   // ---------- Cosmos
   {
+    key: 'recursos',
+    label: 'Recursos',
+    pages: ['cosmos'],
+    sections: ['recursos'],
+    options: [
+      { value: 'rows', label: 'Linhas animadas (Gamma)' },
+      { value: 'videos', label: 'Abas com gravações' },
+    ],
+  },
+  {
     key: 'tour',
     label: 'Na prática (passeio)',
     pages: ['cosmos'],
