@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils'
 import { deckUrl, examples, faq, hero } from '@/content/landing'
 import { Crowd } from './crowd'
 import { ContactForm } from '@/components/landing/contact'
-import { ContactCentral, ContactSteps } from './contact-variants'
+import { ContactInvite, ContactPoll, ContactShort } from './contact-variants'
 import { BouncyAccordion } from '@/components/motion/bouncy-accordion'
 import { DaySky, Glows, Horizon, Nebula, RingedPlanet, Space, Sparkle, Stars } from './space'
 import { HistoriaTour } from './historia'
@@ -513,9 +513,10 @@ function CtaWho() {
 /**
  * Formulário de contato (variantes no laboratório, controle "formulario"):
  *   cartao  texto à esquerda com colagem, formulário branco em cartões empilhados (o atual)
- *   central título centralizado, perfil em blocos grandes e um cartão largo
- *   passos  texto à esquerda, formulário em três passos
  *   vidro   texto à esquerda, formulário escuro de vidro, sem cartões atrás
+ *   convite texto à esquerda, formulário num bilhete de convite com picote
+ *   enquete texto à esquerda, formulário como uma enquete do produto (palco violeta)
+ *   curto   tudo centralizado: perfil, contato e botão numa linha; o resto em "Quer contar mais?"
  */
 function FinalCta({ formulario }: { formulario: string }) {
   return (
@@ -525,9 +526,9 @@ function FinalCta({ formulario }: { formulario: string }) {
         <Nebula darkOnly={false} className="top-[18%] -left-[10%] h-[620px] w-[55%]" color="oklch(0.46 0.24 295 / 0.4)" />
         <Nebula darkOnly={false} className="top-[40%] -right-[8%] h-[520px] w-[45%]" color="oklch(0.5 0.2 330 / 0.28)" />
       </Glows>
-      {formulario === 'central' ? (
+      {formulario === 'curto' ? (
         <div className="container-page">
-          <ContactCentral head={<CtaHead center />} />
+          <ContactShort head={<CtaHead center />} />
         </div>
       ) : (
         <div className="container-page grid items-start gap-12 lg:grid-cols-[5fr_6fr] lg:gap-16">
@@ -544,9 +545,13 @@ function FinalCta({ formulario }: { formulario: string }) {
               </div>
             )}
           </div>
-          {formulario === 'passos' ? (
+          {formulario === 'convite' ? (
             <div className="lg:mt-12">
-              <ContactSteps />
+              <ContactInvite />
+            </div>
+          ) : formulario === 'enquete' ? (
+            <div className="lg:mt-12">
+              <ContactPoll />
             </div>
           ) : formulario === 'vidro' ? (
             <div className="dark text-foreground lg:mt-12">

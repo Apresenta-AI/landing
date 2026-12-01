@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, Loader2, Mic, School, type LucideIcon } from 'lucide-react'
+import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { CheckCircle2, ChevronDown, Loader2, Sparkles, Ticket } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { contact } from '@/content/landing'
 import { Choice, field, sendContact, type Status } from '@/components/landing/contact'
@@ -9,65 +9,12 @@ import { cn } from '@/lib/utils'
  * Versões do formulário de contato para comparar no laboratório (controle "formulario").
  * Todas mandam o mesmo registro para o Worker (sendContact) e validam igual ao formulário original:
  * pelo menos uma resposta, e o contato só com a autorização marcada.
- *   central  título centralizado, o perfil em blocos grandes e um cartão largo com o resto
- *   passos   um cartão em três passos (perfil → interesse → contato), com barra de progresso
+ *   convite  um bilhete de convite para os testes, com picote entre o cabeçalho e o formulário
+ *   enquete  o formulário como uma enquete do próprio Apresenta.ai (opções A, B, C no palco violeta)
+ *   curto    só perfil e contato à vista; o resto abre em "Quer contar mais?"
  * ("cartao" e "vidro" usam o ContactForm original; ver page.tsx.)
  */
 
-const ICONS: Record<string, LucideIcon> = { professor: GraduationCap, escola: School, palestrante: Mic }
-const HINTS: Record<string, string> = {
-  professor: 'Nas suas aulas',
-  escola: 'Para várias turmas',
-  palestrante: 'Em palestras e eventos',
-}
-
-/** "Você é" em blocos grandes com ícone (rádios de verdade, só com outro visual). */
-function RoleTiles({ value, onChange, dark, hideLegend }: { value: string; onChange: (v: string) => void; dark?: boolean; hideLegend?: boolean }) {
-  const name = useId()
-  const main = contact.roles.filter((r) => ICONS[r.id])
-  const other = contact.roles.find((r) => r.id === 'outro')
-  const tile = (id: string, checked: boolean) =>
-    cn(
-      'relative flex cursor-pointer rounded-[20px] ring-1 transition-[box-shadow,background-color] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[oklch(0.7_0.2_295)]',
-      dark
-        ? checked
-          ? 'bg-white text-[#1b1530] ring-white'
-          : 'bg-white/[0.06] text-white ring-white/15 hover:bg-white/[0.1]'
-        : checked
-          ? 'bg-[oklch(0.96_0.03_295)] text-[#1b1530] ring-2 ring-[oklch(0.55_0.24_295)]'
-          : 'bg-white text-[#1b1530] ring-[#e3def0] hover:ring-[oklch(0.75_0.12_295)]',
-      id === 'outro' ? 'items-center justify-center px-5 py-3 text-[15px] font-semibold' : 'flex-col gap-3 p-5',
-    )
-  return (
-    <fieldset>
-      <legend className={cn('mb-3 font-semibold', dark && 'text-white', hideLegend && 'sr-only')}>Você é</legend>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {main.map((r) => {
-          const I = ICONS[r.id]
-          const checked = value === r.id
-          return (
-            <label key={r.id} className={tile(r.id, checked)}>
-              <input type="radio" name={name} value={r.id} checked={checked} onChange={() => onChange(r.id)} className="sr-only" />
-              <span className={cn('grid size-11 place-items-center rounded-full', checked ? 'bg-[oklch(0.55_0.24_295)] text-white' : dark ? 'bg-white/10 text-white' : 'bg-[oklch(0.95_0.03_295)] text-[oklch(0.45_0.22_295)]')}>
-                <I className="size-5" aria-hidden="true" />
-              </span>
-              <span className="leading-tight">
-                <span className="block text-[16px] font-semibold">{r.label}</span>
-                <span className={cn('mt-1 block text-[14px]', checked || !dark ? 'text-[#5a5470]' : 'text-[#cfcce6]')}>{HINTS[r.id]}</span>
-              </span>
-            </label>
-          )
-        })}
-      </div>
-      {other && (
-        <label className={cn(tile('outro', value === 'outro'), 'mt-3 inline-flex')}>
-          <input type="radio" name={name} value="outro" checked={value === 'outro'} onChange={() => onChange('outro')} className="sr-only" />
-          {other.label}
-        </label>
-      )}
-    </fieldset>
-  )
-}
 
 /** Estado e envio compartilhados pelas versões. */
 function useContact() {
@@ -150,13 +97,13 @@ function ContactFields({ c, uid }: { c: ContactState; uid: string }) {
   )
 }
 
-function SubmitRow({ c, children }: { c: ContactState; children?: ReactNode }) {
+function SubmitRow({ c, children, label = 'Enviar', className }: { c: ContactState; children?: ReactNode; label?: string; className?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-4">
       {children}
-      <Button type="submit" size="lg" className="h-12 rounded-full bg-[oklch(0.5_0.24_295)] px-8 text-base font-bold text-white hover:bg-[oklch(0.45_0.24_295)]" disabled={c.status.kind === 'sending'}>
+      <Button type="submit" size="lg" className={cn('h-12 rounded-full bg-[oklch(0.5_0.24_295)] px-8 text-base font-bold text-white hover:bg-[oklch(0.45_0.24_295)]', className)} disabled={c.status.kind === 'sending'}>
         {c.status.kind === 'sending' && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-        {c.status.kind === 'sending' ? 'Enviando…' : 'Enviar'}
+        {c.status.kind === 'sending' ? 'Enviando…' : label}
       </Button>
       <p ref={c.statusRef} tabIndex={-1} role={c.status.kind === 'error' ? 'alert' : undefined} className={cn('text-sm focus:outline-none', c.status.kind === 'error' ? 'font-medium text-destructive' : 'sr-only')}>
         {c.status.kind === 'error' ? c.status.message : ''}
@@ -165,36 +112,53 @@ function SubmitRow({ c, children }: { c: ContactState; children?: ReactNode }) {
   )
 }
 
-/* ---------------------------------------------------------------- B · central */
+const onSubmitWith = (c: ContactState) => (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault()
+  void c.submit(e.currentTarget)
+}
 
-export function ContactCentral({ head }: { head: ReactNode }) {
+/* ---------------------------------------------------------------- E · convite */
+
+const notch = (y: string): CSSProperties => {
+  const m = `radial-gradient(circle 15px at 0 ${y}, transparent 97%, #000), radial-gradient(circle 15px at 100% ${y}, transparent 97%, #000)`
+  return { maskImage: m, WebkitMaskImage: m, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' }
+}
+const NOTCH_BOTTOM = notch('100%')
+const NOTCH_TOP = notch('0')
+
+export function ContactInvite() {
   const c = useContact()
   const uid = useId()
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="text-center">{head}</div>
-      <div className="mt-12 rounded-[28px] bg-white p-6 text-[#1b1530] shadow-[0_40px_100px_-30px_oklch(0.3_0.2_295/0.6)] sm:p-10">
+    <div className="relative overflow-hidden rounded-[28px] text-[#1b1530] drop-shadow-[0_30px_50px_oklch(0.2_0.2_295/0.45)]">
+      {/* cabeçalho do bilhete */}
+      <div className="relative bg-[linear-gradient(135deg,oklch(0.3_0.12_285),oklch(0.45_0.22_300)_60%,oklch(0.6_0.2_345))] px-6 pt-7 pb-8 text-white sm:px-9" style={NOTCH_BOTTOM}>
+        <div className="flex items-center justify-between gap-4">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[13px] font-semibold ring-1 ring-white/25">
+            <Ticket className="size-4" aria-hidden="true" /> Convite
+          </span>
+          <span className="font-mono text-[13px] text-white/85">Turma de testes · 2026</span>
+        </div>
+        <p className="mt-5 text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em]">Testes do Apresenta.ai</p>
+        <p className="mt-2 max-w-[40ch] text-[15px] text-white/85">Vagas para professores, escolas e apresentadores. A equipe acompanha cada grupo de perto.</p>
+      </div>
+      {/* picote: linha tracejada; os recortes das bordas são máscaras no cabeçalho e no corpo */}
+      <div aria-hidden="true" className="relative z-10 h-0">
+        <span className="absolute inset-x-7 top-0 border-t-2 border-dashed border-[#d9d3ea]" />
+      </div>
+      <div className="bg-white p-6 pt-8 sm:p-9 sm:pt-9" style={NOTCH_TOP}>
         {c.status.kind === 'sent' ? (
           <Sent c={c} />
         ) : (
-          <form
-            noValidate
-            className="relative grid gap-8"
-            onSubmit={(e: FormEvent<HTMLFormElement>) => {
-              e.preventDefault()
-              void c.submit(e.currentTarget)
-            }}
-          >
-            <RoleTiles value={c.role} onChange={c.setRole} />
-            <div className="grid gap-8 lg:grid-cols-2">
-              <Choice name="wouldUse" legend="Quer participar dos testes?" options={contact.wouldUse} value={c.wouldUse} onChange={c.setWouldUse} />
-              <Field id={`${uid}-why`} label="Onde você usaria?" hint="(aulas, eventos, formações…)">
-                <textarea id={`${uid}-why`} name="why" rows={2} maxLength={1200} className={field} />
-              </Field>
-            </div>
+          <form noValidate className="relative grid gap-7" onSubmit={onSubmitWith(c)}>
+            <Choice name="role" legend="Você é" options={contact.roles} value={c.role} onChange={c.setRole} />
+            <Choice name="wouldUse" legend="Quer participar dos testes?" options={contact.wouldUse} value={c.wouldUse} onChange={c.setWouldUse} />
+            <Field id={`${uid}-why`} label="Onde você usaria?" hint="(aulas, eventos, formações…)">
+              <textarea id={`${uid}-why`} name="why" rows={2} maxLength={1200} className={field} />
+            </Field>
             <ContactFields c={c} uid={uid} />
             <Honeypot />
-            <SubmitRow c={c} />
+            <SubmitRow c={c} label="Quero meu convite" />
           </form>
         )}
       </div>
@@ -202,86 +166,142 @@ export function ContactCentral({ head }: { head: ReactNode }) {
   )
 }
 
-/* ---------------------------------------------------------------- C · passos */
+/* ---------------------------------------------------------------- F · enquete */
 
-const STEPS = ['Quem é você', 'O seu interesse', 'Como falar com você']
+/** Pergunta de enquete: opções largas com letra (A, B, C…), como no celular de quem assiste. */
+function PollQuestion({ legend, options, value, onChange }: { legend: string; options: { id: string; label: string }[]; value: string; onChange: (v: string) => void }) {
+  const name = useId()
+  return (
+    <fieldset className="rounded-[22px] bg-white p-5 text-[#1b1530] shadow-[0_24px_48px_-20px_rgb(10_5_40/0.6)] sm:p-6">
+      <legend className="float-left mb-4 w-full text-[1.2rem] leading-snug font-semibold tracking-[-0.01em]">{legend}</legend>
+      <div className="clear-both grid gap-2.5">
+        {options.map((o, i) => {
+          const on = value === o.id
+          return (
+            <label
+              key={o.id}
+              className={cn(
+                'flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] px-3.5 py-2.5 text-[16px] font-semibold ring-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[oklch(0.55_0.24_295)]',
+                on ? 'bg-[oklch(0.5_0.24_295)] text-white ring-[oklch(0.5_0.24_295)]' : 'bg-[#f6f4fb] ring-[#e6e1f3] hover:bg-[#efebf9]',
+              )}
+            >
+              <input type="radio" name={name} value={o.id} checked={on} onChange={() => onChange(o.id)} className="sr-only" />
+              <span className={cn('grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-bold', on ? 'bg-white text-[oklch(0.45_0.24_295)]' : 'bg-white text-[#5a5470] ring-1 ring-[#e6e1f3]')}>{String.fromCharCode(65 + i)}</span>
+              {o.label}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
 
-export function ContactSteps() {
+export function ContactPoll() {
   const c = useContact()
   const uid = useId()
-  const [step, setStep] = useState(0)
-  const headRef = useRef<HTMLHeadingElement>(null)
-  const moved = useRef(false)
-  useEffect(() => {
-    // leva o foco para o título do passo novo (não no primeiro desenho da página)
-    if (moved.current) headRef.current?.focus()
-    moved.current = true
-  }, [step])
-  const last = step === STEPS.length - 1
   return (
-    <div className="relative rounded-[28px] bg-white p-6 text-[#1b1530] shadow-[0_40px_100px_-30px_oklch(0.3_0.2_295/0.6)] sm:p-9">
+    <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,oklch(0.24_0.08_280),oklch(0.36_0.16_290)_70%,oklch(0.45_0.2_295))] p-4 shadow-[0_40px_100px_-30px_oklch(0.1_0.15_295/0.8)] ring-1 ring-white/10 sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-3 px-1 text-white">
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-[14px] font-semibold ring-1 ring-white/20 backdrop-blur">
+          <span className="size-2 rounded-full bg-[oklch(0.75_0.17_150)]" /> Enquete ao vivo
+        </span>
+        <span className="text-[14px] text-white/80">3 perguntas · 1 minuto</span>
+      </div>
       {c.status.kind === 'sent' ? (
-        <Sent c={c} />
+        <div className="rounded-[22px] bg-white p-6 text-[#1b1530]">
+          <Sent c={c} />
+        </div>
       ) : (
-        <form
-          noValidate
-          className="relative grid gap-7"
-          onSubmit={(e: FormEvent<HTMLFormElement>) => {
-            e.preventDefault()
-            if (!last) setStep((s) => s + 1)
-            else void c.submit(e.currentTarget)
-          }}
-        >
-          <div>
-            <div className="flex items-center justify-between text-[14px] font-semibold text-[#5a5470]">
-              <span>
-                Passo {step + 1} de {STEPS.length}
-              </span>
-              <span>Leva 1 minuto</span>
-            </div>
-            <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-1.5">
-              {STEPS.map((s, i) => (
-                <span key={s} className={cn('h-1.5 rounded-full transition-colors duration-300', i <= step ? 'bg-[oklch(0.55_0.24_295)]' : 'bg-[#ebe7f5]')} />
-              ))}
-            </div>
-            <h3 ref={headRef} tabIndex={-1} className="mt-6 text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] focus:outline-none">
-              {STEPS[step]}
-            </h3>
-          </div>
-          {/* os passos ficam todos no formulário (escondidos), para o envio ler todos os campos */}
-          <div hidden={step !== 0}>
-            <RoleTiles value={c.role} onChange={c.setRole} hideLegend />
-          </div>
-          <div hidden={step !== 1} className="grid gap-7">
-            <Choice name="wouldUse" legend="Quer participar dos testes?" options={contact.wouldUse} value={c.wouldUse} onChange={c.setWouldUse} />
-            <Field id={`${uid}-why`} label="Onde você usaria?" hint="(aulas, eventos, formações…)">
-              <textarea id={`${uid}-why`} name="why" rows={3} maxLength={1200} className={field} />
+        <form noValidate className="relative grid gap-4" onSubmit={onSubmitWith(c)}>
+          <PollQuestion legend="1. Você é…" options={contact.roles} value={c.role} onChange={c.setRole} />
+          <PollQuestion legend="2. Quer participar dos testes?" options={contact.wouldUse} value={c.wouldUse} onChange={c.setWouldUse} />
+          <div className="grid gap-6 rounded-[22px] bg-white p-5 text-[#1b1530] shadow-[0_24px_48px_-20px_rgb(10_5_40/0.6)] sm:p-6">
+            <Field id={`${uid}-why`} label="3. Onde você usaria?" hint="(aulas, eventos, formações…)">
+              <textarea id={`${uid}-why`} name="why" rows={2} maxLength={1200} className={field} />
             </Field>
-          </div>
-          <div hidden={step !== 2} className="grid gap-6">
             <ContactFields c={c} uid={uid} />
+            <Honeypot />
+            <SubmitRow c={c} label="Enviar resposta" />
           </div>
-          <Honeypot />
-          {last ? (
-            <SubmitRow c={c}>
-              <Button type="button" variant="ghost" size="lg" className="h-12 rounded-full px-5 text-base" onClick={() => setStep((s) => s - 1)}>
-                <ArrowLeft className="size-4" aria-hidden="true" /> Voltar
-              </Button>
-            </SubmitRow>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3">
-              {step > 0 && (
-                <Button type="button" variant="ghost" size="lg" className="h-12 rounded-full px-5 text-base" onClick={() => setStep((s) => s - 1)}>
-                  <ArrowLeft className="size-4" aria-hidden="true" /> Voltar
-                </Button>
-              )}
-              <Button type="submit" size="lg" className="h-12 rounded-full bg-[oklch(0.5_0.24_295)] px-8 text-base font-bold text-white hover:bg-[oklch(0.45_0.24_295)]">
-                Continuar <ArrowRight className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
-          )}
         </form>
       )}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- G · curto */
+
+export function ContactShort({ head }: { head: ReactNode }) {
+  const c = useContact()
+  const uid = useId()
+  const [more, setMore] = useState(false)
+  return (
+    <div className="mx-auto max-w-3xl text-center">
+      {head}
+      <div className="mt-10 text-left">
+        {c.status.kind === 'sent' ? (
+          <div className="rounded-[28px] bg-white p-6 text-[#1b1530]">
+            <Sent c={c} />
+          </div>
+        ) : (
+          <form noValidate className="relative grid gap-5" onSubmit={onSubmitWith(c)}>
+            <div className="dark text-foreground [&_legend]:text-white">
+              <Choice name="role" legend="Você é" options={contact.roles} value={c.role} onChange={c.setRole} />
+            </div>
+            <div className="flex flex-col gap-3 rounded-[24px] bg-white p-2 shadow-[0_30px_80px_-30px_oklch(0.3_0.2_295/0.7)] sm:flex-row sm:items-center sm:rounded-full">
+              <label htmlFor={`${uid}-contact`} className="sr-only">
+                E-mail ou WhatsApp
+              </label>
+              <input
+                id={`${uid}-contact`}
+                name="contact"
+                autoComplete="email"
+                maxLength={160}
+                placeholder="Seu e-mail ou WhatsApp"
+                className="min-h-12 flex-1 rounded-full bg-transparent px-5 text-[17px] text-[#1b1530] placeholder:text-[#6b6585] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.55_0.24_295)]"
+              />
+              <Button type="submit" size="lg" className="h-12 rounded-full bg-[oklch(0.5_0.24_295)] px-7 text-base font-bold text-white hover:bg-[oklch(0.45_0.24_295)]" disabled={c.status.kind === 'sending'}>
+                {c.status.kind === 'sending' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
+                {c.status.kind === 'sending' ? 'Enviando…' : 'Quero participar'}
+              </Button>
+            </div>
+            <label className="flex items-start gap-3 px-2 text-sm text-[#cfcce6]">
+              <input type="checkbox" checked={c.consent} onChange={(e) => c.setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[oklch(0.65_0.2_295)]" />
+              <span>{contact.consent}</span>
+            </label>
+            <p ref={c.statusRef} tabIndex={-1} role={c.status.kind === 'error' ? 'alert' : undefined} className={cn('px-2 text-sm focus:outline-none', c.status.kind === 'error' ? 'font-medium text-[oklch(0.8_0.14_25)]' : 'sr-only')}>
+              {c.status.kind === 'error' ? c.status.message : ''}
+            </p>
+            <div className="rounded-[24px] bg-white/[0.05] ring-1 ring-white/12">
+              <button
+                type="button"
+                aria-expanded={more}
+                aria-controls={`${uid}-more`}
+                onClick={() => setMore((m) => !m)}
+                className="flex min-h-14 w-full items-center justify-between gap-4 px-6 text-left text-[16px] font-semibold text-white"
+              >
+                Quer contar mais? <span className="font-normal text-[#cfcce6]">(opcional)</span>
+                <ChevronDown className={cn('ml-auto size-5 transition-transform', more && 'rotate-180')} aria-hidden="true" />
+              </button>
+              <div id={`${uid}-more`} hidden={!more} className="dark grid gap-6 px-6 pb-6 text-foreground">
+                <Choice name="wouldUse" legend="Quer participar dos testes?" options={contact.wouldUse} value={c.wouldUse} onChange={c.setWouldUse} />
+                <Field id={`${uid}-why`} label="Onde você usaria?" hint="(aulas, eventos, formações…)">
+                  <textarea id={`${uid}-why`} name="why" rows={2} maxLength={1200} className={field} />
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id={`${uid}-name`} label="Nome" hint="(opcional)">
+                    <input id={`${uid}-name`} name="name" autoComplete="name" maxLength={120} className={field} />
+                  </Field>
+                  <Field id={`${uid}-org`} label="Escola ou evento" hint="(opcional)">
+                    <input id={`${uid}-org`} name="org" autoComplete="organization" maxLength={160} className={field} />
+                  </Field>
+                </div>
+              </div>
+            </div>
+            <Honeypot />
+          </form>
+        )}
+      </div>
     </div>
   )
 }

@@ -42,9 +42,10 @@ export const HOME_CONTROLS: PagedControl[] = [
     cycle: true,
     options: [
       { value: 'cartao', label: 'A · cartões empilhados (atual)' },
-      { value: 'central', label: 'B · central, perfil em blocos' },
-      { value: 'passos', label: 'C · em três passos' },
       { value: 'vidro', label: 'D · vidro escuro' },
+      { value: 'convite', label: 'E · convite (bilhete)' },
+      { value: 'enquete', label: 'F · enquete do produto' },
+      { value: 'curto', label: 'G · curto (Gamma)' },
     ],
   },
   {
