@@ -6,6 +6,7 @@ import { ShootingStars } from '@/components/ui/shooting-stars'
 import { CosmosNav } from './nav'
 import { FeatureRows } from './feature-rows'
 import { Modes } from './modes'
+import { StillProvider, useStill } from './still'
 import { Button } from '@/components/ui/button'
 import {
   ArrowRight,
@@ -140,6 +141,8 @@ function SlideArc({ still }: { still: boolean }) {
         itemSize={narrow ? 300 : 1400}
         visibleItems={narrow ? 1 : 3}
         fill={narrow ? 0.8 : 0.7}
+        // no celular o slide tem 80% da largura: afasta os vizinhos para não se sobreporem
+        spacing={narrow ? 1.8 : 1}
         minScale={0.94}
         tilt={narrow ? 6 : 7}
         arc={narrow ? 24 : Math.round(vw * 0.035)}
@@ -186,7 +189,7 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
       <div className="relative mx-auto w-[min(110rem,100%-2.5rem)] pt-14 text-center sm:pt-[clamp(3.5rem,4.5vw,7rem)]">
         <h1 id="hero-title" className="mx-auto max-w-[26ch] text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[clamp(4.25rem,5.3vw,8.25rem)]">
           <span className="block">Seus slides falam.</span>
-          <span className="block bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Agora a plateia responde.</span>
+          <span className="block bg-[image:var(--cos-ai-light)] bg-clip-text pb-[0.12em] text-transparent">Agora a plateia responde.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-[44ch] text-[17px] text-[#d6d3ec] text-pretty sm:mt-[clamp(1.5rem,1.8vw,2.5rem)] sm:text-[clamp(1.25rem,1.45vw,2rem)]">
           O Apresenta.ai transforma o seu conteúdo em apresentações interativas. Quem assiste acompanha, responde e pergunta pelo próprio celular, do jeito que precisa.
@@ -215,11 +218,11 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
           type="button"
           onClick={onToggle}
           aria-pressed={still}
-          aria-label={still ? 'Retomar animações' : 'Pausar animações'}
+          aria-label="Pausar animações"
           className="absolute -top-14 right-[max(1.25rem,calc((100%-110rem)/2))] z-20 sm:-top-16 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#0b0a1a]/40 px-3 sm:px-4 text-[14px] font-semibold text-[#d6d3ec] ring-1 ring-white/20 backdrop-blur hover:bg-white/10"
         >
           {still ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-          <span className="hidden sm:inline">{still ? 'Retomar animações' : 'Pausar animações'}</span>
+          <span className="hidden sm:inline">Pausar animações</span>
         </button>
       </div>
     </section>
@@ -533,17 +536,25 @@ function useFixedLightTheme() {
 
 export function CosmosHome() {
   useFixedLightTheme()
-  const [still, setStill] = useState(false)
   const v = useHomeVariants()
   return (
+    <StillProvider>
+      <CosmosBody tour={v.tour} />
+    </StillProvider>
+  )
+}
+
+function CosmosBody({ tour }: { tour: string }) {
+  const { still, toggle } = useStill()
+  return (
     <div className="cosmos overflow-x-clip" data-still={still ? '' : undefined}>
-      <Hero still={still} onToggle={() => setStill((s) => !s)} />
+      <Hero still={still} onToggle={toggle} />
       {/* amanhecer → dia: recursos, públicos e perguntas */}
       <div className="relative isolate">
         <DaySky seed={3} sparkles={22} rings="right" />
         <Features />
         <ModesSection />
-        {v.tour === 'on' && <HistoriaTour />}
+        {tour === 'on' && <HistoriaTour />}
         <OrbitStrip />
         {/* anoitecer: um planeta atravessa a passagem */}
         <Horizon to="night">

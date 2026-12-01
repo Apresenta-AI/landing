@@ -4,6 +4,7 @@ import { Check, Clock, GraduationCap, Hand, Lock, Mic, Moon, QrCode, Sun, X, typ
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { EASE, easeOut, useInView, useLoop, useTween } from './feature-rows'
+import { useStill } from './still'
 
 /*
  * Dois modos, no estilo do "Uma ideia, todos os formatos" da Gamma: uma grade de cartões brancos,
@@ -52,7 +53,8 @@ function Stage({ mode, label, children }: { mode: Mode; label: string; children:
   const k = Math.min(1.15, cw / w)
   const [view, seen] = useInView<HTMLDivElement>()
   const reduce = !!useReducedMotion()
-  const run = seen && !reduce
+  const { still } = useStill()
+  const run = seen && !reduce && !still
   return (
     <div ref={view} role="img" aria-label={label} className={cn('relative overflow-hidden rounded-[20px]', TONE[mode].stage)}>
       <div ref={box} style={{ height: h * k }} className="relative w-full">

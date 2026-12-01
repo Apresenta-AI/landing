@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /*
@@ -303,27 +303,33 @@ export function Nebula({ className, color, darkOnly = true }: { className?: stri
 
 /** Planeta com anel (âmbar → rosa), brilhante como o logo. */
 export function RingedPlanet({ className, size = 140 }: { className?: string; size?: number }) {
+  // ids únicos por cópia: com ids repetidos o navegador usa o gradiente da primeira cópia, e se ela
+  // estiver escondida (display:none) as outras perdem a cor
+  const uid = useId().replace(/:/g, '')
+  const planet = `${uid}-planet`
+  const ring = `${uid}-ring`
+  const front = `${uid}-front`
   return (
     <svg aria-hidden="true" viewBox="0 0 200 200" width={size} height={size} className={className}>
       <defs>
-        <radialGradient id="cos-planet" cx="35%" cy="30%" r="75%">
+        <radialGradient id={planet} cx="35%" cy="30%" r="75%">
           <stop offset="0" stopColor="oklch(0.93 0.1 80)" />
           <stop offset="0.45" stopColor="oklch(0.78 0.16 55)" />
           <stop offset="1" stopColor="oklch(0.55 0.22 350)" />
         </radialGradient>
-        <linearGradient id="cos-ring" x1="0" x2="1">
+        <linearGradient id={ring} x1="0" x2="1">
           <stop offset="0" stopColor="oklch(0.85 0.1 300)" stopOpacity="0.2" />
           <stop offset="0.5" stopColor="oklch(0.95 0.06 70)" stopOpacity="0.95" />
           <stop offset="1" stopColor="oklch(0.8 0.14 330)" stopOpacity="0.3" />
         </linearGradient>
-        <clipPath id="cos-ring-front">
+        <clipPath id={front}>
           <rect x="0" y="104" width="200" height="96" />
         </clipPath>
       </defs>
       <g transform="rotate(-18 100 104)">
-        <ellipse cx="100" cy="104" rx="96" ry="22" fill="none" stroke="url(#cos-ring)" strokeWidth="6" />
-        <circle cx="100" cy="100" r="56" fill="url(#cos-planet)" />
-        <ellipse cx="100" cy="104" rx="96" ry="22" fill="none" stroke="url(#cos-ring)" strokeWidth="6" clipPath="url(#cos-ring-front)" />
+        <ellipse cx="100" cy="104" rx="96" ry="22" fill="none" stroke={`url(#${ring})`} strokeWidth="6" />
+        <circle cx="100" cy="100" r="56" fill={`url(#${planet})`} />
+        <ellipse cx="100" cy="104" rx="96" ry="22" fill="none" stroke={`url(#${ring})`} strokeWidth="6" clipPath={`url(#${front})`} />
       </g>
       <ellipse cx="80" cy="74" rx="20" ry="11" fill="white" opacity="0.35" transform="rotate(-30 80 74)" />
     </svg>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
 import {
   Accessibility,
   ArrowLeft,
@@ -132,9 +132,21 @@ const MENUS: NavMenu[] = [
 
 const ext = (l: { external?: boolean }) => (l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})
 
-function LinkRow({ l, onClick }: { l: NavLink; onClick?: () => void }) {
+const FOCUS = 'focus-visible:!outline-solid focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-[oklch(0.5_0.24_295)]'
+
+/**
+ * Um link de menu. Repassa as props e a ref que o NavigationMenuLink do Radix injeta (asChild):
+ * sem elas o Radix não registra o link na navegação por setas e quebra ao focar.
+ */
+const LinkRow = forwardRef<HTMLAnchorElement, { l: NavLink } & ComponentPropsWithoutRef<'a'>>(function LinkRow({ l, className, ...props }, ref) {
   return (
-    <a href={l.href} {...ext(l)} onClick={onClick} className="group/l flex !flex-row min-h-11 items-center !gap-3 rounded-xl !px-0 py-1.5 text-[16px] font-semibold text-[#1b1530]">
+    <a
+      ref={ref}
+      href={l.href}
+      {...ext(l)}
+      {...props}
+      className={cn('group/l flex !flex-row min-h-11 items-center !gap-3 rounded-xl !px-0 py-1.5 text-[16px] font-semibold text-[#1b1530]', FOCUS, className)}
+    >
       <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#ece7ff] text-[oklch(0.45_0.22_295)] transition-colors group-hover/l:bg-[oklch(0.55_0.24_295)] group-hover/l:text-white">
         <l.icon className="size-4" aria-hidden="true" />
       </span>
@@ -142,13 +154,13 @@ function LinkRow({ l, onClick }: { l: NavLink; onClick?: () => void }) {
       {l.external && <span className="sr-only"> (abre em nova aba)</span>}
     </a>
   )
-}
+})
 
 function MenuPanel({ m }: { m: NavMenu }) {
   return (
     <div className="mx-auto grid w-[min(110rem,100%-2.5rem)] grid-cols-[minmax(0,23rem)_1fr] gap-10 py-8">
       <NavigationMenuLink asChild>
-        <a href={m.card.href} className="group/c flex !flex-col !gap-0 overflow-hidden rounded-2xl !p-0 border border-[#e6e1f3] bg-white text-[#1b1530] transition-shadow hover:shadow-[0_18px_40px_-20px_rgb(30_20_60/0.35)]">
+        <a href={m.card.href} className={cn(FOCUS, "group/c flex !flex-col !gap-0 overflow-hidden rounded-2xl !p-0 border border-[#e6e1f3] bg-white text-[#1b1530] transition-shadow hover:shadow-[0_18px_40px_-20px_rgb(30_20_60/0.35)]")}>
           <img src={asset(m.card.image)} alt="" className="aspect-[16/9] w-full object-cover" />
           <span className="flex flex-col gap-2 p-5">
             <span className="text-[1.6rem] leading-none font-extrabold tracking-[-0.03em] uppercase">{m.card.title}</span>
@@ -184,6 +196,32 @@ export function CosmosNav() {
   const [sheet, setSheet] = useState(false)
   const [sub, setSub] = useState<string | null>(null)
   const active = open !== ''
+  // menu da página aberto e a pessoa rola: fecha (senão as seções de baixo cobrem o painel)
+  useEffect(() => {
+    if (!active) return
+    const y0 = window.scrollY
+    const on = () => Math.abs(window.scrollY - y0) > 40 && setOpen('')
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [active])
+  // celular: entrar/sair de um submenu leva o foco para "Voltar" ou de volta ao item que abriu
+  const backRef = useRef<HTMLButtonElement>(null)
+  const lastSub = useRef<string | null>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    if (!sheet) return
+    if (sub) backRef.current?.focus()
+    else if (lastSub.current) listRef.current?.querySelector<HTMLButtonElement>(`[data-sub="${lastSub.current}"]`)?.focus()
+    lastSub.current = sub
+  }, [sub, sheet])
+  // celular: um link do painel fecha o painel e o foco vai para a seção (não volta ao botão Menu,
+  // o que também desfazia a rolagem até a seção)
+  const target = useRef<string | null>(null)
+  const go = (href: string) => () => {
+    target.current = href.startsWith('#') ? href : null
+    setSheet(false)
+    setSub(null)
+  }
   const tone = active
     ? 'text-[#1b1530] hover:bg-[#ece7ff] focus-visible:bg-[#ece7ff] data-[state=open]:bg-[#ece7ff]'
     : 'text-[var(--nav-accent)] hover:bg-white/10 hover:text-white focus-visible:bg-white/10 data-[state=open]:bg-white/10'
@@ -231,7 +269,7 @@ export function CosmosNav() {
             <Button
               asChild
               className={cn(
-                'ml-1 h-11 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap sm:px-5 sm:text-[16px]',
+                'ml-1 h-11 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap max-[359px]:hidden sm:px-5 sm:text-[16px]',
                 active ? 'bg-[oklch(0.55_0.24_295)] text-white hover:bg-[oklch(0.5_0.24_295)]' : 'bg-[var(--nav-accent)] text-[#0b0a1a] hover:bg-[var(--nav-accent)] hover:brightness-110',
               )}
             >
@@ -245,10 +283,23 @@ export function CosmosNav() {
                   <Menu className="size-6" aria-hidden="true" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="cosmos flex w-full max-w-none flex-col gap-0 border-0 bg-white p-0 text-[#1b1530] sm:max-w-none [&>button:last-child]:hidden">
+              <SheetContent
+                side="right"
+                onCloseAutoFocus={(e) => {
+                  const href = target.current
+                  target.current = null
+                  if (!href) return
+                  e.preventDefault()
+                  const el = document.querySelector<HTMLElement>(href)
+                  if (!el) return
+                  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+                  el.scrollIntoView()
+                  el.focus({ preventScroll: true })
+                }}
+                className="cosmos flex w-full max-w-none flex-col gap-0 border-0 bg-white p-0 text-[#1b1530] sm:max-w-none [&>button:last-child]:hidden">
                 <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#ece7ff] px-5">
                   {subMenu ? (
-                    <button type="button" onClick={() => setSub(null)} className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 font-semibold">
+                    <button ref={backRef} type="button" onClick={() => setSub(null)} className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 font-semibold">
                       <ArrowLeft className="size-5" aria-hidden="true" /> Voltar
                     </button>
                   ) : (
@@ -269,14 +320,14 @@ export function CosmosNav() {
                 <nav aria-label="Principal" className="flex-1 overflow-y-auto px-5 py-4">
                   {subMenu ? (
                     <div className="grid gap-6">
-                      <p className="text-[22px] font-bold tracking-[-0.02em]">{subMenu.label}</p>
+                      <h2 className="text-[22px] font-bold tracking-[-0.02em]">{subMenu.label}</h2>
                       {subMenu.columns.map((c) => (
                         <div key={c.title}>
                           <p className="border-b border-[#e6e1f3] pb-2 text-[15px] text-[#5d5875]">{c.title}</p>
                           <ul className="mt-3 grid gap-1">
                             {c.links.map((l) => (
                               <li key={l.label}>
-                                <LinkRow l={l} onClick={() => setSheet(false)} />
+                                <LinkRow l={l} onClick={l.external ? undefined : go(l.href)} />
                               </li>
                             ))}
                           </ul>
@@ -284,16 +335,16 @@ export function CosmosNav() {
                       ))}
                     </div>
                   ) : (
-                    <ul className="grid">
+                    <ul ref={listRef} className="grid">
                       {MENUS.map((m) => (
                         <li key={m.id}>
-                          <button type="button" onClick={() => setSub(m.id)} className="flex min-h-14 w-full items-center justify-between text-[18px] font-semibold">
+                          <button type="button" data-sub={m.id} onClick={() => setSub(m.id)} className="flex min-h-14 w-full items-center justify-between text-[18px] font-semibold">
                             {m.label} <ChevronRight className="size-5" aria-hidden="true" />
                           </button>
                         </li>
                       ))}
                       <li>
-                        <a href="#faq" onClick={() => setSheet(false)} className="flex min-h-14 items-center text-[18px] font-semibold">
+                        <a href="#faq" onClick={go('#faq')} className="flex min-h-14 items-center text-[18px] font-semibold">
                           Ajuda
                         </a>
                       </li>
@@ -307,7 +358,7 @@ export function CosmosNav() {
                 </nav>
                 <div className="shrink-0 border-t border-[#ece7ff] p-5">
                   <Button asChild className="h-12 w-full rounded-full bg-[oklch(0.55_0.24_295)] text-[16px] font-semibold text-white hover:bg-[oklch(0.5_0.24_295)]">
-                    <a href="#contato" onClick={() => setSheet(false)}>
+                    <a href="#contato" onClick={go('#contato')}>
                       Quero testar
                     </a>
                   </Button>

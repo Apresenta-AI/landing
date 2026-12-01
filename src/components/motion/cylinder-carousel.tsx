@@ -85,6 +85,8 @@ export interface CylinderCarouselProps {
   fill?: number;
   /** Rotation in degrees a ball reaches at the stage edge, like cards on a wheel. Local addition. */
   tilt?: number;
+  /** Local addition: multiplies the distance between items (above 1 spreads them so wide items don't overlap). Default: 1 */
+  spacing?: number;
 }
 
 // The frame edge sits at this wall angle; how far the wall curves in frame.
@@ -216,6 +218,7 @@ export function CylinderCarousel({
   className,
   fill = 0.65,
   tilt = 0,
+  spacing = 1,
 }: CylinderCarouselProps) {
   const reduce = useReducedMotion() ?? false;
   const t = useMessages("cylinderCarousel", cylinderCarouselMessages, labels);
@@ -252,7 +255,7 @@ export function CylinderCarousel({
   }
   const size = Math.min(itemSize, (stageWidth * fill) / scaleSum);
 
-  const gap = stageWidth / (visibleItems + 1);
+  const gap = (stageWidth / (visibleItems + 1)) * spacing;
   const arc = arcProp ?? size * 0.35;
 
   // Perspective constants. The ball one slot past the frame edge sits at wall
@@ -455,7 +458,7 @@ export function CylinderCarousel({
         }}
         className={cn(
           // clip-path, not overflow: it also clips the GPU-composited balls
-          "relative w-full touch-none outline-none [clip-path:inset(0)]",
+          "relative w-full touch-pan-y outline-none [clip-path:inset(0)]",
           // The stage drives the roll from the press itself, so iOS must not
           // claim the same touch for its callout or a slide drag.
           TOUCH_GESTURE_CLASS,

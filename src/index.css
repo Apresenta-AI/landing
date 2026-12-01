@@ -441,9 +441,13 @@
   .space-star { animation: none; opacity: var(--thigh, 0.6); }
   .cos-track, .cos-float { animation: none; }
 }
-.cosmos[data-still] .space-star,
-.cosmos[data-still] .cos-track,
-.cosmos[data-still] .cos-float { animation-play-state: paused; }
+html[data-still] .space-star,
+html[data-still] .cos-track,
+html[data-still] .cos-float,
+html[data-still] .cos-eclipse-corona,
+html[data-still] .cos-eclipse-ring,
+html[data-still] .cos-constellation-star,
+html[data-still] .animate-ping { animation-play-state: paused; }
 
 /* ---------- Cosmos, rodada 1: um céu contínuo (noite → amanhecer → dia → anoitecer → noite) ---------- */
 .cosmos, .cos-night-footer {
@@ -486,7 +490,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cos-float-slow { animation: none; }
 }
-.cosmos[data-still] .cos-float-slow { animation-play-state: paused; }
+html[data-still] .cos-float-slow { animation-play-state: paused; }
 /* cartões com borda em degradê (Para quem) */
 .cos-gradient-border { background: var(--cos-ai-border); }
 /* formulário: a pilha de cartões atrás fica intencional (violeta e rosa, levemente giradas) */
@@ -608,7 +612,7 @@ html[data-lab-sections] main section[data-lab-controlled]::before { background: 
   20% { background: oklch(0.8 0.17 345 / 0.9); box-shadow: 0 0 6px oklch(0.7 0.2 345 / 0.6); }
   34% { background: oklch(0.85 0.13 60 / 0.55); box-shadow: none; }
 }
-.cosmos[data-still] .cos-crowd { animation-play-state: paused; }
+html[data-still] .cos-crowd { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .cos-crowd { animation: none; background: oklch(0.8 0.12 300 / 0.55); }
 }

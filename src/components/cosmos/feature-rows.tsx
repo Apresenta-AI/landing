@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { hero } from '@/content/landing'
+import { useStill } from './still'
 
 /*
  * Recursos no estilo da Gamma: linhas alternadas com um cartão animado (como um GIF em loop,
@@ -726,19 +727,20 @@ function FeatureRow({ r, flip, paused, reduce }: { r: Row; flip: boolean; paused
 
 export function FeatureRows() {
   const reduce = !!useReducedMotion()
-  const [paused, setPaused] = useState(false)
+  // a mesma pausa do botão do topo (uma só para a página)
+  const { still: paused, toggle } = useStill()
   return (
     <div>
       {!reduce && (
         <div className="mb-8 flex justify-end">
           <button
             type="button"
-            onClick={() => setPaused((p) => !p)}
+            onClick={toggle}
             aria-pressed={paused}
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-[#1b1530] ring-1 ring-[#e6e1f3] hover:bg-[#f7f5fe]"
           >
             {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-            {paused ? 'Retomar animações' : 'Pausar animações'}
+            Pausar animações
           </button>
         </div>
       )}
