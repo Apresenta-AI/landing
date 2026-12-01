@@ -86,9 +86,7 @@ export function Footer() {
       </div>
       <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 pb-6 text-[13px] text-white/55">
         <span>© 2026 {site.product.name} · Programa Centelha Alagoas</span>
-        <span>
-          Feito por {site.team.map((m) => m.name.split(' ')[0]).join(', ').replace(/, ([^,]*)$/, ' e $1')} · orientação do {site.advisor}
-        </span>
+        <span>Uma apresentação em que ninguém fica de fora.</span>
       </div>
     </footer>
   )
