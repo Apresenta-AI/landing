@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils'
 import { deckUrl, examples, faq, hero } from '@/content/landing'
 import { Crowd } from './crowd'
 import { ContactForm } from '@/components/landing/contact'
-import { ContactInvite, ContactPoll, ContactShort } from './contact-variants'
+import { ContactInvite, ContactMission, ContactPoll, ContactShort } from './contact-variants'
 import { BouncyAccordion } from '@/components/motion/bouncy-accordion'
 import { DaySky, Glows, Horizon, Nebula, RingedPlanet, Space, Sparkle, Stars } from './space'
 import { HistoriaTour } from './historia'
@@ -516,6 +516,7 @@ function CtaWho() {
  *   vidro   texto à esquerda, formulário escuro de vidro, sem cartões atrás
  *   convite texto à esquerda, formulário num bilhete de convite com picote
  *   enquete texto à esquerda, formulário como uma enquete do produto (palco violeta)
+ *   missao  texto à esquerda, cartão de missão no espaço (estrelas, órbita, planeta, botão foguete)
  *   curto   tudo centralizado: perfil, contato e botão numa linha; o resto em "Quer contar mais?"
  */
 function FinalCta({ formulario }: { formulario: string }) {
@@ -548,6 +549,10 @@ function FinalCta({ formulario }: { formulario: string }) {
           {formulario === 'convite' ? (
             <div className="lg:mt-12">
               <ContactInvite />
+            </div>
+          ) : formulario === 'missao' ? (
+            <div className="lg:mt-12">
+              <ContactMission />
             </div>
           ) : formulario === 'enquete' ? (
             <div className="lg:mt-12">

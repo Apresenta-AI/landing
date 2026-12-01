@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
-import { CheckCircle2, ChevronDown, Loader2, Sparkles, Ticket } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Loader2, Rocket, Sparkles, Ticket } from 'lucide-react'
+import { RingedPlanet, Sparkle, Stars } from './space'
 import { Button } from '@/components/ui/button'
 import { contact } from '@/content/landing'
 import { Choice, field, sendContact, type Status } from '@/components/landing/contact'
@@ -12,6 +13,7 @@ import { cn } from '@/lib/utils'
  *   convite  um bilhete de convite para os testes, com picote entre o cabeçalho e o formulário
  *   enquete  o formulário como uma enquete do próprio Apresenta.ai (opções A, B, C no palco violeta)
  *   curto    só perfil e contato à vista; o resto abre em "Quer contar mais?"
+ *   missao   tema espaço: cartão de missão com estrelas, órbita, planeta e opções como astros
  * ("cartao" e "vidro" usam o ContactForm original; ver page.tsx.)
  */
 
@@ -299,6 +301,155 @@ export function ContactShort({ head }: { head: ReactNode }) {
               </div>
             </div>
             <Honeypot />
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- H · missão (espaço) */
+
+const ORB: Record<string, string> = {
+  professor: 'oklch(0.85 0.08 295), oklch(0.55 0.24 295)',
+  escola: 'oklch(0.9 0.08 200), oklch(0.55 0.15 230)',
+  palestrante: 'oklch(0.95 0.08 70), oklch(0.75 0.16 40) 45%, oklch(0.58 0.22 350)',
+  outro: 'oklch(0.95 0.06 80), oklch(0.72 0.16 60)',
+  sim: 'oklch(0.9 0.1 150), oklch(0.55 0.17 150)',
+  talvez: 'oklch(0.95 0.06 80), oklch(0.72 0.16 60)',
+  nao: 'oklch(0.85 0.02 290), oklch(0.5 0.03 290)',
+}
+
+/** Opções como astros: cada uma com um planetinha que acende quando escolhida. */
+function OrbChoice({ legend, options, value, onChange }: { legend: string; options: { id: string; label: string }[]; value: string; onChange: (v: string) => void }) {
+  const name = useId()
+  return (
+    <fieldset>
+      <legend className="mb-3 text-[15px] font-semibold text-white">{legend}</legend>
+      <div className="flex flex-wrap gap-2.5">
+        {options.map((o) => {
+          const on = value === o.id
+          return (
+            <label
+              key={o.id}
+              className={cn(
+                'inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold ring-1 transition-[background-color,box-shadow] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[oklch(0.82_0.12_295)]',
+                on ? 'bg-white/[0.16] text-white ring-white/50 shadow-[0_0_24px_-4px_oklch(0.7_0.2_300/0.7)]' : 'bg-white/[0.05] text-[#e4e1f5] ring-white/15 hover:bg-white/[0.1]',
+              )}
+            >
+              <input type="radio" name={name} value={o.id} checked={on} onChange={() => onChange(o.id)} className="sr-only" />
+              <span
+                aria-hidden="true"
+                className="size-4 shrink-0 rounded-full transition-[box-shadow,transform] duration-300"
+                style={{
+                  background: `radial-gradient(circle at 32% 30%, ${ORB[o.id] ?? ORB.outro})`,
+                  boxShadow: on ? '0 0 0 4px rgb(255 255 255 / 0.18), 0 0 14px 3px oklch(0.75 0.18 300 / 0.8)' : 'none',
+                  transform: on ? 'scale(1.15)' : 'none',
+                }}
+              />
+              {o.label}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
+const spaceField =
+  'min-h-12 w-full rounded-[0.875rem] border border-white/15 bg-[oklch(0.16_0.04_290/0.7)] px-4 py-3 text-base text-white placeholder:text-[#9d98b8] transition-[border-color,box-shadow] focus-visible:border-[oklch(0.75_0.15_300)] focus-visible:shadow-[0_0_0_4px_oklch(0.6_0.22_300/0.25)] focus-visible:outline-none'
+
+function SpaceField({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-[15px] font-semibold text-white">
+        {label} {hint && <span className="font-normal text-[#b9b4d4]">{hint}</span>}
+      </label>
+      {children}
+    </div>
+  )
+}
+
+export function ContactMission() {
+  const c = useContact()
+  const uid = useId()
+  const sending = c.status.kind === 'sending'
+  return (
+    <div className="relative">
+      {/* órbita em volta do cartão e o planeta espiando no canto */}
+      <svg aria-hidden="true" viewBox="0 0 600 700" preserveAspectRatio="none" className="pointer-events-none absolute -inset-x-10 -inset-y-8 h-[calc(100%+4rem)] w-[calc(100%+5rem)] overflow-visible">
+        <ellipse cx="300" cy="350" rx="318" ry="372" fill="none" stroke="url(#cos-mission-orbit)" strokeWidth="1.2" strokeDasharray="2 7" vectorEffect="non-scaling-stroke" transform="rotate(-8 300 350)" />
+        <defs>
+          <linearGradient id="cos-mission-orbit" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="oklch(0.8 0.14 300)" stopOpacity="0.7" />
+            <stop offset="0.5" stopColor="oklch(0.8 0.15 345)" stopOpacity="0.2" />
+            <stop offset="1" stopColor="oklch(0.85 0.13 65)" stopOpacity="0.7" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <RingedPlanet className="pointer-events-none absolute -top-12 -right-6 z-20 hidden sm:block" size={120} />
+      <Sparkle className="cos-float absolute -bottom-5 -left-4 z-20 size-5 text-[oklch(0.85_0.13_65)]" />
+      <div className="relative isolate overflow-hidden rounded-[32px] bg-[radial-gradient(120%_80%_at_80%_0%,oklch(0.36_0.16_300),oklch(0.2_0.08_285)_45%,oklch(0.13_0.04_280))] p-6 text-white shadow-[0_40px_100px_-30px_oklch(0.1_0.15_295/0.9),inset_0_1px_0_oklch(1_0_0/0.12)] ring-1 ring-white/15 sm:p-9">
+        <Stars count={60} className="-z-10" />
+        <div aria-hidden="true" className="absolute -bottom-24 -left-16 -z-10 size-72 rounded-full bg-[radial-gradient(closest-side,oklch(0.6_0.2_345/0.35),transparent)] blur-2xl" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-white/20">
+            <Rocket className="size-4" aria-hidden="true" /> Missão Apresenta.ai
+          </span>
+          <span className="font-mono text-[13px] text-[#cfcce6]">Tripulação de testes · 2026</span>
+        </div>
+        <p className="mt-5 text-[1.7rem] leading-[1.1] font-semibold tracking-[-0.03em]">Embarque na tripulação de testes</p>
+        <p className="mt-2 text-[15px] text-[#cfcce6]">Leva 1 minuto. A equipe fala com cada pessoa da tripulação.</p>
+        {c.status.kind === 'sent' ? (
+          <div className="mt-8 flex flex-col items-start gap-4 rounded-[20px] bg-white/[0.06] p-6 ring-1 ring-white/15">
+            <Rocket className="size-9 text-[oklch(0.85_0.13_65)]" aria-hidden="true" />
+            <p ref={c.statusRef} tabIndex={-1} role="status" className="text-xl font-semibold focus:outline-none">
+              Você está na tripulação! Se deixou contato, a equipe fala com você em breve.
+            </p>
+          </div>
+        ) : (
+          <form
+            noValidate
+            className="relative mt-8 grid gap-7"
+            onSubmit={(e: FormEvent<HTMLFormElement>) => {
+              e.preventDefault()
+              void c.submit(e.currentTarget)
+            }}
+          >
+            <OrbChoice legend="Você é" options={contact.roles} value={c.role} onChange={c.setRole} />
+            <OrbChoice legend="Quer participar dos testes?" options={contact.wouldUse} value={c.wouldUse} onChange={c.setWouldUse} />
+            <SpaceField id={`${uid}-why`} label="Onde você usaria?" hint="(aulas, eventos, formações…)">
+              <textarea id={`${uid}-why`} name="why" rows={2} maxLength={1200} className={spaceField} />
+            </SpaceField>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SpaceField id={`${uid}-name`} label="Nome" hint="(opcional)">
+                <input id={`${uid}-name`} name="name" autoComplete="name" maxLength={120} className={spaceField} />
+              </SpaceField>
+              <SpaceField id={`${uid}-org`} label="Escola ou evento" hint="(opcional)">
+                <input id={`${uid}-org`} name="org" autoComplete="organization" maxLength={160} className={spaceField} />
+              </SpaceField>
+            </div>
+            <SpaceField id={`${uid}-contact`} label="E-mail ou WhatsApp" hint="(para a equipe falar com você)">
+              <input id={`${uid}-contact`} name="contact" autoComplete="email" maxLength={160} className={spaceField} />
+            </SpaceField>
+            <label className="flex items-start gap-3 text-sm text-[#e4e1f5]">
+              <input type="checkbox" checked={c.consent} onChange={(e) => c.setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[oklch(0.7_0.18_300)]" />
+              <span>{contact.consent}</span>
+            </label>
+            <Honeypot />
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={sending}
+                className="group inline-flex h-13 min-h-12 items-center gap-2.5 rounded-full bg-[image:var(--cos-ai)] px-7 text-base font-bold text-white shadow-[0_14px_34px_-12px_oklch(0.6_0.22_330/0.9)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-90 motion-reduce:transition-none"
+              >
+                <Rocket className={cn('size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5', sending && 'motion-safe:animate-[cos-launch_0.9s_ease-in_infinite]')} aria-hidden="true" />
+                {sending ? 'Decolando…' : 'Embarcar na missão'}
+              </button>
+              <p ref={c.statusRef} tabIndex={-1} role={c.status.kind === 'error' ? 'alert' : undefined} className={cn('text-sm focus:outline-none', c.status.kind === 'error' ? 'font-medium text-[oklch(0.82_0.13_25)]' : 'sr-only')}>
+                {c.status.kind === 'error' ? c.status.message : ''}
+              </p>
+            </div>
           </form>
         )}
       </div>

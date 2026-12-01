@@ -46,6 +46,7 @@ export const HOME_CONTROLS: PagedControl[] = [
       { value: 'convite', label: 'E · convite (bilhete)' },
       { value: 'enquete', label: 'F · enquete do produto' },
       { value: 'curto', label: 'G · curto (Gamma)' },
+      { value: 'missao', label: 'H · missão no espaço' },
     ],
   },
   {

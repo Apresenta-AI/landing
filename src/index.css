@@ -566,3 +566,11 @@ html[data-lab-sections] main section[data-lab-controlled]::before { background: 
   background: oklch(0.2 0.04 292 / 0.7);
   border-color: oklch(1 0 0 / 0.16);
 }
+
+/* Formulário "missão": o foguete do botão decola em loop enquanto envia. */
+@keyframes cos-launch {
+  0% { transform: translate(0, 0); opacity: 1; }
+  70% { transform: translate(6px, -14px); opacity: 0; }
+  71% { transform: translate(-4px, 8px); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
