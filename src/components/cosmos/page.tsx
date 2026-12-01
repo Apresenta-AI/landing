@@ -9,10 +9,12 @@ import { Modes } from './modes'
 import { Button } from '@/components/ui/button'
 import {
   ArrowRight,
-  Check,
+  GraduationCap,
   MessageCircleQuestion,
+  Mic,
   Pause,
   Play,
+  School,
   Sparkles,
   Users,
 } from 'lucide-react'
@@ -468,7 +470,11 @@ function Numbers() {
 
 /* ------------------------------------------------------------------ cta final */
 
-const CTA_CHECKS = ['Sem app e sem login para a plateia', 'Funciona em qualquer projetor', 'Você fala direto com a equipe']
+const CTA_WHO = [
+  { icon: GraduationCap, who: 'Professores', what: 'a turma toda participando da sua aula' },
+  { icon: School, who: 'Escolas', what: 'para várias turmas e para a formação dos professores' },
+  { icon: Mic, who: 'Palestrantes', what: 'a plateia respondendo no celular, do fundo do auditório' },
+]
 
 function FinalCta() {
   return (
@@ -484,18 +490,20 @@ function FinalCta() {
             <Sparkles className="size-3.5" aria-hidden="true" /> Programa Centelha Alagoas
           </Pill>
           <h2 id="contato-title" className="mt-5 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance text-white sm:text-[3.75rem]">
-            Quero testar o <span className="bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Apresenta.ai</span>
+            Leve o <span className="bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Apresenta.ai</span> para a sua sala
           </h2>
           <p className="mt-5 text-lg text-[#cfcce6]">
-            Estamos no Programa Centelha Alagoas e construindo junto com quem apresenta. Conte como você usaria, ou o que falta, e a equipe fala com você.
+            Estamos testando com um grupo seleto de professores, escolas e apresentadores. Conte onde você usaria e a equipe fala com você.
           </p>
-          <ul className="mt-6 grid gap-3">
-            {CTA_CHECKS.map((t) => (
-              <li key={t} className="flex items-center gap-3 text-[16px] font-medium text-[oklch(0.86_0.09_295)]">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-white/15">
-                  <Check className="size-4" aria-hidden="true" />
+          <ul className="mt-7 grid gap-4">
+            {CTA_WHO.map((c) => (
+              <li key={c.who} className="flex items-center gap-4 text-[16px] text-[#cfcce6]">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15">
+                  <c.icon className="size-5" aria-hidden="true" />
                 </span>
-                {t}
+                <span>
+                  <strong className="font-semibold text-white">{c.who}:</strong> {c.what}
+                </span>
               </li>
             ))}
           </ul>
@@ -512,7 +520,7 @@ function FinalCta() {
           <p className="absolute top-0 left-6 z-10 inline-flex -translate-y-1/2 items-center gap-2 rounded-full bg-[#0b0a1a] px-3.5 py-1.5 text-[14px] font-semibold text-white ring-1 ring-white/20 sm:left-9">
             <Sparkle className="size-3.5 text-[oklch(0.83_0.15_65)]" /> Leva 1 minuto.
           </p>
-          <ContactForm source="site" submitLabel="Enviar e quero testar" className="cos-form" />
+          <ContactForm source="site" submitLabel="Enviar" className="cos-form" />
         </div>
       </div>
     </section>

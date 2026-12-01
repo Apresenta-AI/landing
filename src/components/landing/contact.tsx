@@ -133,14 +133,14 @@ export function ContactForm({
               <Choice name="role" legend="Você é" options={contact.roles} value={role} onChange={setRole} />
               <Choice
                 name="wouldUse"
-                legend="Você usaria o Apresenta.ai?"
+                legend="Quer participar dos testes?"
                 options={contact.wouldUse}
                 value={wouldUse}
                 onChange={setWouldUse}
               />
               <div>
                 <label htmlFor={`${id}-why`} className="mb-2 block font-semibold">
-                  O que faria você usar? <span className="font-normal text-muted-foreground">(ou o que falta)</span>
+                  Onde você usaria? <span className="font-normal text-muted-foreground">(aulas, eventos, formações…)</span>
                 </label>
                 <textarea id={`${id}-why`} name="why" rows={3} maxLength={1200} className={field} />
               </div>
@@ -153,14 +153,14 @@ export function ContactForm({
                 </div>
                 <div>
                   <label htmlFor={`${id}-org`} className="mb-2 block font-semibold">
-                    Instituição ou empresa <span className="font-normal text-muted-foreground">(opcional)</span>
+                    Escola ou evento <span className="font-normal text-muted-foreground">(opcional)</span>
                   </label>
                   <input id={`${id}-org`} name="org" autoComplete="organization" maxLength={160} className={field} />
                 </div>
               </div>
               <div>
                 <label htmlFor={`${id}-contact`} className="mb-2 block font-semibold">
-                  E-mail ou WhatsApp <span className="font-normal text-muted-foreground">(opcional)</span>
+                  E-mail ou WhatsApp <span className="font-normal text-muted-foreground">(para a equipe falar com você)</span>
                 </label>
                 <input id={`${id}-contact`} name="contact" autoComplete="email" maxLength={160} className={field} />
               </div>
