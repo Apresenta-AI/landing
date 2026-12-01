@@ -16,7 +16,7 @@ import { FooterDeck } from './footer-deck'
  *   horizonte    colunas em cima; a marca nasce atrás do horizonte de um planeta (Turion Space)
  *   cartao       sitemap num cartão de vidro com chamada e a equipe com fotos (Langchain, Tactile UI)
  *   constelacao  a equipe desenhada como uma constelação que cintila, ao lado dos links
- *   sala         minimalista: marca e links centralizados; embaixo, a plateia em silhueta vendo um slide do Apresenta.ai
+ *   sala         marca e links centralizados; embaixo, a ilustração da sala de aula com o slide real do Apresenta.ai no projetor
  *   paisagem     cartão com os links sobre um slide de encerramento em largura total (Leedlime, Glossar)
  *   deck         uma apresentação em largura total, com ilha e dock do runtime (footer-deck.tsx)
  *   slide        o último slide ("Obrigado!", 7 / 7) e o roteiro da página como miniaturas de slides
@@ -612,66 +612,21 @@ function FooterLandscape() {
 
 /* ---------------------------------------------------------------- I · sala de aula (minimalista) */
 
-/* plateia vista de costas: cabeça e ombros em silhueta, e o brilho do celular de cada um */
-const SEATS = [
-  // fileira de trás (maior, mais perto)
-  ...[90, 250, 410, 570, 1030, 1190, 1350, 1510].map((x, i) => ({ x, y: 560, r: 1, phone: i % 3 !== 1 })),
-  // fileira do meio
-  ...[180, 330, 480, 630, 970, 1120, 1270, 1420].map((x, i) => ({ x, y: 470, r: 0.82, phone: i % 2 === 0 })),
-  // fileira da frente (menor, mais longe)
-  ...[290, 420, 550, 1050, 1180, 1310].map((x, i) => ({ x, y: 395, r: 0.66, phone: i % 2 === 1 })),
-]
-
-function Person({ x, y, r, phone }: { x: number; y: number; r: number; phone: boolean }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${r})`}>
-      <path d="M-62 140 C-62 62 -36 38 0 38 C36 38 62 62 62 140 Z" fill="#06050c" stroke="url(#cls-rim)" strokeWidth="2.5" />
-      <circle cx="0" cy="0" r="30" fill="#06050c" stroke="url(#cls-rim)" strokeWidth="2.5" />
-      {phone && (
-        <>
-          <ellipse cx="40" cy="30" rx="30" ry="20" fill="url(#cls-phone-glow)" />
-          <rect x="33" y="18" width="13" height="22" rx="3" fill="oklch(0.88 0.08 300)" />
-        </>
-      )}
-    </g>
-  )
-}
+/*
+ * A sala de aula (ilustração gerada, public/assets/footer/sala.webp, 1672×941). A tela do projetor
+ * vem vazia: o slide real do Apresenta.ai entra por cima, no retângulo medido na imagem
+ * (x 456–1216, y 179–560). A tela é mais larga que 16:9, então o slide ocupa a altura e fica centrado.
+ */
+const SCREEN = { left: (456 / 1672) * 100, top: (179 / 941) * 100, width: (760 / 1672) * 100, height: (381 / 941) * 100 }
 
 function ClassroomScene() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1600 700" className="relative left-1/2 block h-auto w-full min-w-[640px] -translate-x-1/2">
-      <defs>
-        <radialGradient id="cls-beam" cx="50%" cy="35%" r="55%">
-          <stop offset="0" stopColor="oklch(0.5 0.2 300)" stopOpacity="0.5" />
-          <stop offset="0.6" stopColor="oklch(0.45 0.18 300)" stopOpacity="0.12" />
-          <stop offset="1" stopColor="oklch(0.45 0.18 300)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="cls-rim" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="oklch(0.78 0.14 300)" stopOpacity="0.85" />
-          <stop offset="0.35" stopColor="oklch(0.7 0.14 300)" stopOpacity="0.15" />
-          <stop offset="1" stopColor="oklch(0.7 0.14 300)" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="cls-phone-glow">
-          <stop offset="0" stopColor="oklch(0.8 0.14 300)" stopOpacity="0.55" />
-          <stop offset="1" stopColor="oklch(0.8 0.14 300)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="cls-floor" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#0a0912" stopOpacity="0" />
-          <stop offset="1" stopColor="#0a0912" />
-        </linearGradient>
-      </defs>
-      {/* luz do projetor caindo sobre a sala */}
-      <rect x="0" y="0" width="1600" height="700" fill="url(#cls-beam)" />
-      {/* a tela: um slide do Apresenta.ai */}
-      <g>
-        <rect x="430" y="40" width="740" height="416" rx="10" fill="#0a0912" stroke="oklch(1 0 0 / 0.14)" />
-        <image href={asset('assets/decks/ap-capa.jpg')} x="434" y="44" width="732" height="408" preserveAspectRatio="xMidYMid slice" />
-      </g>
-      {SEATS.slice().reverse().map((p, i) => (
-        <Person key={i} {...p} />
-      ))}
-      <rect x="0" y="560" width="1600" height="140" fill="url(#cls-floor)" />
-    </svg>
+    <div aria-hidden="true" className="relative left-1/2 aspect-[1672/941] w-full min-w-[520px] -translate-x-[40%] sm:-translate-x-1/2">
+      <img src={asset('assets/footer/sala.webp')} alt="" loading="lazy" className="absolute inset-0 size-full" />
+      <div className="absolute flex items-center justify-center overflow-hidden" style={{ left: `${SCREEN.left}%`, top: `${SCREEN.top}%`, width: `${SCREEN.width}%`, height: `${SCREEN.height}%` }}>
+        <img src={asset('assets/decks/ap-capa.jpg')} alt="" loading="lazy" className="aspect-video h-full max-w-none shadow-[0_0_40px_oklch(0.5_0.22_300/0.5)]" />
+      </div>
+    </div>
   )
 }
 
@@ -692,7 +647,7 @@ function FooterClassroom() {
           </ul>
         </nav>
       </div>
-      <div className="mt-12 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%)]">
+      <div className="-mt-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_82%,transparent)] sm:-mt-10">
         <ClassroomScene />
       </div>
       <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 pb-6 text-[13px] text-white/55">
