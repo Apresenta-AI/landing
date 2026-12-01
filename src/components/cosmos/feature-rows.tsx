@@ -149,10 +149,7 @@ function SceneFeedback({ run }: { run: boolean }) {
           <div className="mt-4 h-16 rounded-lg bg-[oklch(0.95_0.03_295)]" />
         </div>
         <div className="relative mt-3">
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
+          <div
             className={cn(
               'flex w-full items-center justify-center gap-1.5 rounded-xl border-2 py-2.5 text-[12px] font-semibold transition-all duration-200',
               count > 0 ? 'border-[oklch(0.55_0.24_295)] bg-[oklch(0.95_0.04_295)] text-[oklch(0.45_0.22_295)]' : 'border-transparent bg-white text-[#1b1530]',
@@ -160,7 +157,7 @@ function SceneFeedback({ run }: { run: boolean }) {
             )}
           >
             <Hand className="size-4" /> Explicar mais devagar
-          </button>
+          </div>
           {tapping && <span className="absolute inset-0 animate-ping rounded-xl bg-[oklch(0.62_0.22_295/0.35)]" />}
         </div>
       </MiniPhone>
@@ -207,7 +204,7 @@ function SceneAnonima({ run }: { run: boolean }) {
           <div className="mt-1.5 flex items-center gap-2 rounded-lg border-2 border-[#e6e1f3] px-2.5 py-2 text-[12px] text-[#5d5875]">
             <Users className="size-3.5" aria-hidden="true" /> A turma, sem nome
           </div>
-          <div className={cn('mt-3 rounded-lg py-2 text-center text-[12px] font-semibold text-white transition-colors', sent ? 'bg-[oklch(0.72_0.17_150)]' : 'bg-[oklch(0.55_0.24_295)]')}>
+          <div className={cn('mt-3 rounded-lg py-2 text-center text-[12px] font-semibold text-white transition-colors', sent ? 'bg-[oklch(0.5_0.14_150)]' : 'bg-[oklch(0.55_0.24_295)]')}>
             {sent ? 'Enviada' : 'Enviar'}
           </div>
         </div>
