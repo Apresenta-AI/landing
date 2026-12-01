@@ -5,12 +5,53 @@ import { contact, faq, RUNTIME_URL } from '@/content/landing'
 import { cn } from '@/lib/utils'
 import { Eyebrow, Section } from './sections'
 
-type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string }
+export type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string }
 
-const field =
+export interface ContactPayload {
+  role: string
+  wouldUse: string
+  why: string
+  name: string
+  contact: string
+  org: string
+  consent: boolean
+  website: string
+  source: string
+}
+
+/** Envia o formulário para o Worker (POST /__contato). Usado por todas as versões do formulário. */
+export async function sendContact(p: ContactPayload): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const res = await fetch(`${RUNTIME_URL}/__contato`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        role: p.role || null,
+        wouldUse: p.wouldUse || null,
+        why: p.why,
+        name: p.name,
+        contact: p.contact,
+        org: p.org,
+        consent: p.consent,
+        website: p.website,
+        source: new URLSearchParams(location.search).get('origem') ?? p.source,
+        page: location.pathname,
+      }),
+    })
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
+      throw new Error(res.status === 429 ? 'Muitos envios agora. Tente de novo em um minuto.' : data.error ?? '')
+    }
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, message: err instanceof Error && err.message ? err.message : 'Não foi possível enviar. Verifique a conexão e tente de novo.' }
+  }
+}
+
+export const field =
   'min-h-12 w-full rounded-[0.875rem] border border-input bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring'
 
-function Choice({
+export function Choice({
   name,
   legend,
   options,
@@ -87,32 +128,8 @@ export function ContactForm({
       return
     }
     setStatus({ kind: 'sending' })
-    try {
-      const res = await fetch(`${RUNTIME_URL}/__contato`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          role: role || null,
-          wouldUse: wouldUse || null,
-          why,
-          name: String(form.get('name') ?? ''),
-          contact: contactValue,
-          org: String(form.get('org') ?? ''),
-          consent,
-          website: String(form.get('website') ?? ''),
-          source: new URLSearchParams(location.search).get('origem') ?? source,
-          page: location.pathname,
-        }),
-      })
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string }
-        throw new Error(res.status === 429 ? 'Muitos envios agora. Tente de novo em um minuto.' : data.error ?? '')
-      }
-      setStatus({ kind: 'sent' })
-    } catch (err) {
-      const msg = err instanceof Error && err.message ? err.message : 'Não foi possível enviar. Verifique a conexão e tente de novo.'
-      setStatus({ kind: 'error', message: msg })
-    }
+    const r = await sendContact({ role, wouldUse, why, name: String(form.get('name') ?? ''), contact: contactValue, org: String(form.get('org') ?? ''), consent, website: String(form.get('website') ?? ''), source })
+    setStatus(r.ok ? { kind: 'sent' } : { kind: 'error', message: r.message })
     requestAnimationFrame(() => statusRef.current?.focus())
   }
 
