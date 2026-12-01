@@ -11,7 +11,6 @@ import {
   ArrowRight,
   Check,
   ExternalLink,
-  Gauge,
   MessageCircleQuestion,
   Pause,
   Play,
@@ -20,7 +19,8 @@ import {
 } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
-import { deckUrl, examples, faq, hero, numbers } from '@/content/landing'
+import { deckUrl, examples, faq, hero } from '@/content/landing'
+import { Crowd } from './crowd'
 import { site } from '@/content'
 import { useGithubUsers } from '@/hooks/use-github-users'
 import { ContactForm, Faq } from '@/components/landing/contact'
@@ -432,27 +432,13 @@ function Examples() {
 
 function Numbers() {
   return (
-    <section aria-labelledby="numeros-title" className="space-deep relative isolate overflow-hidden pt-16 pb-12 sm:pb-16">
+    <section id="numeros" aria-labelledby="numeros-title" className="space-deep relative isolate overflow-hidden pt-16 pb-12 sm:pb-16">
       <Space variant="band" stars={40} className="-z-10" />
       <div className="container-page">
-        <SectionHead id="numeros-title" chip="Teste de carga" icon={Gauge} dark>
+        <SectionHead id="numeros-title" chip="Sala cheia" icon={Users} dark lead="Do auditório lotado à turma de 40: todo mundo acompanha junto, sem travar.">
           Feito para a sala cheia.
         </SectionHead>
-        <div className="relative mt-14 overflow-hidden rounded-[32px] bg-white/[0.04] px-4 py-8 ring-1 ring-white/10 sm:p-10">
-          <div aria-hidden="true" className="cos-dots absolute inset-0 -z-10" />
-          <dl className="grid grid-cols-2 gap-y-10 lg:grid-cols-4">
-            {numbers.items.map((n, i) => (
-              <div key={n.label} className={cn('flex flex-col-reverse px-3 text-center sm:px-6', i % 2 === 1 && 'border-l border-white/15', i === 2 && 'lg:border-l')}>
-                <dt className="mt-3 text-[16px] text-pretty text-[#cfcce6]">{n.label}</dt>
-                <dd className="bg-[image:var(--cos-ai-light)] bg-clip-text text-[clamp(2.6rem,6vw,5.5rem)] leading-none font-semibold tracking-[-0.045em] text-transparent">
-                  {n.value}
-                  <span className="text-[0.5em]">{n.unit}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <p className="mt-10 text-center text-[15px] text-[#cfcce6]">{numbers.caption}</p>
+        <Crowd />
       </div>
     </section>
   )

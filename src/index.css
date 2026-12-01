@@ -498,7 +498,7 @@
   --bank-1: oklch(0.3 0.12 295 / 0.55);
   --bank-2: oklch(0.32 0.12 340 / 0.4);
 }
-/* faixa de órbita: arco com as capas reais */
+/* faixa de órbita: arco com três astros */
 .cos-orbit-line { stroke: oklch(0.55 0.24 295 / 0.28); }
 .dark .cos-orbit-line { stroke: oklch(0.8 0.12 295 / 0.3); }
 .cos-moon {
@@ -529,3 +529,19 @@ html[data-lab-sections] main section[data-lab-controlled]::before { background: 
 @keyframes cos-caret { 50% { opacity: 0 } }
 @keyframes cos-press { 0%, 100% { transform: scale(1) } 40% { transform: scale(.9) } }
 @keyframes cos-btn-press { 0% { transform: scale(1) } 35% { transform: scale(.97) } 100% { transform: scale(1) } }
+
+/* Sala cheia: plateia de pontos que acende em onda, do centro para as bordas (celulares recebendo o slide). */
+.cos-crowd {
+  background: oklch(1 0 0 / 0.14);
+  animation: cos-crowd 3.2s ease-in-out infinite;
+}
+@keyframes cos-crowd {
+  0%, 52%, 100% { background: oklch(1 0 0 / 0.13); box-shadow: none; }
+  7% { background: oklch(0.86 0.13 300); box-shadow: 0 0 10px 1px oklch(0.72 0.22 300 / 0.9); }
+  20% { background: oklch(0.8 0.17 345 / 0.9); box-shadow: 0 0 6px oklch(0.7 0.2 345 / 0.6); }
+  34% { background: oklch(0.85 0.13 60 / 0.55); box-shadow: none; }
+}
+.cosmos[data-still] .cos-crowd { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cos-crowd { animation: none; background: oklch(0.8 0.12 300 / 0.55); }
+}
