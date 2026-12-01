@@ -6,6 +6,7 @@ import { ShootingStars } from '@/components/ui/shooting-stars'
 import { CosmosNav } from './nav'
 import { HowItWorks } from './demo'
 import { FeatureRows } from './feature-rows'
+import { Modes } from './modes'
 import { Button } from '@/components/ui/button'
 import {
   ArrowRight,
@@ -311,7 +312,8 @@ const AUDIENCES = [
   },
 ]
 
-function Audiences({ scenes }: { scenes: boolean }) {
+function Audiences({ scenes, modos }: { scenes: boolean; modos: string }) {
+  if (modos === 'modes') return <ModesSection />
   return (
     <section id="para-quem" aria-labelledby="para-quem-title" className="relative scroll-mt-16 pb-24 sm:pb-32">
       <Nebula className="right-[-12%] bottom-[-14%] h-[800px] w-[55%]" color="oklch(0.5 0.2 340 / 0.35)" />
@@ -361,6 +363,24 @@ function Audiences({ scenes }: { scenes: boolean }) {
             )
           })}
         </div>
+      </div>
+    </section>
+  )
+}
+
+function ModesSection() {
+  return (
+    <section id="para-quem" aria-labelledby="para-quem-title" className="relative scroll-mt-16 pb-24 sm:pb-32">
+      <div className="container-page">
+        <SectionHead
+          id="para-quem-title"
+          chip="Dois modos"
+          icon={Users}
+          lead="Ao criar a apresentação, você escolhe o modo. Os slides são os mesmos; muda o que quem assiste pode fazer."
+        >
+          Um modo para a sala de aula, outro para o palco.
+        </SectionHead>
+        <Modes />
       </div>
     </section>
   )
@@ -640,7 +660,7 @@ export function CosmosHome() {
       <div className="relative isolate">
         <DaySky seed={3} sparkles={22} rings="right" />
         <Features recursos={v.recursos} />
-        <Audiences scenes={scenes} />
+        <Audiences scenes={scenes} modos={v.modos} />
         {v.tour === 'on' && <HistoriaTour />}
         <OrbitStrip />
         {/* anoitecer: um planeta atravessa a passagem */}

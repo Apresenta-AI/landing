@@ -56,8 +56,18 @@ export const HOME_CONTROLS: PagedControl[] = [
     ],
   },
   {
+    key: 'modos',
+    label: 'Para quem',
+    pages: ['cosmos'],
+    sections: ['para-quem'],
+    options: [
+      { value: 'modes', label: 'Dois modos (Gamma)' },
+      { value: 'audiences', label: 'Públicos (anterior)' },
+    ],
+  },
+  {
     key: 'cards',
-    label: 'Para quem · imagem',
+    label: 'Para quem · imagem (anterior)',
     pages: ['cosmos'],
     sections: ['para-quem'],
     default: 'scenes',

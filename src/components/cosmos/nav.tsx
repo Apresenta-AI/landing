@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
-  Briefcase,
   ChevronRight,
   GraduationCap,
   Hand,
@@ -89,18 +88,17 @@ const MENUS: NavMenu[] = [
     label: 'Para quem',
     card: {
       image: 'assets/hero/oficina-adt-01.jpg',
-      title: 'Para qualquer sala',
-      body: 'Na aula, na palestra ou na reunião: a mesma ferramenta, do jeito de cada pessoa.',
+      title: 'Dois modos',
+      body: 'Modo aula para a turma que você conhece, modo palestra para uma plateia de centenas.',
       href: '#para-quem',
       cta: 'Explorar',
     },
     columns: [
       {
-        title: 'Onde usar',
+        title: 'Modos',
         links: [
-          { label: 'Sala de aula', href: '#para-quem', icon: GraduationCap },
-          { label: 'Palestras e eventos', href: '#para-quem', icon: Mic },
-          { label: 'Empresas e treinamentos', href: '#para-quem', icon: Briefcase },
+          { label: 'Modo aula', href: '#para-quem', icon: GraduationCap },
+          { label: 'Modo palestra', href: '#para-quem', icon: Mic },
         ],
       },
     ],

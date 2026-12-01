@@ -30,11 +30,11 @@ import { hero } from '@/content/landing'
  * pausada) a cena mostra o último passo, parado e sem cursor.
  */
 
-const EASE = 'cubic-bezier(.22,1,.36,1)'
+export const EASE = 'cubic-bezier(.22,1,.36,1)'
 const VIOLET = 'oklch(0.55 0.24 295)'
 
 /** Passo atual de uma animação em loop (ms por passo). Para fora da tela, pausada ou reduzida. */
-function useLoop(durations: number[], run: boolean) {
+export function useLoop(durations: number[], run: boolean) {
   const [i, setI] = useState(0)
   useEffect(() => {
     if (!run) return
@@ -45,7 +45,7 @@ function useLoop(durations: number[], run: boolean) {
 }
 
 /** Progresso 0→1 em `ms` enquanto `active` (para contadores e digitação). */
-function useTween(active: boolean, ms: number) {
+export function useTween(active: boolean, ms: number) {
   const [p, setP] = useState(0)
   useLayoutEffect(() => {
     setP(0)
@@ -62,9 +62,9 @@ function useTween(active: boolean, ms: number) {
   }, [active, ms])
   return p
 }
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 
-function useInView<T extends HTMLElement>() {
+export function useInView<T extends HTMLElement>() {
   const ref = useRef<T>(null)
   const [v, setV] = useState(false)
   useEffect(() => {
@@ -661,7 +661,7 @@ const ROWS: Row[] = [
  * A cena é desenhada em 560×520 e encolhe para caber no cartão. Abaixo de 480px o palco
  * fica com 520 de largura (os cartões têm até 480), para a escala não cair tanto no celular.
  */
-function useFit(ref: RefObject<HTMLDivElement | null>) {
+export function useFit(ref: RefObject<HTMLDivElement | null>) {
   const [fit, setFit] = useState({ k: 1, w: 560 })
   useEffect(() => {
     const el = ref.current
