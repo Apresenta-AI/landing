@@ -58,7 +58,7 @@ export function Header() {
       ref={ref}
       onFocusCapture={() => setHidden(false)}
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none',
+        'fixed inset-x-0 top-0 z-50 [html[data-fixed-theme]_&]:hidden transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none',
         hidden && !open ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100',
       )}
     >

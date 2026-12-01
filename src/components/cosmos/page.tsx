@@ -1,4 +1,5 @@
-import { type ReactNode, useLayoutEffect, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
 import {
   Accessibility,
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Gauge,
   Hand,
   Languages,
+  Menu,
   MessageCircleQuestion,
   Pause,
   Play,
@@ -16,10 +18,11 @@ import {
   Smartphone,
   Sparkles,
   Users,
+  X,
 } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
-import { deckUrl, examples, faq, hero, numbers } from '@/content/landing'
+import { RUNTIME_URL, deckUrl, examples, faq, hero, numbers } from '@/content/landing'
 import { site } from '@/content'
 import { useGithubUsers } from '@/hooks/use-github-users'
 import { ContactForm, Faq } from '@/components/landing/contact'
@@ -38,17 +41,6 @@ import type { RoomId } from '@/components/landing/story/data'
  * cada seção tem a sua nebulosa (cor e posição). Tudo o que aparece nas telas é captura real.
  */
 
-const SLIDES = [
-  { src: 'assets/decks/ap-capa.jpg', alt: 'Capa “Não apresente slides. Dê aulas vivas.”, no tema do Apresenta.ai' },
-  { src: 'assets/decks/ap-acessivel.jpg', alt: 'Slide “Cegos e baixa visão na mesma aula”, no tema do Apresenta.ai' },
-  { src: 'assets/decks/dlw-capa.jpg', alt: 'Capa da palestra na Digital Learning Week Rio 2026' },
-  { src: 'assets/decks/oficina-enquete.jpg', alt: 'Enquete da Oficina ADT Studio' },
-  { src: 'assets/decks/electron-capa.jpg', alt: 'Capa do seminário de Electron' },
-  { src: 'assets/decks/dlw-taxonomia.jpg', alt: 'Slide sobre aprendizagem ativa, DLW Rio' },
-  { src: 'assets/decks/oficina-capa.jpg', alt: 'Capa da Oficina ADT Studio' },
-  { src: 'assets/decks/electron-enquete.jpg', alt: 'Enquete do seminário de Electron' },
-  { src: 'assets/decks/proj-hero.jpg', alt: 'Resultado da enquete da Oficina, 6 de 6 responderam' },
-]
 
 function Pill({ children, dark }: { children: ReactNode; dark?: boolean }) {
   return (
@@ -140,157 +132,198 @@ function EdgeFade({ edge }: { edge: 'top' | 'bottom' }) {
 
 /* ------------------------------------------------------------------ hero */
 
-/** Cartões empilhados no estilo do logo, flutuando no céu do hero (decorativo). */
-function Satellite({ className, r, delay, children }: { className: string; r: number; delay: string; children: ReactNode }) {
+/** Slides do hero: os do tema do Apresenta.ai misturados com os de apresentações reais. */
+const HERO_SLIDES = [
+  { src: 'assets/decks/ap-capa.jpg', alt: 'Capa “Não apresente slides. Dê aulas vivas.”' },
+  { src: 'assets/decks/dlw-capa.jpg', alt: 'Capa da palestra na Digital Learning Week Rio 2026' },
+  { src: 'assets/decks/ap-enquete.jpg', alt: 'Enquete ao vivo “Qual recurso você quer ver primeiro numa aula sua?”' },
+  { src: 'assets/decks/oficina-capa.jpg', alt: 'Capa da Oficina ADT Studio, desenhada como um quadro de sala de aula' },
+  { src: 'assets/decks/ap-acessivel.jpg', alt: 'Slide “Cegos e baixa visão na mesma aula”' },
+  { src: 'assets/decks/electron-enquete.jpg', alt: 'Enquete “Você já ouviu falar de Electron?”' },
+  { src: 'assets/decks/ap-atividades.jpg', alt: 'Slide “Oito jeitos de a turma participar”' },
+  { src: 'assets/decks/dlw-taxonomia.jpg', alt: 'Slide sobre aprendizagem ativa, Digital Learning Week Rio' },
+  { src: 'assets/decks/ap-perguntas.jpg', alt: 'Slide “Perguntar do jeito que se sente à vontade”' },
+  { src: 'assets/decks/oficina-enquete.jpg', alt: 'Enquete “O que te trouxe a esta oficina?”' },
+  { src: 'assets/decks/ap-ajustes.jpg', alt: 'Slide “Cada aluno ajusta a aula no próprio celular”' },
+  { src: 'assets/decks/electron-capa.jpg', alt: 'Capa do seminário de Electron, imitando uma área de trabalho' },
+]
+
+/**
+ * Faixa de slides em arco (como a da Gamma): os cartões andam devagar para a esquerda e, quanto
+ * mais longe do centro, mais descem e giram, como numa roda. Pausa com o botão do hero e fica
+ * parada com movimento reduzido. Só transform: nada de layout por quadro.
+ */
+function SlideArc({ still }: { still: boolean }) {
+  const reduce = !!useReducedMotion()
+  const wrap = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLUListElement>(null)
+  const pos = useRef(0)
+  useEffect(() => {
+    const w = wrap.current
+    const t = track.current
+    if (!w || !t) return
+    const items = Array.from(t.children) as HTMLElement[]
+    let raf = 0
+    let last = performance.now()
+    const moving = !still && !reduce
+    const place = () => {
+      const half = t.scrollWidth / 2
+      if (-pos.current >= half) pos.current += half
+      t.style.transform = `translate3d(${pos.current}px,0,0)`
+      const cx = w.clientWidth / 2
+      for (const el of items) {
+        const c = el.offsetLeft + pos.current + el.offsetWidth / 2
+        const d = Math.max(-1.6, Math.min(1.6, (c - cx) / (cx + el.offsetWidth / 2)))
+        el.style.transform = `translate3d(0,${d * d * 64}px,0) rotate(${d * 7}deg)`
+      }
+    }
+    const tick = (now: number) => {
+      pos.current -= Math.min(64, now - last) * 0.035
+      last = now
+      place()
+      raf = requestAnimationFrame(tick)
+    }
+    place()
+    if (moving) raf = requestAnimationFrame(tick)
+    window.addEventListener('resize', place)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', place)
+    }
+  }, [still, reduce])
   return (
-    <div
-      aria-hidden="true"
-      className={cn('cos-float-slow pointer-events-none absolute hidden xl:block', className)}
-      style={{ ['--r' as string]: `${r}deg`, animationDelay: delay }}
-    >
-      <div className="relative">
-        <div className="cos-sat absolute inset-0 translate-x-2.5 -translate-y-2.5 rotate-6 rounded-[18px] opacity-60" />
-        <div className="cos-sat relative rounded-[18px] p-3.5">{children}</div>
-      </div>
+    <div ref={wrap} className="relative overflow-hidden pt-4 pb-24">
+      <h2 className="sr-only">Slides feitos com o Apresenta.ai</h2>
+      <ul ref={track} className="flex w-max gap-6 will-change-transform sm:gap-8">
+        {[...HERO_SLIDES, ...HERO_SLIDES].map((s, i) => (
+          <li key={i} aria-hidden={i >= HERO_SLIDES.length ? true : undefined} className="w-[17rem] shrink-0 origin-bottom sm:w-[25rem] lg:w-[27rem]">
+            <img
+              src={asset(s.src)}
+              alt={i >= HERO_SLIDES.length ? '' : s.alt}
+              loading={i < 4 ? 'eager' : 'lazy'}
+              className="aspect-video w-full rounded-[14px] object-cover shadow-[0_30px_60px_-20px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.12)]"
+            />
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
 
-function HeroSatellites() {
+/** Barra do topo no estilo da Wise: na cor do hero, links na cor de destaque, pílula cheia à direita. */
+function CosmosNav() {
+  const [open, setOpen] = useState(false)
+  const join = `${RUNTIME_URL}/aluno`
+  const links = [
+    { href: '#recursos', label: 'Recursos' },
+    { href: '#para-quem', label: 'Para quem' },
+    { href: '#exemplos', label: 'Exemplos' },
+  ]
+  const link = 'inline-flex h-11 items-center rounded-full px-3 text-[16px] font-semibold text-[var(--nav-accent)] transition-colors hover:bg-white/10'
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[900px]">
-      {/* enquete */}
-      <Satellite className="top-[22%] left-[6%]" r={-8} delay="0s">
-        <div className="grid w-32 gap-2">
-          {[
-            ['78%', 'oklch(0.72 0.17 295)'],
-            ['52%', 'oklch(0.72 0.18 345)'],
-            ['30%', 'oklch(0.82 0.14 70)'],
-          ].map(([w, c]) => (
-            <span key={c} className="h-2.5 rounded-full bg-white/10">
-              <span className="block h-full rounded-full" style={{ width: w, background: c }} />
-            </span>
-          ))}
-        </div>
-      </Satellite>
-      {/* sinal "Explicar mais devagar" */}
-      <Satellite className="top-[30%] right-[5%]" r={8} delay="-3s">
-        <span className="flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap text-white">
-          <span className="grid size-6 place-items-center rounded-full bg-[oklch(0.82_0.14_70)] text-[#0b0a1a]">
-            <Hand className="size-3.5" />
+    <header className="relative z-30 [--nav-accent:oklch(0.86_0.09_295)]">
+      <div className="container-page flex h-[76px] items-center gap-2">
+        <a href="#conteudo" className="mr-2 flex shrink-0 items-center gap-2 rounded-full sm:mr-6 sm:gap-2.5" aria-label="Apresenta.ai, início">
+          <img src={asset('assets/logo-64.png')} srcSet={`${asset('assets/logo-64.png')} 1x, ${asset('assets/logo-128.png')} 2x`} alt="" className="size-8" />
+          <span className="text-[18px] font-bold tracking-[-0.03em] text-white sm:text-[20px]">
+            Apresenta<span className="text-[var(--nav-accent)]">.ai</span>
           </span>
-          Explicar mais devagar
-          <span className="rounded-full bg-white/15 px-1.5 text-[12px]">2</span>
-        </span>
-      </Satellite>
-      {/* QR code */}
-      <Satellite className="top-[58%] left-[10%]" r={6} delay="-5s">
-        <svg viewBox="0 0 7 7" className="size-14 rounded-md bg-white p-1" shapeRendering="crispEdges">
-          {'1110111 1010101 1110111 0001000 1101011 0011010 1110101'.split(' ').flatMap((row, y) =>
-            row.split('').map((v, x) => (v === '1' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#16142b" /> : null)),
-          )}
-        </svg>
-      </Satellite>
-      {/* play do logo */}
-      <Satellite className="top-[55%] right-[9%]" r={-6} delay="-1.5s">
-        <svg viewBox="0 0 24 24" className="size-10">
-          <path d="M7 4.5v15c0 .8.9 1.3 1.6.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5C7.9 3.2 7 3.7 7 4.5Z" fill="oklch(0.74 0.18 50)" />
-        </svg>
-      </Satellite>
-    </div>
+        </a>
+        <nav aria-label="Principal" className="hidden items-center md:flex">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} className={link}>
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          <a href="#faq" className={cn(link, 'hidden md:inline-flex')}>
+            Ajuda
+          </a>
+          <a href={join} target="_blank" rel="noopener noreferrer" className={cn(link, 'hidden md:inline-flex')}>
+            Entrar<span className="sr-only"> numa apresentação (abre em nova aba)</span>
+          </a>
+          <a
+            href="#contato"
+            className="ml-1 inline-flex h-11 items-center rounded-full bg-[var(--nav-accent)] px-4 text-[15px] font-semibold whitespace-nowrap text-[#0b0a1a] sm:px-5 sm:text-[16px] transition-[filter] hover:brightness-110"
+          >
+            Quero testar
+          </a>
+          <button
+            type="button"
+            className="inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 md:hidden"
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="menu-cosmos"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav id="menu-cosmos" aria-label="Principal" className="container-page grid gap-1 border-t border-white/10 pt-2 pb-5 md:hidden">
+          {[...links, { href: '#faq', label: 'Ajuda' }].map((l) => (
+            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className={cn(link, 'h-12 text-[18px]')}>
+              {l.label}
+            </a>
+          ))}
+          <a href={join} target="_blank" rel="noopener noreferrer" className={cn(link, 'h-12 text-[18px]')}>
+            Entrar numa apresentação<span className="sr-only"> (abre em nova aba)</span>
+          </a>
+        </nav>
+      )}
+    </header>
   )
 }
 
 function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
   return (
-    <section data-header-dark aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden pt-32 pb-2 sm:pt-44 sm:pb-10">
+    <section aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden">
       <Space className="-z-10" fade="bottom" />
       <EdgeFade edge="bottom" />
-      <RingedPlanet className="cos-float-slow pointer-events-none absolute top-[88px] -right-[44px] size-[92px] sm:top-[96px] sm:-right-[56px] sm:size-[150px]" />
-      <HeroSatellites />
-      <Sparkle className="cos-float absolute top-[15%] left-[22%] hidden size-5 sm:block text-[oklch(0.83_0.15_65)] opacity-90" style={{ ['--r' as string]: '-8deg' }} />
-      <Sparkle className="cos-float absolute top-[12%] right-[24%] hidden size-3.5 text-[oklch(0.82_0.12_295)] opacity-80 [animation-delay:-4s] sm:block" />
-      <Sparkle className="cos-float absolute top-[40%] left-[3%] hidden size-3 text-[oklch(0.83_0.15_65)] opacity-70 [animation-delay:-2s] sm:block" />
+      <CosmosNav />
+      {/* como as águas-vivas da Gamma: um planeta e estrelas do logo flutuando */}
+      <RingedPlanet className="cos-float-slow pointer-events-none absolute top-[150px] right-[6%] hidden size-[110px] lg:block" />
+      <Sparkle className="cos-float absolute top-[210px] left-[12%] hidden size-7 text-[oklch(0.83_0.15_65)] opacity-90 lg:block" style={{ ['--r' as string]: '-8deg' }} />
+      <Sparkle className="cos-float absolute top-[250px] left-[15%] hidden size-3.5 text-[oklch(0.82_0.12_295)] opacity-80 [animation-delay:-3s] lg:block" />
 
-      <div className="container-page relative text-center">
-        <Pill dark>
-          <Sparkles className="size-3.5" aria-hidden="true" /> Interativa e acessível, direto do celular
-        </Pill>
-        <h1 id="hero-title" className="mx-auto mt-6 max-w-4xl text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[4.5rem]">
+      <div className="container-page relative pt-14 text-center sm:pt-20">
+        <h1 id="hero-title" className="mx-auto max-w-4xl text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[4.75rem]">
           Seus slides falam.{' '}
           <span className="bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Agora a plateia responde.</span>
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-[17px] text-[#cfcce6] text-pretty sm:text-xl">
-          Quem assiste entra pelo celular com um QR code, sem app e sem login, para responder, perguntar e ajustar o slide do seu jeito.{' '}
-          <span className="font-semibold text-white">{hero.a11y}</span>
+        <p className="mx-auto mt-6 max-w-2xl text-[17px] text-[#d6d3ec] text-pretty sm:text-xl">
+          O Apresenta.ai transforma o seu conteúdo em apresentações interativas. Quem assiste acompanha, responde e pergunta pelo próprio celular, do jeito que precisa.
         </p>
-        <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+        <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <a
+            href="#contato"
+            className="inline-flex h-14 w-full items-center justify-center rounded-full bg-white px-8 text-[17px] font-semibold text-[#0b0a1a] shadow-[0_10px_40px_-10px_rgb(168_140_255/0.8)] transition-transform hover:-translate-y-0.5 sm:w-auto"
+          >
+            Quero testar
+          </a>
           <a
             href={hero.primary.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-white px-7 text-[16px] font-semibold whitespace-nowrap text-[#0b0a1a] shadow-[0_10px_40px_-10px_rgb(168_140_255/0.8)] transition-transform hover:-translate-y-0.5"
+            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[17px] font-semibold text-white underline-offset-4 hover:underline"
           >
-            {hero.primary.label} <ArrowRight className="size-4" aria-hidden="true" />
+            Ver uma apresentação real <ArrowRight className="size-4" aria-hidden="true" />
             <span className="sr-only"> (abre em nova aba)</span>
           </a>
-          <a href="#contato" className="inline-flex h-13 items-center justify-center rounded-full px-6 text-[16px] font-semibold text-white ring-1 ring-white/30 hover:bg-white/10">
-            {hero.secondary.label}
-          </a>
-        </div>
-
-        {/* vitrine: projetor + celular, telas reais */}
-        <div className="relative mx-auto mt-12 max-w-5xl pb-10 sm:mt-20">
-          <div aria-hidden="true" className="absolute -inset-x-10 top-10 bottom-0 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,oklch(0.55_0.24_295/0.55),transparent)] blur-2xl" />
-          <Screen
-            src="assets/decks/ap-enquete.jpg"
-            alt="Projetor com a enquete ao vivo “Qual recurso você quer ver primeiro numa aula sua?”, no tema do Apresenta.ai."
-            className="mr-[14%] sm:mr-[18%]"
-          />
-          <Phone src="assets/decks/phone-ap-enquete.jpg" alt="Celular de quem assiste com a mesma enquete, pronto para votar." tilt={4} className="absolute right-0 bottom-0 w-[30%] max-w-[15rem] sm:right-[2%] sm:w-[24%]" />
-          <div className="absolute bottom-0 -left-4 hidden items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[14px] font-semibold text-[#0b0a1a] shadow-xl sm:flex">
-            <QrCode className="size-4 text-[oklch(0.55_0.24_295)]" aria-hidden="true" /> {hero.joinChip}
-          </div>
-        </div>
-
-        {/* prova: eventos reais (texto, não logos) + o teste de carga */}
-        <div className="mx-auto mt-8 max-w-4xl">
-          <p className="text-[15px] text-[#cfcce6]">
-            <span className="font-semibold text-white">Já usado em:</span>{' '}
-            <a
-              href="#exemplos"
-              className="inline-flex min-h-11 items-center rounded-md px-1 decoration-[oklch(0.83_0.15_65)] underline-offset-4 hover:text-white hover:underline focus-visible:text-white focus-visible:underline"
-            >
-              <span>
-                Digital Learning Week Rio 2026 <span aria-hidden="true">·</span> Oficina ADT Studio <span aria-hidden="true">·</span> Seminário Electron (IFAL)
-              </span>
-            </a>
-          </p>
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-4 py-1.5 text-[14px] font-medium text-[#e6e4f5] ring-1 ring-white/15">
-            <Gauge className="size-4 text-[oklch(0.83_0.15_65)]" aria-hidden="true" /> 3.000 celulares numa mesma sala no teste de carga
-          </p>
         </div>
       </div>
 
-      {/* faixa de slides reais (como a da Gamma) */}
-      <div className="cos-marquee relative mt-12" data-paused={still ? '' : undefined}>
-        <h2 className="sr-only">Slides reais, feitos com o Apresenta.ai</h2>
-        <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-          <ul className="cos-track flex w-max gap-5 py-4">
-            {[...SLIDES, ...SLIDES].map((s, i) => (
-              <li key={i} aria-hidden={i >= SLIDES.length ? true : undefined} className={cn('w-[16rem] shrink-0 sm:w-[22rem]', i % 2 ? 'rotate-[1.5deg]' : '-rotate-[1.5deg]')}>
-                <img src={asset(s.src)} alt={i >= SLIDES.length ? '' : s.alt} loading="lazy" className="aspect-video w-full rounded-xl object-cover shadow-[0_20px_40px_-16px_rgb(0_0_0/0.7)] ring-1 ring-white/15" />
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="mt-12 sm:mt-14">
+        <SlideArc still={still} />
       </div>
-      <div className="container-page mt-4 flex justify-start sm:mt-6 sm:justify-end">
+      <div className="container-page relative -mt-16 flex justify-end pb-6">
         <button
           type="button"
           onClick={onToggle}
           aria-pressed={still}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-[#cfcce6] ring-1 ring-white/20 hover:bg-white/10"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-[#d6d3ec] ring-1 ring-white/20 hover:bg-white/10"
         >
           {still ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
           {still ? 'Retomar animações' : 'Pausar animações'}
