@@ -59,23 +59,6 @@ function Card({ children, className }: { children: ReactNode; className?: string
   return <div className={cn('rounded-[18px] bg-white text-[#1b1530] shadow-[0_24px_50px_-20px_rgb(0_0_0/0.7)]', className)}>{children}</div>
 }
 
-/** Celular desenhado (não é print): moldura escura e tela clara. */
-function MiniPhone({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
-  return (
-    <div className={cn('flex flex-col items-center gap-2', className)}>
-      {label && <span className="font-mono text-[11px] tracking-[0.1em] text-white/60 uppercase">{label}</span>}
-      <div className="w-[190px] rounded-[30px] border-[7px] border-[#0e0c22] bg-[#f7f6fb] p-3 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8)] ring-1 ring-white/15">
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#0e0c22]/15" />
-        {children}
-      </div>
-    </div>
-  )
-}
-
-function Pill({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold', className)}>{children}</span>
-}
-
 /* ---------------------------------------------------------------- 1 · interação */
 
 const OPTS = [
@@ -133,50 +116,145 @@ function SceneInteracao({ run }: { run: boolean }) {
   )
 }
 
+/* ---------------------------------------------------------------- visão de quem apresenta */
+
+/** Janela do modo apresentador (desenhada): slide atual, próximo, notas, tempo e o painel da turma. */
+function PresenterView({ panel, tab, toast }: { panel: ReactNode; tab: 'sinais' | 'perguntas'; toast?: ReactNode }) {
+  return (
+    <div className="absolute top-[58px] right-[22px] w-[470px] overflow-hidden rounded-[18px] bg-[#f7f6fb] text-[#1b1530] shadow-[0_40px_80px_-24px_rgb(0_0_0/0.8)] ring-1 ring-white/20">
+      <div className="flex items-center gap-2 border-b border-[#e6e1f3] bg-white px-3.5 py-2.5">
+        <span className="flex gap-1.5" aria-hidden="true">
+          <i className="size-2.5 rounded-full bg-[#ff5f57]" />
+          <i className="size-2.5 rounded-full bg-[#febc2e]" />
+          <i className="size-2.5 rounded-full bg-[#28c840]" />
+        </span>
+        <span className="ml-2 text-[12px] font-semibold">Modo apresentador</span>
+        <span className="ml-auto font-mono text-[11px] text-[#5d5875] tabular-nums">06 / 21 · 12:04</span>
+      </div>
+      <div className="grid grid-cols-[1fr_168px] gap-3 p-3">
+        <div>
+          <p className="mb-1.5 font-mono text-[9px] tracking-[0.1em] text-[#5d5875] uppercase">No projetor</p>
+          <div className="aspect-video rounded-lg bg-[linear-gradient(160deg,#1f1a4d,#3b2c86)] p-3">
+            <div className="h-2 w-16 rounded bg-[oklch(0.8_0.12_295)]" />
+            <div className="mt-2 h-3 w-40 rounded bg-white/90" />
+            <div className="mt-1.5 h-3 w-28 rounded bg-white/90" />
+            <div className="mt-3 flex gap-1.5">
+              <div className="h-9 flex-1 rounded bg-white/15" />
+              <div className="h-9 flex-1 rounded bg-white/15" />
+              <div className="h-9 flex-1 rounded bg-white/15" />
+            </div>
+          </div>
+          <div className="mt-2.5 flex gap-2">
+            <div className="aspect-video w-[86px] shrink-0 rounded-md bg-[#e6e1f3]" />
+            <div className="flex-1">
+              <p className="font-mono text-[9px] tracking-[0.1em] text-[#5d5875] uppercase">Notas</p>
+              <div className="mt-1.5 h-1.5 w-full rounded bg-[#1b1530]/12" />
+              <div className="mt-1 h-1.5 w-4/5 rounded bg-[#1b1530]/12" />
+              <div className="mt-1 h-1.5 w-3/5 rounded bg-[#1b1530]/12" />
+            </div>
+          </div>
+        </div>
+        <div className="rounded-xl bg-white p-2.5 ring-1 ring-[#e6e1f3]">
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-[#f1eefb] p-0.5 text-center text-[10px] font-semibold">
+            <span className={cn('rounded-full py-1', tab === 'sinais' && 'bg-white shadow-sm')}>Sinais</span>
+            <span className={cn('rounded-full py-1', tab === 'perguntas' && 'bg-white shadow-sm')}>Perguntas</span>
+          </div>
+          <div className="mt-2.5">{panel}</div>
+        </div>
+      </div>
+      {toast}
+    </div>
+  )
+}
+
+/** Celular pequeno de quem assiste, na frente da janela. */
+function StudentPhone({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <div className="absolute bottom-[26px] left-[22px] z-10 flex flex-col items-center gap-2">
+      <div className="w-[176px] rounded-[28px] border-[6px] border-[#0e0c22] bg-[#f7f6fb] p-2.5 shadow-[0_30px_60px_-16px_rgb(0_0_0/0.85)] ring-1 ring-white/20">
+        <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-[#0e0c22]/15" />
+        {children}
+      </div>
+      <span className="font-mono text-[11px] tracking-[0.1em] text-white/70 uppercase">{label}</span>
+    </div>
+  )
+}
+
 /* ---------------------------------------------------------------- 2 · feedback */
 
 function SceneFeedback({ run }: { run: boolean }) {
-  const s = useLoop([1100, 500, 1100, 500, 2600], run)
-  const count = s >= 3 ? 2 : s >= 1 ? 1 : 0
-  const tapping = s === 1 || s === 3
+  // 0 parado · 1 toque · 2 voa · 3 conta 1 · 4 toque de outro · 5 conta 2 · 6 segura
+  const s = useLoop([1000, 300, 600, 900, 300, 700, 2600], run)
+  const count = s >= 5 ? 2 : s >= 3 ? 1 : 0
+  const tap = s === 1 || s === 4
+  const flying = s === 2 || s === 5
   return (
-    <div className="relative flex h-full items-center justify-center gap-6 px-6 sm:gap-10">
-      <MiniPhone label="Aluna">
-        <div className="h-[150px] rounded-xl bg-white p-3 shadow-sm">
-          <div className="h-2.5 w-24 rounded bg-[#1b1530]/80" />
-          <div className="mt-2 h-2 w-32 rounded bg-[#1b1530]/15" />
-          <div className="mt-1.5 h-2 w-28 rounded bg-[#1b1530]/15" />
-          <div className="mt-4 h-16 rounded-lg bg-[oklch(0.95_0.03_295)]" />
-        </div>
-        <div className="relative mt-3">
+    <div className="relative h-full">
+      <PresenterView
+        tab="sinais"
+        panel={
+          <>
+            <div
+              className={cn(
+                'rounded-lg p-2 transition-colors duration-300',
+                count > 0 ? 'bg-[oklch(0.95_0.05_295)] ring-2 ring-[oklch(0.55_0.24_295)]' : 'bg-[#f7f6fb] ring-1 ring-[#e6e1f3]',
+              )}
+            >
+              <p className="flex items-center gap-1 text-[10px] font-semibold text-[#5d5875]">
+                <Hand className="size-3" aria-hidden="true" /> Explicar mais devagar
+              </p>
+              <p key={count} className="mt-0.5 animate-[cos-pop_.4s_ease-out] text-[30px] leading-none font-bold text-[oklch(0.45_0.22_295)] tabular-nums">
+                {count}
+              </p>
+              <p className="mt-1 text-[9px] text-[#5d5875]">sem nomes · últimos 3 min</p>
+            </div>
+            <div className="mt-2 rounded-lg bg-[#f7f6fb] p-2 ring-1 ring-[#e6e1f3]">
+              <p className="text-[10px] font-semibold text-[#5d5875]">Tudo certo</p>
+              <p className="text-[18px] leading-tight font-bold text-[#1b1530]/40 tabular-nums">14</p>
+            </div>
+          </>
+        }
+        toast={
           <div
             className={cn(
-              'flex w-full items-center justify-center gap-1.5 rounded-xl border-2 py-2.5 text-[12px] font-semibold transition-all duration-200',
-              count > 0 ? 'border-[oklch(0.55_0.24_295)] bg-[oklch(0.95_0.04_295)] text-[oklch(0.45_0.22_295)]' : 'border-transparent bg-white text-[#1b1530]',
-              tapping && 'scale-95',
+              'absolute right-[184px] bottom-[64px] flex items-center gap-1.5 rounded-full bg-[#1b1530] px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg transition-all duration-300',
+              count === 2 && s >= 5 ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0',
             )}
           >
-            <Hand className="size-4" /> Explicar mais devagar
+            <Hand className="size-3.5 text-[oklch(0.8_0.15_65)]" aria-hidden="true" /> 2 pessoas pediram mais devagar
           </div>
-          {tapping && <span className="absolute inset-0 animate-ping rounded-xl bg-[oklch(0.62_0.22_295/0.35)]" />}
+        }
+      />
+      <StudentPhone label="Quem assiste">
+        <div className="rounded-xl bg-white p-2.5 shadow-sm">
+          <div className="h-2 w-20 rounded bg-[#1b1530]/80" />
+          <div className="mt-1.5 h-1.5 w-28 rounded bg-[#1b1530]/15" />
+          <div className="mt-1 h-1.5 w-24 rounded bg-[#1b1530]/15" />
+          <div className="mt-2.5 h-14 rounded-lg bg-[oklch(0.95_0.03_295)]" />
         </div>
-      </MiniPhone>
-      <div className="flex flex-col gap-3">
-        <span className="font-mono text-[11px] tracking-[0.1em] text-white/60 uppercase">Seu celular</span>
-        <Card className="w-[250px] p-4">
-          <p className="text-[12px] font-semibold text-[#5d5875]">Sinais da turma</p>
-          <p className="mt-2 flex items-center gap-2 text-[16px] font-semibold">
-            <Hand className="size-4 text-[oklch(0.5_0.22_295)]" aria-hidden="true" /> Explicar mais devagar:
-            <span key={count} className="inline-block animate-[cos-pop_.4s_ease-out] text-[oklch(0.5_0.22_295)] tabular-nums">
-              {count}
-            </span>
-          </p>
-          <p className="mt-1 text-[12px] text-[#5d5875]">Contagem sem nomes.</p>
-        </Card>
-        <div className="flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-[12px] text-white/70 ring-1 ring-white/10">
-          <EyeOff className="size-3.5" aria-hidden="true" /> Projetor: nada muda
+        <div className="relative mt-2.5">
+          <div
+            className={cn(
+              'flex w-full items-center justify-center gap-1.5 rounded-xl border-2 py-2 text-[11px] font-semibold transition-all duration-200',
+              s >= 1 ? 'border-[oklch(0.55_0.24_295)] bg-[oklch(0.95_0.04_295)] text-[oklch(0.4_0.22_295)]' : 'border-transparent bg-white text-[#1b1530]',
+              tap && 'scale-95',
+            )}
+          >
+            <Hand className="size-3.5" aria-hidden="true" /> Explicar mais devagar
+          </div>
+          {tap && <span className="absolute inset-0 animate-ping rounded-xl bg-[oklch(0.62_0.22_295/0.4)]" />}
         </div>
-      </div>
+      </StudentPhone>
+      {/* o sinal "voa" do celular para o painel de quem apresenta */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute z-20 grid size-7 place-items-center rounded-full bg-[oklch(0.55_0.24_295)] text-white shadow-[0_0_24px_oklch(0.62_0.22_295)] transition-all duration-500 ease-in-out',
+          flying ? 'top-[150px] left-[470px] opacity-100' : 'top-[410px] left-[110px] opacity-0',
+        )}
+      >
+        <Hand className="size-3.5" />
+      </span>
     </div>
   )
 }
@@ -185,44 +263,78 @@ function SceneFeedback({ run }: { run: boolean }) {
 
 const Q = 'Pode explicar de novo a diferença?'
 function SceneAnonima({ run }: { run: boolean }) {
-  const s = useLoop([500, 1600, 700, 900, 2800], run)
-  const typed = s === 0 ? 0 : s === 1 ? 18 : Q.length
-  const sent = s >= 3
+  // 0 vazio · 1 digitando · 2 completo · 3 escolhe "Só o professor" · 4 enviar · 5 chega · 6 segura
+  const s = useLoop([700, 1300, 500, 700, 500, 600, 2800], run)
+  const typed = s === 0 ? 0 : s === 1 ? 17 : Q.length
+  const only = s >= 3
+  const sent = s >= 5
   return (
-    <div className="relative flex h-full items-center justify-center gap-6 px-6 sm:gap-10">
-      <MiniPhone label="Aluno">
-        <div className="rounded-xl bg-white p-3 shadow-sm">
-          <p className="text-[11px] font-semibold text-[#5d5875]">Sua pergunta</p>
-          <p className="mt-1.5 min-h-[44px] rounded-lg bg-[#f1eefb] px-2.5 py-2 text-[12px] leading-snug">
+    <div className="relative h-full">
+      <PresenterView
+        tab="perguntas"
+        panel={
+          <div className="grid gap-2">
+            <div
+              className={cn(
+                'rounded-lg bg-[oklch(0.96_0.03_295)] p-2 ring-2 ring-[oklch(0.55_0.24_295)] transition-all duration-500',
+                sent ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0',
+              )}
+            >
+              <p className="flex items-center gap-1">
+                <span className="rounded-full bg-[oklch(0.55_0.24_295)] px-1.5 py-px text-[9px] font-bold text-white">NOVA</span>
+                <span className="flex items-center gap-0.5 text-[9px] font-semibold text-[oklch(0.4_0.22_295)]">
+                  <Lock className="size-2.5" aria-hidden="true" /> Só você vê
+                </span>
+              </p>
+              <p className="mt-1 text-[11px] leading-snug font-semibold">“{Q}”</p>
+              <div className="mt-1.5 grid grid-cols-2 gap-1 text-center text-[9px] font-semibold">
+                <span className="rounded-md bg-white py-1 ring-1 ring-[#e6e1f3]">Responder</span>
+                <span className="rounded-md bg-white py-1 ring-1 ring-[#e6e1f3]">Projetar</span>
+              </div>
+            </div>
+            <div className="rounded-lg bg-[#f7f6fb] p-2 ring-1 ring-[#e6e1f3]">
+              <p className="text-[9px] font-semibold text-[#5d5875]">Turma, sem nome</p>
+              <p className="mt-0.5 text-[10px] leading-snug text-[#4a4560]">Vai ter material depois?</p>
+            </div>
+          </div>
+        }
+      />
+      <StudentPhone label="Quem assiste">
+        <div className="rounded-xl bg-white p-2.5 shadow-sm">
+          <p className="text-[9px] font-semibold text-[#5d5875]">Sua pergunta</p>
+          <p className="mt-1 min-h-[38px] rounded-md bg-[#f1eefb] px-2 py-1.5 text-[10px] leading-snug">
             {Q.slice(0, typed)}
-            {s < 3 && <span className="ml-px inline-block h-3.5 w-px translate-y-0.5 animate-pulse bg-[#1b1530]" />}
+            {s < 4 && <span className="ml-px inline-block h-3 w-px translate-y-0.5 animate-pulse bg-[#1b1530]" />}
           </p>
-          <p className="mt-3 text-[11px] font-semibold text-[#5d5875]">Quem vê</p>
-          <div className={cn('mt-1.5 flex items-center gap-2 rounded-lg border-2 px-2.5 py-2 text-[12px] font-semibold transition-colors', s >= 2 ? 'border-[oklch(0.55_0.24_295)]' : 'border-[#e6e1f3]')}>
-            <Lock className="size-3.5 text-[oklch(0.5_0.22_295)]" aria-hidden="true" /> Só o professor
+          <p className="mt-2 text-[9px] font-semibold text-[#5d5875]">Quem vê</p>
+          <div className={cn('mt-1 flex items-center gap-1.5 rounded-md border-2 px-2 py-1.5 text-[10px] font-semibold transition-colors', only ? 'border-[oklch(0.55_0.24_295)] bg-[oklch(0.97_0.02_295)]' : 'border-[#e6e1f3]')}>
+            <Lock className="size-3 text-[oklch(0.5_0.22_295)]" aria-hidden="true" /> Só o professor
           </div>
-          <div className="mt-1.5 flex items-center gap-2 rounded-lg border-2 border-[#e6e1f3] px-2.5 py-2 text-[12px] text-[#5d5875]">
-            <Users className="size-3.5" aria-hidden="true" /> A turma, sem nome
+          <div className="mt-1 flex items-center gap-1.5 rounded-md border-2 border-[#e6e1f3] px-2 py-1.5 text-[10px] text-[#5d5875]">
+            <Users className="size-3" aria-hidden="true" /> A turma, sem nome
           </div>
-          <div className={cn('mt-3 rounded-lg py-2 text-center text-[12px] font-semibold text-white transition-colors', sent ? 'bg-[oklch(0.5_0.14_150)]' : 'bg-[oklch(0.55_0.24_295)]')}>
+          <div
+            className={cn(
+              'mt-2 rounded-md py-1.5 text-center text-[10px] font-semibold text-white transition-all',
+              sent ? 'bg-[oklch(0.5_0.14_150)]' : 'bg-[oklch(0.55_0.24_295)]',
+              s === 4 && 'scale-95',
+            )}
+          >
             {sent ? 'Enviada' : 'Enviar'}
           </div>
         </div>
-      </MiniPhone>
-      <div className="flex w-[250px] flex-col gap-3">
-        <span className="font-mono text-[11px] tracking-[0.1em] text-white/60 uppercase">Seu celular</span>
-        <div className={cn('transition-all duration-500 motion-reduce:transition-none', sent ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}>
-          <Card className="p-4">
-            <Pill className="bg-[oklch(0.55_0.24_295)] text-white">Nova</Pill>
-            <p className="mt-2 text-[15px] leading-snug font-semibold">“{Q}”</p>
-            <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#5d5875]">
-              <Lock className="size-3" aria-hidden="true" /> Só você vê
-            </p>
-          </Card>
-        </div>
-        <div className="flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-[12px] text-white/70 ring-1 ring-white/10">
-          <EyeOff className="size-3.5" aria-hidden="true" /> Turma e projetor: nada aparece
-        </div>
+      </StudentPhone>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute z-20 grid size-7 place-items-center rounded-full bg-[oklch(0.55_0.24_295)] text-white shadow-[0_0_24px_oklch(0.62_0.22_295)] transition-all duration-500 ease-in-out',
+          s === 4 ? 'top-[440px] left-[110px] opacity-100' : s === 5 ? 'top-[140px] left-[470px] opacity-100' : 'top-[440px] left-[110px] opacity-0',
+        )}
+      >
+        <MessageCircle className="size-3.5" />
+      </span>
+      <div className="absolute right-[22px] bottom-[26px] flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1.5 text-[12px] text-white/80 ring-1 ring-white/15">
+        <EyeOff className="size-3.5" aria-hidden="true" /> Turma e projetor não veem
       </div>
     </div>
   )
@@ -308,11 +420,11 @@ const ROWS: Row[] = [
     body: 'Um toque em “Explicar mais devagar” chega ao seu celular como uma contagem, sem nomes. A aula não para e ninguém precisa levantar a mão.',
     bullets: [
       { icon: Hand, text: 'Um toque, sem interromper' },
-      { icon: Smartphone, text: 'Contagem no celular de quem apresenta' },
+      { icon: Smartphone, text: 'Contagem no modo apresentador e no seu celular' },
       { icon: EyeOff, text: 'O projetor não mostra nada' },
     ],
     scene: SceneFeedback,
-    label: 'Animação: uma aluna toca em “Explicar mais devagar” e o celular do professor conta 1, depois 2, sem nomes.',
+    label: 'Animação: no celular, quem assiste toca em “Explicar mais devagar”; no modo apresentador, o contador sobe para 1 e depois 2, sem nomes, e o projetor não muda.',
   },
   {
     tag: 'Perguntas anônimas',
@@ -325,7 +437,7 @@ const ROWS: Row[] = [
       { icon: Check, text: 'Você decide o que projetar' },
     ],
     scene: SceneAnonima,
-    label: 'Animação: um aluno escreve uma pergunta, escolhe “Só o professor” e ela aparece só no celular do professor.',
+    label: 'Animação: quem assiste escreve uma pergunta, escolhe “Só o professor” e envia; ela chega como nova no modo apresentador, marcada “Só você vê”.',
   },
   {
     id: 'acessibilidade',
