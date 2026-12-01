@@ -59,7 +59,7 @@ export function Stars({ className, count = 90 }: { className?: string; count?: n
 }
 
 /** Luz violeta (a mesma do splash do app), desfocada. */
-export function Backlight({ className, variant = 'hero' }: { className?: string; variant?: 'hero' | 'band' }) {
+function Backlight({ className, variant = 'hero' }: { className?: string; variant?: 'hero' | 'band' }) {
   return (
     <div
       aria-hidden="true"
@@ -138,7 +138,7 @@ const makeSparkles = (n: number, seed: number) => {
 }
 
 /** Estrelas de quatro pontas espalhadas (menos e maiores que a poeira de estrelas). */
-export function SparkleField({ count = 18, seed = 3, className }: { count?: number; seed?: number; className?: string }) {
+function SparkleField({ count = 18, seed = 3, className }: { count?: number; seed?: number; className?: string }) {
   const list = makeSparkles(count, seed)
   return (
     <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
@@ -195,17 +195,6 @@ export function DaySky({ seed = 3, sparkles = 18, rings = 'right' }: { seed?: nu
         className={cn('cos-moon absolute top-[calc(8%+700px)] size-1.5 -translate-y-1/2 rounded-full', rings === 'right' ? 'left-[62%] -translate-x-1/2' : 'right-[62%] translate-x-1/2')}
       />
       <SparkleField count={sparkles} seed={seed} />
-    </div>
-  )
-}
-
-/** Nuvem de nebulosa pastel (atrás de uma linha de recurso). */
-export function Puff({ className }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={cn('pointer-events-none absolute -z-10', className)}>
-      <div className="absolute inset-0 rounded-full bg-[var(--cloud-1)] blur-[70px]" />
-      <div className="absolute top-[30%] left-[35%] size-[60%] rounded-full bg-[var(--cloud-2)] blur-[60px]" />
-      <div className="absolute top-[45%] left-[5%] size-[45%] rounded-full bg-[var(--cloud-3)] blur-[60px]" />
     </div>
   )
 }

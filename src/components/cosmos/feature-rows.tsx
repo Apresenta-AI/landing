@@ -662,7 +662,7 @@ const ROWS: Row[] = [
  * A cena é desenhada em 560×520 e encolhe para caber no cartão. Abaixo de 480px o palco
  * fica com 520 de largura (os cartões têm até 480), para a escala não cair tanto no celular.
  */
-export function useFit(ref: RefObject<HTMLDivElement | null>) {
+function useFit(ref: RefObject<HTMLDivElement | null>) {
   const [fit, setFit] = useState({ k: 1, w: 560 })
   useEffect(() => {
     const el = ref.current

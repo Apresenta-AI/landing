@@ -1,50 +1,11 @@
-import {
-  Sparkles,
-  MessagesSquare,
-  Palette,
-  Code2,
-  Presentation,
-  History,
-  PenLine,
-  KeyRound,
-  Apple,
-  Monitor,
-  Terminal,
-  ListChecks,
-  GalleryHorizontalEnd,
-  ZoomIn,
-  Keyboard,
-  SunMoon,
-  Languages,
-  type LucideIcon,
-} from 'lucide-react'
+import { Apple, Monitor, Terminal, type LucideIcon } from 'lucide-react'
 import { BlurFade } from '@/components/magicui/blur-fade'
 import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text'
-
-export const FEATURE_ICONS: Record<string, LucideIcon> = {
-  sparkles: Sparkles,
-  chat: MessagesSquare,
-  palette: Palette,
-  code: Code2,
-  present: Presentation,
-  history: History,
-  editor: PenLine,
-  key: KeyRound,
-}
 
 export const PLATFORM_ICONS: Record<string, LucideIcon> = {
   apple: Apple,
   windows: Monitor,
   linux: Terminal,
-}
-
-export const INTERACTIVE_ICONS: Record<string, LucideIcon> = {
-  quiz: ListChecks,
-  carousel: GalleryHorizontalEnd,
-  zoom: ZoomIn,
-  shortcuts: Keyboard,
-  theme: SunMoon,
-  language: Languages,
 }
 
 export function SectionHeading({

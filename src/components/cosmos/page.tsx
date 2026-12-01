@@ -26,8 +26,6 @@ import { Crowd } from './crowd'
 import { ContactMission } from './contact-mission'
 import { BouncyAccordion } from '@/components/motion/bouncy-accordion'
 import { DaySky, Glows, Horizon, Nebula, RingedPlanet, Space, Sparkle, Stars } from './space'
-import { HistoriaTour } from './historia'
-import { useHomeVariants } from '@/lab/home-lab'
 
 /*
  * Página inicial "cosmos": estrutura no estilo da Gamma (hero centralizado com faixa de slides,
@@ -536,15 +534,14 @@ function useFixedLightTheme() {
 
 export function CosmosHome() {
   useFixedLightTheme()
-  const v = useHomeVariants()
   return (
     <StillProvider>
-      <CosmosBody tour={v.tour} />
+      <CosmosBody />
     </StillProvider>
   )
 }
 
-function CosmosBody({ tour }: { tour: string }) {
+function CosmosBody() {
   const { still, toggle } = useStill()
   return (
     <div className="cosmos overflow-x-clip" data-still={still ? '' : undefined}>
@@ -554,7 +551,6 @@ function CosmosBody({ tour }: { tour: string }) {
         <DaySky seed={3} sparkles={22} rings="right" />
         <Features />
         <ModesSection />
-        {tour === 'on' && <HistoriaTour />}
         <OrbitStrip />
         {/* anoitecer: um planeta atravessa a passagem */}
         <Horizon to="night">

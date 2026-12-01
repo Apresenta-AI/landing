@@ -3,7 +3,6 @@ import { CheckCircle2, ChevronDown, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { contact, faq, RUNTIME_URL } from '@/content/landing'
 import { cn } from '@/lib/utils'
-import { Eyebrow, Section } from './sections'
 
 export type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string }
 
@@ -48,10 +47,10 @@ export async function sendContact(p: ContactPayload): Promise<{ ok: true } | { o
   }
 }
 
-export const field =
+const field =
   'min-h-12 w-full rounded-[0.875rem] border border-input bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring'
 
-export function Choice({
+function Choice({
   name,
   legend,
   options,
@@ -217,34 +216,6 @@ export function ContactForm({
   )
 }
 
-export function Contact() {
-  return (
-    <Section id="contato" labelledBy="contato-title" className="bg-paper-2">
-      <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
-        <div className="contents lg:block">
-          <div className="order-1">
-            <Eyebrow>{contact.eyebrow}</Eyebrow>
-            <h2 id="contato-title" className="mt-4 text-3xl text-balance sm:text-[2.6rem] sm:leading-[1.1]">
-              {contact.titleLead} <span className="marker">{contact.titleMarked}</span>.
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">{contact.lead}</p>
-          </div>
-          <Faq />
-          {contact.direct && (
-            <p className="order-4 lg:mt-8">
-              {contact.direct.label}{' '}
-              <a href={contact.direct.href} className="font-semibold text-link underline underline-offset-4">
-                {contact.direct.text}
-              </a>
-            </p>
-          )}
-        </div>
-
-        <ContactForm className="order-2 lg:order-none" />
-      </div>
-    </Section>
-  )
-}
 
 export function Faq({ items = faq, className = 'order-3 lg:mt-12', title = 'Perguntas frequentes' }: { items?: { q: string; a: string }[]; className?: string; title?: string }) {
   const [open, setOpen] = useState<number | null>(null)
