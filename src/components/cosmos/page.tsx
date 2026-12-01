@@ -345,6 +345,31 @@ function OrbitStrip() {
 
 /* ------------------------------------------------------------------ faq (na noite, depois da prova) */
 
+const FAQ_ITEMS = faq.map((f, i) => ({ id: `faq-${i}`, title: f.q, description: f.a }))
+const FAQ_LONGEST = FAQ_ITEMS.reduce((a, b) => (b.description.length > a.description.length ? b : a)).id
+const FAQ_CLASSES = {
+  item: 'bg-white/[0.06] text-white ring-1 ring-inset ring-white/10 backdrop-blur',
+  trigger: 'min-h-16 gap-4 px-6 py-4 sm:px-7 focus-visible:outline-[oklch(0.82_0.12_295)]',
+  title: '!whitespace-normal !overflow-visible text-[17px] leading-snug font-semibold text-white',
+  chevron: 'size-8 rounded-full bg-white/10 text-white',
+  description: 'px-1 text-[16px] leading-relaxed text-[#cfcce6] sm:px-2',
+}
+
+/**
+ * Acordeão do FAQ (beUI). Uma cópia invisível, com a resposta mais longa aberta, fica na mesma
+ * célula da grade e reserva a altura máxima: abrir uma pergunta não empurra o formulário abaixo.
+ */
+function FaqAccordion() {
+  return (
+    <div className="grid items-start [&>*]:[grid-area:1/1]">
+      <div aria-hidden="true" inert className="pointer-events-none invisible">
+        <BouncyAccordion items={FAQ_ITEMS} defaultValue={FAQ_LONGEST} classNames={FAQ_CLASSES} />
+      </div>
+      <BouncyAccordion items={FAQ_ITEMS} classNames={FAQ_CLASSES} />
+    </div>
+  )
+}
+
 function FaqBlock() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="dark space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-16 pb-12 text-foreground sm:pt-20 sm:pb-16">
@@ -365,16 +390,7 @@ function FaqBlock() {
             </a>
           </p>
         </div>
-        <BouncyAccordion
-          items={faq.map((f, i) => ({ id: `faq-${i}`, title: f.q, description: f.a }))}
-          classNames={{
-            item: 'bg-white/[0.06] text-white ring-1 ring-inset ring-white/10 backdrop-blur',
-            trigger: 'min-h-16 gap-4 px-6 py-4 sm:px-7 focus-visible:outline-[oklch(0.82_0.12_295)]',
-            title: '!whitespace-normal !overflow-visible text-[17px] leading-snug font-semibold text-white',
-            chevron: 'size-8 rounded-full bg-white/10 text-white',
-            description: 'px-1 text-[16px] leading-relaxed text-[#cfcce6] sm:px-2',
-          }}
-        />
+        <FaqAccordion />
       </div>
     </section>
   )

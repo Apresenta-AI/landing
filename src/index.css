@@ -170,6 +170,14 @@
   * {
     border-color: var(--border);
   }
+  /* Tailwind v4 deixa o cursor padrão nos botões: volta a mãozinha em tudo que é clicável. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
