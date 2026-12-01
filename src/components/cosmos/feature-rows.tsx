@@ -210,7 +210,7 @@ function SceneFeedback({ run }: { run: boolean }) {
             </div>
             <div className="mt-2 rounded-lg bg-[#f7f6fb] p-2 ring-1 ring-[#e6e1f3]">
               <p className="text-[10px] font-semibold text-[#5d5875]">Tudo certo</p>
-              <p className="text-[18px] leading-tight font-bold text-[#1b1530]/40 tabular-nums">14</p>
+              <p className="text-[18px] leading-tight font-bold text-[#5d5875] tabular-nums">14</p>
             </div>
           </>
         }
