@@ -132,8 +132,8 @@ export const contact = {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Página inicial (Cosmos) em três idiomas. O português acima continua valendo para a página
- * /participe e o ContactForm; a Cosmos lê daqui com `useLanding()` (src/content/use-landing.ts).
+ * Página inicial (Cosmos) em três idiomas. Os blocos em português acima são a fonte do `pt`;
+ * a Cosmos lê daqui com `useLanding()` (src/content/use-landing.ts).
  * Os ids (deck, role, wouldUse) são os mesmos em todos os idiomas: o Worker só aceita esses.
  * ------------------------------------------------------------------------------------------ */
 

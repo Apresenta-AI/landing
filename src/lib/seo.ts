@@ -12,11 +12,6 @@ const ROUTE_SEO: Record<SeoLocale, RouteSeo> = {
       description:
         'Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos.',
     },
-    '/participe': {
-      title: 'Apresenta.ai — Sua plateia participa pelo celular',
-      description:
-        'Quiz, enquete e perguntas no celular de cada pessoa, sem instalar nada, inclusive para quem é cego ou tem baixa visão. Teste o Apresenta.ai.',
-    },
   },
   en: {
     '/': {
@@ -24,22 +19,12 @@ const ROUTE_SEO: Record<SeoLocale, RouteSeo> = {
       description:
         'Turn your content into interactive presentations: the audience joins via QR code, answers, asks and follows along on their phone, including people who are blind or have low vision. For classes, talks and training.',
     },
-    '/participe': {
-      title: 'Apresenta.ai — Your audience takes part from their phone',
-      description:
-        "Quizzes, polls and questions on everyone's phone, with nothing to install, including for people who are blind or have low vision. Try Apresenta.ai.",
-    },
   },
   es: {
     '/': {
       title: 'Apresenta.ai — Presentaciones en las que el público participa',
       description:
         'Convierte tu contenido en presentaciones interactivas: el público entra con el código QR, responde, pregunta y sigue todo desde el celular, incluso quien es ciego o tiene baja visión. Para clases, charlas y capacitaciones.',
-    },
-    '/participe': {
-      title: 'Apresenta.ai — Tu público participa desde el celular',
-      description:
-        'Quiz, encuestas y preguntas en el celular de cada persona, sin instalar nada, incluso para quien es ciego o tiene baja visión. Prueba Apresenta.ai.',
     },
   },
 }

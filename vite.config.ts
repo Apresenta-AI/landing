@@ -10,7 +10,7 @@ const PAGES_BASE = '/landing/'
 
 // Known client-side routes. Each gets a static index.html shell so GitHub Pages
 // serves it with HTTP 200 (crawlable/indexable) instead of a soft-404.
-const ROUTES = ['participe']
+const ROUTES: string[] = []
 
 // Emit per-route shells + a 404.html fallback (for any other deep link / refresh)
 // — all copies of index.html; React Router renders the right page on load.
