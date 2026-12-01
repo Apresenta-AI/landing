@@ -263,7 +263,7 @@ function FooterCard() {
         </div>
         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <ul className="flex -space-x-2.5" aria-label="Equipe">
+            <ul className="flex flex-wrap gap-1.5 sm:flex-nowrap sm:gap-0 sm:-space-x-2.5" aria-label="Equipe">
               {site.team.map((m) => (
                 <li key={m.github}>
                   <a href={`https://github.com/${m.github}`} target="_blank" rel="noopener noreferrer" className="block rounded-full ring-2 ring-[#0b0a1a] transition-transform hover:-translate-y-1">
