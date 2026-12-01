@@ -5,12 +5,16 @@ import { CosmosNav } from './cosmos/nav'
 import { Footer } from './sections/footer'
 import { ScrollProgress } from './magicui/scroll-progress'
 import { applySeo } from '@/lib/seo'
+import { useLang, useMsgs } from '@/i18n'
+
+const SKIP = { pt: 'Pular para o conteúdo', en: 'Skip to content', es: 'Saltar al contenido' }
 
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
+  const { locale } = useLang()
   useEffect(() => {
-    applySeo(pathname)
-  }, [pathname])
+    applySeo(pathname, locale)
+  }, [pathname, locale])
   useEffect(() => {
     if (hash) {
       const id = hash.slice(1)
@@ -30,13 +34,14 @@ function ScrollManager() {
 }
 
 export function Layout() {
+  const skip = useMsgs(SKIP)
   return (
     <MotionConfig reducedMotion="user">
       <a
         href="#conteudo"
         className="sr-only z-[60] rounded-full bg-card px-4 py-2 font-semibold shadow-card focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Pular para o conteúdo
+        {skip}
       </a>
       <ScrollProgress />
       <ScrollManager />

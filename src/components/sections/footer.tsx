@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { Logo } from '@/components/logo'
 import { site } from '@/content'
 import { Stars } from '@/components/cosmos/space'
+import { useMsgs } from '@/i18n'
 
 /*
  * Rodapé de todas as páginas: marca, frase e links centralizados; embaixo, a sala de aula vendo um
@@ -12,14 +13,47 @@ import { Stars } from '@/components/cosmos/space'
  */
 
 type FootLink = { label: string; to: string }
-const PRODUCT: FootLink[] = [
-  { label: 'Recursos', to: '/#recursos' },
-  { label: 'Para quem', to: '/#para-quem' },
-  { label: 'Exemplos', to: '/#exemplos' },
-  { label: 'Perguntas frequentes', to: '/#faq' },
-  { label: 'Quero testar', to: '/#contato' },
-]
-const TAGLINE = 'Seus slides falam. Agora a plateia responde.'
+const MSGS: Record<'pt' | 'en' | 'es', { product: FootLink[]; tagline: string; beta: string; nav: string; closing: string }> = {
+  pt: {
+    product: [
+      { label: 'Recursos', to: '/#recursos' },
+      { label: 'Para quem', to: '/#para-quem' },
+      { label: 'Exemplos', to: '/#exemplos' },
+      { label: 'Perguntas frequentes', to: '/#faq' },
+      { label: 'Quero testar', to: '/#contato' },
+    ],
+    tagline: 'Seus slides falam. Agora a plateia responde.',
+    beta: 'Em beta fechado com um grupo seleto.',
+    nav: 'Rodapé',
+    closing: 'Uma apresentação em que ninguém fica de fora.',
+  },
+  en: {
+    product: [
+      { label: 'Features', to: '/#recursos' },
+      { label: "Who it's for", to: '/#para-quem' },
+      { label: 'Examples', to: '/#exemplos' },
+      { label: 'FAQ', to: '/#faq' },
+      { label: 'Try it', to: '/#contato' },
+    ],
+    tagline: 'Your slides talk. Now the audience talks back.',
+    beta: 'In closed beta with a select group.',
+    nav: 'Footer',
+    closing: 'A presentation where no one is left out.',
+  },
+  es: {
+    product: [
+      { label: 'Funciones', to: '/#recursos' },
+      { label: 'Para quién', to: '/#para-quem' },
+      { label: 'Ejemplos', to: '/#exemplos' },
+      { label: 'Preguntas frecuentes', to: '/#faq' },
+      { label: 'Quiero probar', to: '/#contato' },
+    ],
+    tagline: 'Tus diapositivas hablan. Ahora el público responde.',
+    beta: 'En beta cerrada con un grupo selecto.',
+    nav: 'Pie de página',
+    closing: 'Una presentación en la que nadie se queda fuera.',
+  },
+}
 
 function FLink({ l }: { l: FootLink }) {
   return (
@@ -59,6 +93,7 @@ function ClassroomScene() {
 }
 
 export function Footer() {
+  const t = useMsgs(MSGS)
   return (
     // mesmo céu da seção do formulário (cor da noite, estrelas e nebulosa violeta), para o rodapé continuar a página
     <footer className="cos-night-footer relative isolate overflow-hidden bg-[var(--night)] text-white">
@@ -66,16 +101,16 @@ export function Footer() {
       <div aria-hidden="true" className="pointer-events-none absolute top-24 left-1/2 -z-10 h-[28rem] w-[70%] -translate-x-1/2 rounded-[50%] bg-[oklch(0.46_0.24_295/0.28)] blur-[110px]" />
       <div className="container-page flex flex-col items-center pt-8 text-center sm:pt-12">
         <Brand />
-        <p className="mt-3 text-[15px] text-white/65">{TAGLINE}</p>
-        <nav aria-label="Rodapé" className="mt-7 grid justify-items-center gap-2">
+        <p className="mt-3 text-[15px] text-white/65">{t.tagline}</p>
+        <nav aria-label={t.nav} className="mt-7 grid justify-items-center gap-2">
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-[15px]">
-            {PRODUCT.map((l) => (
+            {t.product.map((l) => (
               <li key={l.label}>
                 <FLink l={l} />
               </li>
             ))}
           </ul>
-          <p className="text-[13px] text-white/60">Em beta fechado com um grupo seleto.</p>
+          <p className="text-[13px] text-white/60">{t.beta}</p>
         </nav>
       </div>
       {/* a sala: até 1600px de largura; acima disso as bordas somem no céu, em vez de a imagem crescer */}
@@ -86,7 +121,7 @@ export function Footer() {
       </div>
       <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 pb-6 text-[13px] text-white/55">
         <span>© 2026 {site.product.name} · Programa Centelha Alagoas</span>
-        <span>Uma apresentação em que ninguém fica de fora.</span>
+        <span>{t.closing}</span>
       </div>
     </footer>
   )

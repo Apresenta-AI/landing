@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { Check, Clock, GraduationCap, Hand, Lock, Mic, Moon, QrCode, Sun, X, type LucideIcon } from 'lucide-react'
+import { useLang, useMsgs, type Locale } from '@/i18n'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { EASE, easeOut, useInView, useLoop, useTween } from './anim'
@@ -15,6 +16,8 @@ import { useStill } from './still'
  */
 
 type Mode = 'aula' | 'palestra'
+
+const NUM_LOCALE: Record<Locale, string> = { pt: 'pt-BR', en: 'en-US', es: 'es' }
 
 const TONE: Record<Mode, { chip: string; stage: string; ink: string }> = {
   aula: {
@@ -99,11 +102,41 @@ function useCount(run: boolean, step: number, from: number, to: number, ms: numb
 
 /* ---------------------------------------------------------------- cena: modo aula */
 
+const AULA_MSGS = {
+  pt: {
+    projector: 'No projetor · slide 6',
+    turma: 'Turma',
+    inClass: 'na aula',
+    onSlide: 'no slide 6',
+    reviewing: 'revendo o slide 4',
+    slower: 'Mais devagar · 2',
+    slowerLong: 'Explicar mais devagar · 2',
+  },
+  en: {
+    projector: 'On screen · slide 6',
+    turma: 'Class',
+    inClass: 'in class',
+    onSlide: 'on slide 6',
+    reviewing: 'reviewing slide 4',
+    slower: 'Slower · 2',
+    slowerLong: 'Explain more slowly · 2',
+  },
+  es: {
+    projector: 'En pantalla · diap. 6',
+    turma: 'Clase',
+    inClass: 'en clase',
+    onSlide: 'en la diap. 6',
+    reviewing: 'repasando la diap. 4',
+    slower: 'Más despacio · 2',
+    slowerLong: 'Explicar más despacio · 2',
+  },
+}
+
 const TURMA = [
-  { n: 'Ana Souza', c: 'oklch(0.52 0.16 30)', s: 'no slide 6' },
-  { n: 'Bruno Lima', c: 'oklch(0.5 0.1 215)', s: 'no slide 6' },
-  { n: 'Carla Dias', c: 'oklch(0.5 0.13 150)', s: 'revendo o slide 4', back: true },
-  { n: 'Davi Rocha', c: 'oklch(0.5 0.2 290)', s: 'no slide 6' },
+  { n: 'Ana Souza', c: 'oklch(0.52 0.16 30)' },
+  { n: 'Bruno Lima', c: 'oklch(0.5 0.1 215)' },
+  { n: 'Carla Dias', c: 'oklch(0.5 0.13 150)', back: true },
+  { n: 'Davi Rocha', c: 'oklch(0.5 0.2 290)' },
 ]
 const D_AULA = [700, 600, 600, 700, 900, 2800]
 
@@ -113,27 +146,28 @@ function SceneAula({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
   const turma = nw ? TURMA.slice(0, 3) : TURMA
   const shown = Math.min(turma.length, step + 1)
   const n = useCount(run, step, 18, 24, 650)
+  const t = useMsgs(AULA_MSGS)
   return (
     <div className="absolute inset-0">
       <Slide src="assets/hero/oficina-adt-06.jpg" className={nw ? 'absolute top-[22px] left-[22px] h-[188px] w-[334px]' : 'absolute top-[34px] left-[28px] h-[174px] w-[310px]'} />
       <span className={cn('absolute inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[13px] font-semibold text-[#3b3355] ring-1 ring-black/5', nw ? 'top-[226px] left-[22px]' : 'top-[222px] left-[28px]')}>
-        <span className="size-2 rounded-full bg-[oklch(0.62_0.17_150)]" /> No projetor · slide 6
+        <span className="size-2 rounded-full bg-[oklch(0.62_0.17_150)]" /> {t.projector}
       </span>
       {/* lista da turma: só no celular de quem apresenta */}
       <div className={cn('absolute rounded-[18px] bg-white p-4 text-[#1b1530] shadow-[0_24px_48px_-20px_rgb(30_10_60/0.45)]', nw ? 'top-[150px] right-[18px] w-[200px]' : 'top-[26px] right-[26px] w-[236px]')}>
         <div className="flex items-baseline justify-between">
-          <span className="text-[15px] font-semibold">Turma</span>
-          <span className="text-[13px] font-semibold tabular-nums text-[#5a5470]">{n} na aula</span>
+          <span className="text-[15px] font-semibold">{t.turma}</span>
+          <span className="text-[13px] font-semibold tabular-nums text-[#5a5470]">{n} {t.inClass}</span>
         </div>
         <ul className="mt-3 grid gap-2">
-          {turma.map((t, i) => (
-            <li key={t.n} style={{ opacity: i < shown ? 1 : 0, transform: i < shown ? 'none' : 'translateX(12px)', transition: `opacity 360ms ease, transform 460ms ${EASE}` }} className="flex items-center gap-2.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: t.c }}>
-                {t.n.split(' ').map((p) => p[0]).join('')}
+          {turma.map((p, i) => (
+            <li key={p.n} style={{ opacity: i < shown ? 1 : 0, transform: i < shown ? 'none' : 'translateX(12px)', transition: `opacity 360ms ease, transform 460ms ${EASE}` }} className="flex items-center gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: p.c }}>
+                {p.n.split(' ').map((p) => p[0]).join('')}
               </span>
               <span className="min-w-0 leading-tight">
-                <span className="block text-[14px] font-semibold">{t.n}</span>
-                <span className={cn('block text-[12px]', t.back ? 'font-semibold text-[oklch(0.5_0.14_60)]' : 'text-[#5a5470]')}>{t.s}</span>
+                <span className="block text-[14px] font-semibold">{p.n}</span>
+                <span className={cn('block text-[12px]', p.back ? 'font-semibold text-[oklch(0.5_0.14_60)]' : 'text-[#5a5470]')}>{p.back ? t.reviewing : t.onSlide}</span>
               </span>
             </li>
           ))}
@@ -141,7 +175,7 @@ function SceneAula({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
       </div>
       <Pop on={step >= last - 1} className={nw ? 'absolute bottom-[20px] left-[22px]' : 'absolute bottom-[26px] left-[28px]'}>
         <span className="inline-flex items-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[0_16px_30px_-12px_oklch(0.45_0.24_295/0.7)]">
-          <Hand className="size-[18px]" aria-hidden="true" /> {nw ? 'Mais devagar · 2' : 'Explicar mais devagar · 2'}
+          <Hand className="size-[18px]" aria-hidden="true" /> {nw ? t.slower : t.slowerLong}
         </span>
       </Pop>
     </div>
@@ -152,9 +186,47 @@ function SceneAula({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
 
 const D_PALESTRA = [2200, 900, 1100, 3000]
 
+const PALESTRA_MSGS = {
+  pt: {
+    qr1: 'Entre na',
+    qr2: 'palestra',
+    watching: 'pessoas acompanhando',
+    watchingLong: 'pessoas acompanhando, sem cadastro',
+    waiting: 'Marina R. · aguardando você',
+    question: 'Como adaptar isso para a EJA?',
+    approve: 'Aprovar',
+    left: 'faltam 12 min',
+    open: 'Perguntas abertas',
+  },
+  en: {
+    qr1: 'Join the',
+    qr2: 'talk',
+    watching: 'people following',
+    watchingLong: 'people following, no sign-up',
+    waiting: 'Marina R. · waiting for you',
+    question: 'How do I adapt this for adults?',
+    approve: 'Approve',
+    left: '12 min left',
+    open: 'Questions open',
+  },
+  es: {
+    qr1: 'Entra a la',
+    qr2: 'charla',
+    watching: 'personas siguiendo',
+    watchingLong: 'personas siguiendo, sin registro',
+    waiting: 'Marina R. · esperándote',
+    question: '¿Cómo lo adapto para adultos?',
+    approve: 'Aprobar',
+    left: 'quedan 12 min',
+    open: 'Preguntas abiertas',
+  },
+}
+
 function ScenePalestra({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
   const step = useLoop(D_PALESTRA, run)
   const people = useCount(run, step, 0, 1248, 2000)
+  const t = useMsgs(PALESTRA_MSGS)
+  const { locale } = useLang()
   return (
     <div className="absolute inset-0">
       <Slide src="assets/hero/dlw-rio-01.jpg" className={nw ? 'absolute top-[22px] left-[22px] h-[200px] w-[356px]' : 'absolute top-[30px] left-[26px] h-[200px] w-[356px]'} />
@@ -162,15 +234,15 @@ function ScenePalestra({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
       <div className={cn('absolute flex items-center gap-2 rounded-[12px] bg-white px-2.5 py-2 text-[#1b1530] shadow-[0_12px_24px_-10px_rgb(30_10_60/0.5)]', nw ? 'top-[150px] right-[34px]' : 'top-[156px] left-[300px]')}>
         <QrCode className="size-8" strokeWidth={1.6} aria-hidden="true" />
         <span className="text-[11px] leading-tight font-semibold">
-          Entre na
+          {t.qr1}
           <br />
-          palestra
+          {t.qr2}
         </span>
       </div>
       <div className={cn('absolute', nw ? 'top-[238px] left-[22px] w-[176px]' : 'top-[30px] right-[26px] w-[176px]')}>
         <div className="rounded-[18px] bg-white p-4 text-[#1b1530] shadow-[0_24px_48px_-20px_rgb(30_10_60/0.45)]">
-          <span className="block text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{people.toLocaleString('pt-BR')}</span>
-          <span className="mt-1.5 block text-[13px] leading-snug text-[#5a5470]">{nw ? 'pessoas acompanhando' : 'pessoas acompanhando, sem cadastro'}</span>
+          <span className="block text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{people.toLocaleString(NUM_LOCALE[locale])}</span>
+          <span className="mt-1.5 block text-[13px] leading-snug text-[#5a5470]">{nw ? t.watching : t.watchingLong}</span>
         </div>
         {!nw && <Pills run={run} step={step} />}
       </div>
@@ -182,11 +254,11 @@ function ScenePalestra({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
       <Pop on={step >= 3} className={nw ? 'absolute right-[22px] bottom-[18px] left-[22px]' : 'absolute right-[26px] bottom-[24px] left-[200px]'}>
         <div className="flex items-center gap-3 rounded-[16px] bg-white p-3 pl-4 text-[#1b1530] shadow-[0_20px_40px_-16px_rgb(30_10_60/0.5)]">
           <span className="min-w-0 flex-1 leading-tight">
-            <span className="block text-[12px] font-semibold text-[#5a5470]">Marina R. · aguardando você</span>
-            <span className="block truncate text-[15px] font-semibold">Como adaptar isso para a EJA?</span>
+            <span className="block text-[12px] font-semibold text-[#5a5470]">{t.waiting}</span>
+            <span className="line-clamp-2 block text-[15px] leading-snug font-semibold">{t.question}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[oklch(0.5_0.24_295)] px-3.5 py-2 text-[13px] font-semibold text-white">
-            <Check className="size-4" aria-hidden="true" /> Aprovar
+            <Check className="size-4" aria-hidden="true" /> {t.approve}
           </span>
         </div>
       </Pop>
@@ -195,11 +267,12 @@ function ScenePalestra({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
 }
 
 function Pills({ run, step }: { run: boolean; step: number }) {
+  const t = useMsgs(PALESTRA_MSGS)
   return (
     <>
       <Pop on={step >= 1} className="mt-3">
         <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[13px] font-semibold text-[#1b1530] ring-1 ring-black/5">
-          <Clock className="size-4 text-[oklch(0.5_0.14_60)]" aria-hidden="true" /> faltam 12 min
+          <Clock className="size-4 text-[oklch(0.5_0.14_60)]" aria-hidden="true" /> {t.left}
         </span>
       </Pop>
       <Pop on={step >= 2} className="mt-2">
@@ -208,7 +281,7 @@ function Pills({ run, step }: { run: boolean; step: number }) {
             {run && <span className="absolute inset-0 animate-ping rounded-full bg-[oklch(0.62_0.17_150)]" />}
             <span className="relative size-2 rounded-full bg-[oklch(0.55_0.17_150)]" />
           </span>
-          Perguntas abertas
+          {t.open}
         </span>
       </Pop>
     </>
@@ -227,7 +300,14 @@ function Illus({ children, label }: { children: ReactNode; label: string }) {
   )
 }
 
+const ILLUS_MSGS = {
+  pt: { closed: 'Aula encerrada · reveja', newQ: 'João P. · nova pergunta', question: 'Os slides ficam disponíveis depois?', approve: 'Aprovar' },
+  en: { closed: 'Class ended · review', newQ: 'João P. · new question', question: 'Will the slides be available later?', approve: 'Approve' },
+  es: { closed: 'Clase terminada · repasa', newQ: 'João P. · nueva pregunta', question: '¿Compartirás las diapositivas después?', approve: 'Aprobar' },
+}
+
 function IllusRevisao() {
+  const t = useMsgs(ILLUS_MSGS)
   const s = ['assets/hero/oficina-adt-15.jpg', 'assets/hero/oficina-adt-24.jpg', 'assets/hero/oficina-adt-64.jpg']
   return (
     <div className="relative h-[130px] w-[190px]">
@@ -237,7 +317,7 @@ function IllusRevisao() {
         </div>
       ))}
       <span className="absolute right-0 bottom-[10px] left-0 mx-auto w-fit rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1b1530] shadow-[0_8px_18px_-8px_rgb(30_10_60/0.45)] ring-1 ring-black/5">
-        Aula encerrada · reveja
+        {t.closed}
       </span>
     </div>
   )
@@ -268,13 +348,14 @@ function IllusRitmo() {
 }
 
 function IllusModeracao() {
+  const t = useMsgs(ILLUS_MSGS)
   return (
     <div className="w-[196px] rounded-[14px] bg-white p-3 text-[#1b1530] shadow-[0_16px_32px_-14px_rgb(30_10_60/0.45)] ring-1 ring-black/5">
-      <span className="block text-[11px] font-semibold text-[#5a5470]">João P. · nova pergunta</span>
-      <span className="mt-1 block text-[13px] leading-snug font-semibold">Os slides ficam disponíveis depois?</span>
+      <span className="block text-[11px] font-semibold text-[#5a5470]">{t.newQ}</span>
+      <span className="mt-1 block text-[13px] leading-snug font-semibold">{t.question}</span>
       <span className="mt-2.5 flex gap-1.5">
         <span className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-[oklch(0.5_0.24_295)] py-1.5 text-[12px] font-semibold text-white">
-          <Check className="size-3.5" aria-hidden="true" /> Aprovar
+          <Check className="size-3.5" aria-hidden="true" /> {t.approve}
         </span>
         <span className="grid size-[28px] place-items-center rounded-full bg-[#efedf5] text-[#5a5470]">
           <X className="size-3.5" aria-hidden="true" />
@@ -366,37 +447,165 @@ function SmallCard({ mode, tag, title, body, illus }: { mode: Mode; tag: string;
   )
 }
 
+const MODES_MSGS = {
+  pt: {
+    aula: {
+      tag: 'Modo aula',
+      title: 'Para a turma que você conhece.',
+      body: 'Cada aluno entra com o nome. Você vê quem está acompanhando e recebe sinais e perguntas só no seu celular.',
+      points: ['Lista da turma e quem está em outro slide', 'Sinais como “Explicar mais devagar”', 'Perguntas só para você, anônimas ou com nome'],
+      label: 'Modo aula: o slide 6 no projetor e, ao lado, a lista da turma com 24 alunos. Carla está revendo o slide 4. Dois pediram para explicar mais devagar.',
+    },
+    revisao: {
+      tag: 'Depois da aula',
+      title: 'A aula continua depois do sinal.',
+      body: 'Ao encerrar, cada aluno revê todos os slides no ritmo dele e ainda manda perguntas para você.',
+      label: 'Três slides da aula em leque, com o aviso “Aula encerrada, reveja”.',
+    },
+    ritmo: {
+      tag: 'Ritmo',
+      title: 'Você decide até onde eles vão.',
+      body: 'O aluno volta aos slides que já passaram. Se você quiser, ele também pode andar pela aula toda.',
+      label: 'Cinco slides: dois já vistos, o atual em destaque e os dois seguintes com cadeado.',
+    },
+    palestra: {
+      tag: 'Modo palestra',
+      title: 'Para uma plateia de centenas.',
+      body: 'Quem assiste entra pelo QR code, sem nome e sem cadastro. Você abre as perguntas nos momentos que escolher.',
+      points: ['Perguntas abrem e fecham em slides marcados', 'Cronômetro mostra quanto falta', 'QR code no canto do projetor para quem chega depois'],
+      label: (n: string) =>
+        `Modo palestra: o slide de abertura da DLW Rio com o QR code no canto, ${n} pessoas acompanhando, faltam 12 minutos e as perguntas estão abertas. Uma pergunta aguarda aprovação.`,
+    },
+    moderacao: {
+      tag: 'Moderação',
+      title: 'Você aprova antes do telão.',
+      body: 'As perguntas chegam com o nome de quem perguntou e só aparecem para todos depois do seu ok.',
+      label: 'Uma pergunta nova com os botões Aprovar e Recusar.',
+    },
+    idioma: {
+      tag: 'Idioma e tema',
+      title: 'Cada um lê do seu jeito.',
+      body: 'Com a tradução no deck, quem assiste escolhe português ou inglês, e o tema claro ou escuro, no próprio celular.',
+      label: 'O mesmo título em português, no tema claro, e em inglês, no tema escuro, com a escolha PT ou EN.',
+    },
+  },
+  en: {
+    aula: {
+      tag: 'Class mode',
+      title: 'For the class you know.',
+      body: 'Each student joins by name. You see who is following along and get signals and questions on your phone only.',
+      points: ['Class list and who is on another slide', 'Signals like “Explain more slowly”', 'Questions just for you, anonymous or named'],
+      label: 'Class mode: slide 6 on the projector and, beside it, the class list with 24 students. Carla is reviewing slide 4. Two asked you to explain more slowly.',
+    },
+    revisao: {
+      tag: 'After class',
+      title: 'Class goes on after the bell.',
+      body: 'When you wrap up, each student reviews every slide at their own pace and can still send you questions.',
+      label: 'Three class slides fanned out, with the note “Class ended, review”.',
+    },
+    ritmo: {
+      tag: 'Pace',
+      title: 'You decide how far they go.',
+      body: 'Students can go back to slides you have already shown. If you want, they can also move through the whole class.',
+      label: 'Five slides: two already seen, the current one highlighted and the next two locked.',
+    },
+    palestra: {
+      tag: 'Talk mode',
+      title: 'For an audience of hundreds.',
+      body: 'The audience joins by QR code, with no name and no sign-up. You open questions at the moments you choose.',
+      points: ['Questions open and close on marked slides', 'A timer shows how much time is left', 'QR code in the projector corner for latecomers'],
+      label: (n: string) =>
+        `Talk mode: the DLW Rio opening slide with the QR code in the corner, ${n} people following, 12 minutes left and questions open. One question awaits approval.`,
+    },
+    moderacao: {
+      tag: 'Moderation',
+      title: 'You approve before the big screen.',
+      body: 'Questions arrive with the name of whoever asked and only show up for everyone after your OK.',
+      label: 'A new question with Approve and Decline buttons.',
+    },
+    idioma: {
+      tag: 'Language and theme',
+      title: 'Everyone reads their own way.',
+      body: 'With a translated deck, the audience picks Portuguese or English, and a light or dark theme, on their own phone.',
+      label: 'The same title in Portuguese, in the light theme, and in English, in the dark theme, with a PT or EN switch.',
+    },
+  },
+  es: {
+    aula: {
+      tag: 'Modo clase',
+      title: 'Para la clase que conoces.',
+      body: 'Cada alumno entra con su nombre. Ves quién está siguiendo y recibes señales y preguntas solo en tu celular.',
+      points: ['Lista de la clase y quién está en otra diapositiva', 'Señales como “Explicar más despacio”', 'Preguntas solo para ti, anónimas o con nombre'],
+      label: 'Modo clase: la diapositiva 6 en el proyector y, al lado, la lista de la clase con 24 alumnos. Carla está repasando la diapositiva 4. Dos pidieron explicar más despacio.',
+    },
+    revisao: {
+      tag: 'Después de clase',
+      title: 'La clase sigue después del timbre.',
+      body: 'Al terminar, cada alumno repasa todas las diapositivas a su ritmo y todavía puede enviarte preguntas.',
+      label: 'Tres diapositivas de la clase en abanico, con el aviso “Clase terminada, repasa”.',
+    },
+    ritmo: {
+      tag: 'Ritmo',
+      title: 'Tú decides hasta dónde llegan.',
+      body: 'El alumno vuelve a las diapositivas que ya pasaron. Si quieres, también puede recorrer toda la clase.',
+      label: 'Cinco diapositivas: dos ya vistas, la actual destacada y las dos siguientes con candado.',
+    },
+    palestra: {
+      tag: 'Modo charla',
+      title: 'Para un público de cientos.',
+      body: 'El público entra con el código QR, sin nombre y sin registro. Tú abres las preguntas en los momentos que elijas.',
+      points: ['Las preguntas se abren y cierran en diapositivas marcadas', 'Un cronómetro muestra cuánto falta', 'Código QR en la esquina del proyector para quien llega tarde'],
+      label: (n: string) =>
+        `Modo charla: la diapositiva de apertura de DLW Rio con el código QR en la esquina, ${n} personas siguiendo, quedan 12 minutos y las preguntas están abiertas. Una pregunta espera aprobación.`,
+    },
+    moderacao: {
+      tag: 'Moderación',
+      title: 'Tú apruebas antes de la pantalla grande.',
+      body: 'Las preguntas llegan con el nombre de quien pregunta y solo aparecen para todos después de tu visto bueno.',
+      label: 'Una pregunta nueva con los botones Aprobar y Rechazar.',
+    },
+    idioma: {
+      tag: 'Idioma y tema',
+      title: 'Cada quien lee a su manera.',
+      body: 'Con la traducción en la presentación, el público elige portugués o inglés, y el tema claro u oscuro, en su propio celular.',
+      label: 'El mismo título en portugués, con tema claro, y en inglés, con tema oscuro, con la opción PT o EN.',
+    },
+  },
+}
+
 export function Modes() {
+  const t = useMsgs(MODES_MSGS)
+  const { locale } = useLang()
   return (
     <div className="mt-14 grid gap-5 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[auto_auto_auto]">
       <ModeCard
         mode="aula"
         icon={GraduationCap}
-        tag="Modo aula"
-        title="Para a turma que você conhece."
-        body="Cada aluno entra com o nome. Você vê quem está acompanhando e recebe sinais e perguntas só no seu celular."
-        points={['Lista da turma e quem está em outro slide', 'Sinais como “Explicar mais devagar”', 'Perguntas só para você, anônimas ou com nome']}
+        tag={t.aula.tag}
+        title={t.aula.title}
+        body={t.aula.body}
+        points={t.aula.points}
         scene={(run, nw) => <SceneAula run={run} narrow={nw} />}
-        label="Modo aula: o slide 6 no projetor e, ao lado, a lista da turma com 24 alunos. Carla está revendo o slide 4. Dois pediram para explicar mais devagar."
+        label={t.aula.label}
       />
       <SmallCard
         mode="aula"
-        tag="Depois da aula"
-        title="A aula continua depois do sinal."
-        body="Ao encerrar, cada aluno revê todos os slides no ritmo dele e ainda manda perguntas para você."
+        tag={t.revisao.tag}
+        title={t.revisao.title}
+        body={t.revisao.body}
         illus={
-          <Illus label="Três slides da aula em leque, com o aviso “Aula encerrada, reveja”.">
+          <Illus label={t.revisao.label}>
             <IllusRevisao />
           </Illus>
         }
       />
       <SmallCard
         mode="aula"
-        tag="Ritmo"
-        title="Você decide até onde eles vão."
-        body="O aluno volta aos slides que já passaram. Se você quiser, ele também pode andar pela aula toda."
+        tag={t.ritmo.tag}
+        title={t.ritmo.title}
+        body={t.ritmo.body}
         illus={
-          <Illus label="Cinco slides: dois já vistos, o atual em destaque e os dois seguintes com cadeado.">
+          <Illus label={t.ritmo.label}>
             <IllusRitmo />
           </Illus>
         }
@@ -404,31 +613,31 @@ export function Modes() {
       <ModeCard
         mode="palestra"
         icon={Mic}
-        tag="Modo palestra"
-        title="Para uma plateia de centenas."
-        body="Quem assiste entra pelo QR code, sem nome e sem cadastro. Você abre as perguntas nos momentos que escolher."
-        points={['Perguntas abrem e fecham em slides marcados', 'Cronômetro mostra quanto falta', 'QR code no canto do projetor para quem chega depois']}
+        tag={t.palestra.tag}
+        title={t.palestra.title}
+        body={t.palestra.body}
+        points={t.palestra.points}
         scene={(run, nw) => <ScenePalestra run={run} narrow={nw} />}
-        label="Modo palestra: o slide de abertura da DLW Rio com o QR code no canto, 1.248 pessoas acompanhando, faltam 12 minutos e as perguntas estão abertas. Uma pergunta aguarda aprovação."
+        label={t.palestra.label((1248).toLocaleString(NUM_LOCALE[locale]))}
       />
       <SmallCard
         mode="palestra"
-        tag="Moderação"
-        title="Você aprova antes do telão."
-        body="As perguntas chegam com o nome de quem perguntou e só aparecem para todos depois do seu ok."
+        tag={t.moderacao.tag}
+        title={t.moderacao.title}
+        body={t.moderacao.body}
         illus={
-          <Illus label="Uma pergunta nova com os botões Aprovar e Recusar.">
+          <Illus label={t.moderacao.label}>
             <IllusModeracao />
           </Illus>
         }
       />
       <SmallCard
         mode="palestra"
-        tag="Idioma e tema"
-        title="Cada um lê do seu jeito."
-        body="Com a tradução no deck, quem assiste escolhe português ou inglês, e o tema claro ou escuro, no próprio celular."
+        tag={t.idioma.tag}
+        title={t.idioma.title}
+        body={t.idioma.body}
         illus={
-          <Illus label="O mesmo título em português, no tema claro, e em inglês, no tema escuro, com a escolha PT ou EN.">
+          <Illus label={t.idioma.label}>
             <IllusIdioma />
           </Illus>
         }

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { hero } from '@/content/landing'
+import { useMsgs } from '@/i18n'
 import { EASE, VIOLET, easeOut, useInView, useLoop, useTween } from './anim'
 import { useStill } from './still'
 
@@ -169,14 +170,41 @@ function Cursor({
 
 /* ---------------------------------------------------------------- 1 · interação */
 
-const OPTS = [
-  { t: 'Perguntas sem expor', end: 48 },
-  { t: 'Mural da turma', end: 22 },
-  { t: 'Modo acessível', end: 30 },
-]
+// porcentagem final de cada opção (o texto vem de SCENE_INTERACAO.opts, na mesma ordem)
+const OPTS = [{ end: 48 }, { end: 22 }, { end: 30 }]
+const SCENE_INTERACAO = {
+  pt: {
+    phone: 'No celular de quem assiste',
+    live: 'Enquete ao vivo',
+    q: 'Qual recurso você quer ver primeiro?',
+    opts: ['Perguntas sem expor', 'Mural da turma', 'Modo acessível'],
+    projector: 'No projetor',
+    yourVote: 'seu voto',
+    count: (n: number) => `${n} de 24 · sem nomes`,
+  },
+  en: {
+    phone: 'On the audience’s phone',
+    live: 'Live poll',
+    q: 'Which feature do you want to see first?',
+    opts: ['Questions, no exposure', 'Class board', 'Accessible mode'],
+    projector: 'On the projector',
+    yourVote: 'your vote',
+    count: (n: number) => `${n} of 24 · no names`,
+  },
+  es: {
+    phone: 'En el celular del público',
+    live: 'Encuesta en vivo',
+    q: '¿Qué función quieres ver primero?',
+    opts: ['Preguntas sin exponerse', 'Mural de la clase', 'Modo accesible'],
+    projector: 'En el proyector',
+    yourVote: 'tu voto',
+    count: (n: number) => `${n} de 24 · sin nombres`,
+  },
+}
 const D_INTERACAO = [900, 800, 450, 750, 650, 1700, 1700]
 function SceneInteracao({ run }: { run: boolean }) {
   // 0 entra · 1 vai à opção · 2 toca · 3 marcada · 4 projetor · 5 barras e contagem · 6 segura
+  const m = useMsgs(SCENE_INTERACAO)
   const s = useLoop(D_INTERACAO, run)
   const root = useRef<HTMLDivElement>(null)
   const opt = useRef<HTMLLIElement>(null)
@@ -186,16 +214,16 @@ function SceneInteracao({ run }: { run: boolean }) {
   return (
     <div ref={root} className="relative h-full">
       <Shot at={0} cur={s >= 4 ? 1 : 0}>
-        <Chip icon={Smartphone}>No celular de quem assiste</Chip>
+        <Chip icon={Smartphone}>{m.phone}</Chip>
         <Card className="mt-5 w-[480px] p-7">
-          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Enquete ao vivo</p>
-          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Qual recurso você quer ver primeiro?</p>
+          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">{m.live}</p>
+          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">{m.q}</p>
           <ul className="mt-5 grid gap-3">
-            {OPTS.map((o, k) => {
+            {OPTS.map((_, k) => {
               const on = k === 0 && picked
               return (
                 <li
-                  key={o.t}
+                  key={k}
                   ref={k === 0 ? opt : undefined}
                   className={cn(
                     'flex h-14 items-center gap-3 rounded-2xl px-5 text-[20px] font-medium transition-[background-color,color,transform] duration-300',
@@ -211,7 +239,7 @@ function SceneInteracao({ run }: { run: boolean }) {
                   >
                     {on && <Check className="size-4" strokeWidth={3} aria-hidden="true" />}
                   </span>
-                  {o.t}
+                  {m.opts[k]}
                 </li>
               )
             })}
@@ -219,19 +247,19 @@ function SceneInteracao({ run }: { run: boolean }) {
         </Card>
       </Shot>
       <Shot at={1} cur={s >= 4 ? 1 : 0}>
-        <Chip icon={Presentation}>No projetor</Chip>
+        <Chip icon={Presentation}>{m.projector}</Chip>
         <Card className="mt-4 w-[480px] px-7 py-6">
-          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Enquete ao vivo</p>
-          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Qual recurso você quer ver primeiro?</p>
+          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">{m.live}</p>
+          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">{m.q}</p>
           <ul className="mt-4 grid gap-3">
             {OPTS.map((o, k) => (
-              <li key={o.t}>
+              <li key={k}>
                 <p className="flex items-center justify-between text-[20px] font-medium">
                   <span className="flex items-center gap-2">
-                    {o.t}
+                    {m.opts[k]}
                     {k === 0 && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[oklch(0.95_0.04_295)] px-2 py-0.5 text-[16px] font-semibold text-[oklch(0.42_0.22_295)]">
-                        <Check className="size-4" strokeWidth={3} aria-hidden="true" /> seu voto
+                        <Check className="size-4" strokeWidth={3} aria-hidden="true" /> {m.yourVote}
                       </span>
                     )}
                   </span>
@@ -252,7 +280,7 @@ function SceneInteracao({ run }: { run: boolean }) {
           </ul>
         </Card>
         <Chip icon={Users} className="mt-3 tabular-nums">
-          {Math.round(24 * prog)} de 24 · sem nomes
+          {m.count(Math.round(24 * prog))}
         </Chip>
       </Shot>
       <Cursor root={root} to={s >= 1 && s <= 3 ? opt : null} at={[0.8, 0.95]} tap={s >= 2 ? 1 : 0} show={run && s <= 3} />
@@ -262,9 +290,45 @@ function SceneInteracao({ run }: { run: boolean }) {
 
 /* ---------------------------------------------------------------- 2 · feedback */
 
+const SCENE_FEEDBACK = {
+  pt: {
+    phone: 'No celular de quem assiste',
+    slide: 'Física · slide 6',
+    q: 'Como está o ritmo?',
+    slower: 'Explicar mais devagar',
+    ok: 'Tudo certo',
+    presenter: 'No modo apresentador · só você vê',
+    signals: 'Sinais da turma',
+    meta: 'sem nomes · últimos 3 min',
+    asked: '2 pessoas pediram mais devagar',
+  },
+  en: {
+    phone: 'On the audience’s phone',
+    slide: 'Physics · slide 6',
+    q: 'How’s the pace?',
+    slower: 'Explain more slowly',
+    ok: 'All good',
+    presenter: 'In presenter view · only you see it',
+    signals: 'Class signals',
+    meta: 'no names · last 3 min',
+    asked: '2 people asked to slow down',
+  },
+  es: {
+    phone: 'En el celular del público',
+    slide: 'Física · diapositiva 6',
+    q: '¿Qué tal el ritmo?',
+    slower: 'Explicar más despacio',
+    ok: 'Todo bien',
+    presenter: 'Vista del presentador · solo tú lo ves',
+    signals: 'Señales de la clase',
+    meta: 'sin nombres · últimos 3 min',
+    asked: '2 personas pidieron ir más despacio',
+  },
+}
 const D_FEEDBACK = [1000, 450, 650, 600, 750, 800, 2400]
 function SceneFeedback({ run }: { run: boolean }) {
   // 0 vai ao botão · 1 toque · 2 afasta · 3 outro toque · 4 modo apresentador · 5 conta 1 · 6 conta 2
+  const m = useMsgs(SCENE_FEEDBACK)
   const s = useLoop(D_FEEDBACK, run)
   const root = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLDivElement>(null)
@@ -274,10 +338,10 @@ function SceneFeedback({ run }: { run: boolean }) {
   return (
     <div ref={root} className="relative h-full">
       <Shot at={0} cur={s >= 4 ? 1 : 0}>
-        <Chip icon={Smartphone}>No celular de quem assiste</Chip>
+        <Chip icon={Smartphone}>{m.phone}</Chip>
         <Card className="mt-5 w-[460px] p-7">
-          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Física · slide 6</p>
-          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Como está o ritmo?</p>
+          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">{m.slide}</p>
+          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">{m.q}</p>
           <div className="relative mt-6">
             <div
               ref={pill}
@@ -288,7 +352,7 @@ function SceneFeedback({ run }: { run: boolean }) {
                 press && run && 'animate-[cos-btn-press_.32s_ease-out]',
               )}
             >
-              <Hand className="size-6" aria-hidden="true" /> Explicar mais devagar
+              <Hand className="size-6" aria-hidden="true" /> {m.slower}
             </div>
             {tap > 0 && run && (
               <span
@@ -299,20 +363,20 @@ function SceneFeedback({ run }: { run: boolean }) {
               </span>
             )}
           </div>
-          <div className="mt-3 flex h-14 items-center justify-center rounded-full text-[19px] font-medium text-[#5d5875] ring-1 ring-[#e6e1f3]">Tudo certo</div>
+          <div className="mt-3 flex h-14 items-center justify-center rounded-full text-[19px] font-medium text-[#5d5875] ring-1 ring-[#e6e1f3]">{m.ok}</div>
         </Card>
       </Shot>
       <Shot at={1} cur={s >= 4 ? 1 : 0}>
-        <Chip icon={Monitor}>No modo apresentador · só você vê</Chip>
+        <Chip icon={Monitor}>{m.presenter}</Chip>
         <Card className="mt-5 w-[460px] p-7">
-          <p className="text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Sinais da turma</p>
+          <p className="text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">{m.signals}</p>
           <div className="mt-5 flex items-center gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[oklch(0.95_0.04_295)] text-[oklch(0.45_0.22_295)]">
               <Hand className="size-7" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[20px] leading-tight font-semibold">Explicar mais devagar</p>
-              <p className="mt-1 text-[17px] text-[#5d5875]">sem nomes · últimos 3 min</p>
+              <p className="text-[20px] leading-tight font-semibold">{m.slower}</p>
+              <p className="mt-1 text-[17px] text-[#5d5875]">{m.meta}</p>
             </div>
             <span
               key={count}
@@ -322,7 +386,7 @@ function SceneFeedback({ run }: { run: boolean }) {
             </span>
           </div>
           <div className="mt-5 flex items-center justify-between border-t border-[#ece8f6] pt-4 text-[18px] text-[#5d5875]">
-            <span>Tudo certo</span>
+            <span>{m.ok}</span>
             <span className="font-semibold tabular-nums">14</span>
           </div>
         </Card>
@@ -330,7 +394,7 @@ function SceneFeedback({ run }: { run: boolean }) {
           icon={Hand}
           className={cn('mt-4 text-[17px] transition-[opacity,transform] duration-500', count === 2 ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}
         >
-          2 pessoas pediram mais devagar
+          {m.asked}
         </Chip>
       </Shot>
       <Cursor
@@ -346,10 +410,68 @@ function SceneFeedback({ run }: { run: boolean }) {
 
 /* ---------------------------------------------------------------- 3 · perguntas anônimas */
 
-const Q = 'Pode explicar de novo a diferença?'
+// a pergunta digitada: o comprimento (Q.length) define o tempo de digitação; mantenha perto do português
+const SCENE_ANONIMA = {
+  pt: {
+    q: 'Pode explicar de novo a diferença?',
+    phone: 'No celular de quem assiste',
+    yourQ: 'Sua pergunta',
+    who: 'Quem vê',
+    only: 'Só o professor',
+    classNoName: 'Turma, sem nome',
+    send: 'Enviar',
+    sent: 'Enviada',
+    presenter: 'No modo apresentador',
+    questions: 'Perguntas',
+    isNew: 'NOVA',
+    onlyYou: 'Só você vê',
+    meta: 'Anônima · agora',
+    reply: 'Responder',
+    project: 'Projetar',
+    hidden: 'A turma e o projetor não veem',
+  },
+  en: {
+    q: 'Can you re-explain the difference?',
+    phone: 'On the audience’s phone',
+    yourQ: 'Your question',
+    who: 'Who sees it',
+    only: 'Only the teacher',
+    classNoName: 'Class, no name',
+    send: 'Send',
+    sent: 'Sent',
+    presenter: 'In presenter view',
+    questions: 'Questions',
+    isNew: 'NEW',
+    onlyYou: 'Only you see it',
+    meta: 'Anonymous · just now',
+    reply: 'Reply',
+    project: 'Project',
+    hidden: 'The class and projector can’t see it',
+  },
+  es: {
+    q: '¿Explicas otra vez la diferencia?',
+    phone: 'En el celular del público',
+    yourQ: 'Tu pregunta',
+    who: 'Quién la ve',
+    only: 'Solo el docente',
+    classNoName: 'Clase, sin nombre',
+    send: 'Enviar',
+    sent: 'Enviada',
+    presenter: 'En la vista del presentador',
+    questions: 'Preguntas',
+    isNew: 'NUEVA',
+    onlyYou: 'Solo tú la ves',
+    meta: 'Anónima · ahora',
+    reply: 'Responder',
+    project: 'Proyectar',
+    hidden: 'Ni la clase ni el proyector la ven',
+  },
+}
 const D_ANONIMA = [800, 1600, 800, 450, 800, 650, 2700]
 function SceneAnonima({ run }: { run: boolean }) {
   // 0 vai à caixa · 1 digita · 2 vai a "Só o professor" · 3 marca · 4 vai a Enviar · 5 envia · 6 chega ao professor
+  const m = useMsgs(SCENE_ANONIMA)
+  const Q = m.q
   const s = useLoop(D_ANONIMA, run)
   const root = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -363,16 +485,16 @@ function SceneAnonima({ run }: { run: boolean }) {
   return (
     <div ref={root} className="relative h-full">
       <Shot at={0} cur={s >= 6 ? 1 : 0} fly>
-        <Chip icon={Smartphone}>No celular de quem assiste</Chip>
+        <Chip icon={Smartphone}>{m.phone}</Chip>
         <Card className="mt-5 w-[480px] p-7">
-          <p className="text-[17px] font-semibold text-[#5d5875]">Sua pergunta</p>
+          <p className="text-[17px] font-semibold text-[#5d5875]">{m.yourQ}</p>
           <div ref={box} className="mt-2 flex h-[68px] items-center overflow-hidden rounded-2xl bg-[#f6f4fc] px-5 text-[22px] leading-[30px] ring-1 ring-[#e6e1f3]">
             <p className="min-w-0 whitespace-nowrap">
               {Q.slice(0, typed)}
               {s < 5 && <span className="ml-0.5 inline-block h-[24px] w-[2px] translate-y-[4px] animate-[cos-caret_1s_steps(1)_infinite] bg-[oklch(0.55_0.24_295)]" />}
             </p>
           </div>
-          <p className="mt-5 text-[17px] font-semibold text-[#5d5875]">Quem vê</p>
+          <p className="mt-5 text-[17px] font-semibold text-[#5d5875]">{m.who}</p>
           <div className="mt-2 grid grid-cols-2 gap-3">
             <div
               ref={only}
@@ -382,10 +504,10 @@ function SceneAnonima({ run }: { run: boolean }) {
                 s === 3 && 'scale-[.97]',
               )}
             >
-              <Lock className="size-[18px]" aria-hidden="true" /> Só o professor
+              <Lock className="size-[18px]" aria-hidden="true" /> {m.only}
             </div>
             <div className="flex h-[52px] items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-medium text-[#5d5875] ring-1 ring-[#e6e1f3]">
-              Turma, sem nome
+              {m.classNoName}
             </div>
           </div>
           <div
@@ -396,31 +518,31 @@ function SceneAnonima({ run }: { run: boolean }) {
             )}
           >
             {sent && <Check className="size-5" strokeWidth={3} aria-hidden="true" />}
-            {sent ? 'Enviada' : 'Enviar'}
+            {sent ? m.sent : m.send}
           </div>
         </Card>
       </Shot>
       <Shot at={1} cur={s >= 6 ? 1 : 0}>
-        <Chip icon={Monitor}>No modo apresentador</Chip>
+        <Chip icon={Monitor}>{m.presenter}</Chip>
         <Card className="mt-5 w-[480px] p-7">
           <p className="flex items-center justify-between">
-            <span className="text-[17px] font-semibold tracking-[0.08em] text-[#5d5875] uppercase">Perguntas</span>
+            <span className="text-[17px] font-semibold tracking-[0.08em] text-[#5d5875] uppercase">{m.questions}</span>
             <span className="flex items-center gap-2">
-              <span className="rounded-full bg-[oklch(0.5_0.24_295)] px-2.5 py-0.5 text-[16px] font-bold tracking-[0.04em] text-white">NOVA</span>
+              <span className="rounded-full bg-[oklch(0.5_0.24_295)] px-2.5 py-0.5 text-[16px] font-bold tracking-[0.04em] text-white">{m.isNew}</span>
               <span className="flex items-center gap-1.5 rounded-full bg-[oklch(0.95_0.04_295)] px-2.5 py-0.5 text-[16px] font-semibold text-[oklch(0.42_0.22_295)]">
-                <Lock className="size-4" aria-hidden="true" /> Só você vê
+                <Lock className="size-4" aria-hidden="true" /> {m.onlyYou}
               </span>
             </span>
           </p>
           <p className="mt-4 text-[22px] leading-[1.3] font-semibold tracking-[-0.01em]">“{Q}”</p>
-          <p className="mt-2 text-[17px] text-[#5d5875]">Anônima · agora</p>
+          <p className="mt-2 text-[17px] text-[#5d5875]">{m.meta}</p>
           <div className="mt-5 grid grid-cols-2 gap-3 text-[18px] font-semibold">
-            <span className="flex h-[52px] items-center justify-center rounded-full bg-[oklch(0.5_0.24_295)] text-white">Responder</span>
-            <span className="flex h-[52px] items-center justify-center rounded-full bg-white text-[#1b1530] ring-1 ring-[#e6e1f3]">Projetar</span>
+            <span className="flex h-[52px] items-center justify-center rounded-full bg-[oklch(0.5_0.24_295)] text-white">{m.reply}</span>
+            <span className="flex h-[52px] items-center justify-center rounded-full bg-white text-[#1b1530] ring-1 ring-[#e6e1f3]">{m.project}</span>
           </div>
         </Card>
         <Chip icon={EyeOff} className="mt-4">
-          A turma e o projetor não veem
+          {m.hidden}
         </Chip>
       </Shot>
       <Cursor
@@ -437,17 +559,56 @@ function SceneAnonima({ run }: { run: boolean }) {
 /* ---------------------------------------------------------------- 4 · leitor de tela */
 
 // passo → alvo do foco (0 título, 1 texto, 2 lista, 3 imagem, 4 botão) e o que é lido
-const READ = [
-  { at: 1, kind: 'Texto', text: 'O slide vira texto com títulos.' },
-  { at: 2, kind: 'Lista, 3 itens', text: 'Leitor de tela, Baixa visão, Modo calmo' },
-  { at: 3, kind: 'Imagem', text: 'Turma em roda, cada um com o celular' },
-  { at: 4, kind: 'Botão', text: 'Explicar mais devagar' },
-  { at: 4, kind: 'Baixa visão · até 250%', text: 'Ampliado e lido em voz alta', zoom: true },
-  { at: 0, kind: 'Título nível 2', text: 'Uma aula para todos' },
-]
+const READ = [{ at: 1 }, { at: 2 }, { at: 3 }, { at: 4 }, { at: 4, zoom: true }, { at: 0 }]
+// o que é lido em cada passo (mesma ordem de READ)
+const SCENE_LEITOR = {
+  pt: {
+    title: 'Uma aula para todos',
+    text: 'O slide vira texto com títulos.',
+    list: ['Leitor de tela', 'Baixa visão', 'Modo calmo'],
+    btn: 'Explicar mais devagar',
+    read: [
+      { kind: 'Texto', text: 'O slide vira texto com títulos.' },
+      { kind: 'Lista, 3 itens', text: 'Leitor de tela, Baixa visão, Modo calmo' },
+      { kind: 'Imagem', text: 'Turma em roda, cada um com o celular' },
+      { kind: 'Botão', text: 'Explicar mais devagar' },
+      { kind: 'Baixa visão · até 250%', text: 'Ampliado e lido em voz alta' },
+      { kind: 'Título nível 2', text: 'Uma aula para todos' },
+    ],
+  },
+  en: {
+    title: 'A class for everyone',
+    text: 'The slide as text, with headings.',
+    list: ['Screen reader', 'Low vision', 'Calm mode'],
+    btn: 'Explain more slowly',
+    read: [
+      { kind: 'Text', text: 'The slide as text, with headings.' },
+      { kind: 'List, 3 items', text: 'Screen reader, Low vision, Calm mode' },
+      { kind: 'Image', text: 'Class in a circle, each with a phone' },
+      { kind: 'Button', text: 'Explain more slowly' },
+      { kind: 'Low vision · up to 250%', text: 'Zoomed in and read aloud' },
+      { kind: 'Heading level 2', text: 'A class for everyone' },
+    ],
+  },
+  es: {
+    title: 'Una clase para todos',
+    text: 'La diapositiva, en texto y títulos.',
+    list: ['Lector de pantalla', 'Baja visión', 'Modo calmo'],
+    btn: 'Explicar más despacio',
+    read: [
+      { kind: 'Texto', text: 'La diapositiva, en texto y títulos.' },
+      { kind: 'Lista, 3 elementos', text: 'Lector de pantalla, Baja visión, Modo calmo' },
+      { kind: 'Imagen', text: 'Clase en ronda, cada uno con su celular' },
+      { kind: 'Botón', text: 'Explicar más despacio' },
+      { kind: 'Baja visión · hasta 250%', text: 'Ampliado y leído en voz alta' },
+      { kind: 'Encabezado nivel 2', text: 'Una clase para todos' },
+    ],
+  },
+}
 const D_LEITOR = [1500, 1700, 1600, 1300, 1900, 1700]
 type Box = { x: number; y: number; w: number; h: number }
 function SceneLeitor({ run }: { run: boolean }) {
+  const m = useMsgs(SCENE_LEITOR)
   const s = useLoop(D_LEITOR, run)
   const inner = useRef<HTMLDivElement>(null)
   const rH = useRef<HTMLParagraphElement>(null)
@@ -468,9 +629,10 @@ function SceneLeitor({ run }: { run: boolean }) {
     return () => {
       live = false
     }
+    // mede de novo quando o idioma muda (o texto muda de tamanho)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  const cur = READ[s]
+  }, [m])
+  const cur = { ...READ[s], ...m.read[s] }
   const b = boxes[cur.at]
   const btn = boxes[4]
   const pad = 9
@@ -494,20 +656,20 @@ function SceneLeitor({ run }: { run: boolean }) {
         >
           <div className="min-w-0 flex-1">
             <p ref={rH} className="w-fit text-[30px] leading-[1.15] font-semibold tracking-[-0.025em]">
-              Uma aula para todos
+              {m.title}
             </p>
             <p ref={rT} className="mt-3 w-fit text-[19px] leading-[1.3] text-[#4a4560]">
-              O slide vira texto com títulos.
+              {m.text}
             </p>
             <ul ref={rL} className="mt-4 grid w-fit text-[19px] leading-[1.35] text-[#1b1530]">
-              {['Leitor de tela', 'Baixa visão', 'Modo calmo'].map((x) => (
+              {m.list.map((x) => (
                 <li key={x} className="flex items-center gap-2.5">
                   <span className="size-2 rounded-full bg-[oklch(0.55_0.24_295)]" /> {x}
                 </li>
               ))}
             </ul>
             <span ref={rB} className="mt-[18px] inline-flex h-10 items-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] px-4 text-[17px] font-semibold text-white">
-              <Hand className="size-[18px]" aria-hidden="true" /> Explicar mais devagar
+              <Hand className="size-[18px]" aria-hidden="true" /> {m.btn}
             </span>
           </div>
           <div
@@ -564,62 +726,114 @@ interface Row {
   cta?: boolean
 }
 
-const ROWS: Row[] = [
-  {
-    tag: 'Interação',
-    icon: BarChart3,
-    title: 'A turma toda responde ao mesmo tempo.',
-    body: 'Quem assiste entra pelo QR code, sem app e sem login, e responde enquetes, quiz e mural no próprio celular. O projetor mostra só o total da sala.',
-    bullets: [
-      { icon: Smartphone, text: 'Responde no celular, do lugar' },
-      { icon: BarChart3, text: 'Resultado ao vivo no projetor' },
-      { icon: EyeOff, text: 'Ninguém vê quem votou em quê' },
-    ],
-    scene: SceneInteracao,
-    label: 'Animação: no celular, quem assiste toca em “Perguntas sem expor”; no projetor, as barras da enquete crescem até 24 de 24 respostas, sem nomes.',
-    cta: true,
-  },
-  {
-    tag: 'Feedback',
-    icon: Hand,
-    title: 'Se alguém se perdeu, você fica sabendo.',
-    body: 'Um toque em “Explicar mais devagar” chega ao seu celular como uma contagem, sem nomes. A aula não para e ninguém precisa levantar a mão.',
-    bullets: [
-      { icon: Hand, text: 'Um toque, sem interromper' },
-      { icon: Smartphone, text: 'Contagem no modo apresentador e no seu celular' },
-      { icon: EyeOff, text: 'O projetor não mostra nada' },
-    ],
-    scene: SceneFeedback,
-    label: 'Animação: no celular, quem assiste toca em “Explicar mais devagar”; no modo apresentador, só você vê o contador subir para 1 e depois 2, sem nomes.',
-  },
-  {
-    tag: 'Perguntas anônimas',
-    icon: Lock,
-    title: 'A dúvida chega, mesmo de quem não falaria.',
-    body: 'Antes de enviar, a pessoa escolhe quem vê. Com “Só o professor”, a pergunta vai direto para você. Para alunos tímidos, ansiosos ou com TEA, perguntar deixa de ser uma barreira.',
-    bullets: [
-      { icon: MessageCircle, text: 'Pergunta escrita, no próprio ritmo' },
-      { icon: Lock, text: '“Só o professor” ou a turma, sem nome' },
-      { icon: Check, text: 'Você decide o que projetar' },
-    ],
-    scene: SceneAnonima,
-    label: 'Animação: quem assiste escreve uma pergunta, escolhe “Só o professor” e envia; ela chega como nova no modo apresentador, marcada “Só você vê”.',
-  },
-  {
-    id: 'acessibilidade',
-    tag: 'Leitor de tela',
-    icon: Accessibility,
-    title: 'O mesmo slide, para quem não enxerga a tela.',
-    body: 'No modo leitor de tela, o slide vira texto organizado por títulos para VoiceOver, TalkBack e NVDA. Em baixa visão, amplia até 250% com leitura em voz alta.',
-    bullets: [
-      { icon: Accessibility, text: 'Texto por títulos, navegável' },
-      { icon: AudioLines, text: 'Leitura em voz alta e baixa visão' },
-      { icon: Smartphone, text: 'Cada pessoa escolhe no celular' },
-    ],
-    scene: SceneLeitor,
-    label: 'Animação: o foco do leitor de tela passa pelo texto, pela lista, pela imagem (com sua descrição) e pelo botão do slide, que depois é ampliado para baixa visão, e a legenda mostra o que é lido em voz alta.',
-  },
+/** O que não muda com o idioma (ícones, cenas, âncora, CTA). O texto vem de ROWS_MSGS, na mesma ordem. */
+const ROWS: (Pick<Row, 'id' | 'icon' | 'scene' | 'cta'> & { bullets: LucideIcon[] })[] = [
+  { icon: BarChart3, bullets: [Smartphone, BarChart3, EyeOff], scene: SceneInteracao, cta: true },
+  { icon: Hand, bullets: [Hand, Smartphone, EyeOff], scene: SceneFeedback },
+  { icon: Lock, bullets: [MessageCircle, Lock, Check], scene: SceneAnonima },
+  { id: 'acessibilidade', icon: Accessibility, bullets: [Accessibility, AudioLines, Smartphone], scene: SceneLeitor },
 ]
+
+type RowText = { tag: string; title: string; body: string; bullets: string[]; label: string }
+
+const ROWS_MSGS: { pt: RowText[]; en: RowText[]; es: RowText[] } = {
+  pt: [
+    {
+      tag: 'Interação',
+      title: 'A turma toda responde ao mesmo tempo.',
+      body: 'Quem assiste entra pelo QR code, sem app e sem login, e responde enquetes, quiz e mural no próprio celular. O projetor mostra só o total da sala.',
+      bullets: ['Responde no celular, do lugar', 'Resultado ao vivo no projetor', 'Ninguém vê quem votou em quê'],
+      label: 'Animação: no celular, quem assiste toca em “Perguntas sem expor”; no projetor, as barras da enquete crescem até 24 de 24 respostas, sem nomes.',
+    },
+    {
+      tag: 'Feedback',
+      title: 'Se alguém se perdeu, você fica sabendo.',
+      body: 'Um toque em “Explicar mais devagar” chega ao seu celular como uma contagem, sem nomes. A aula não para e ninguém precisa levantar a mão.',
+      bullets: ['Um toque, sem interromper', 'Contagem no modo apresentador e no seu celular', 'O projetor não mostra nada'],
+      label: 'Animação: no celular, quem assiste toca em “Explicar mais devagar”; no modo apresentador, só você vê o contador subir para 1 e depois 2, sem nomes.',
+    },
+    {
+      tag: 'Perguntas anônimas',
+      title: 'A dúvida chega, mesmo de quem não falaria.',
+      body: 'Antes de enviar, a pessoa escolhe quem vê. Com “Só o professor”, a pergunta vai direto para você. Para alunos tímidos, ansiosos ou com TEA, perguntar deixa de ser uma barreira.',
+      bullets: ['Pergunta escrita, no próprio ritmo', '“Só o professor” ou a turma, sem nome', 'Você decide o que projetar'],
+      label: 'Animação: quem assiste escreve uma pergunta, escolhe “Só o professor” e envia; ela chega como nova no modo apresentador, marcada “Só você vê”.',
+    },
+    {
+      tag: 'Leitor de tela',
+      title: 'O mesmo slide, para quem não enxerga a tela.',
+      body: 'No modo leitor de tela, o slide vira texto organizado por títulos para VoiceOver, TalkBack e NVDA. Em baixa visão, amplia até 250% com leitura em voz alta.',
+      bullets: ['Texto por títulos, navegável', 'Leitura em voz alta e baixa visão', 'Cada pessoa escolhe no celular'],
+      label: 'Animação: o foco do leitor de tela passa pelo texto, pela lista, pela imagem (com sua descrição) e pelo botão do slide, que depois é ampliado para baixa visão, e a legenda mostra o que é lido em voz alta.',
+    },
+  ],
+  en: [
+    {
+      tag: 'Interaction',
+      title: 'The whole class answers at once.',
+      body: 'The audience joins with a QR code, no app and no login, and answers polls, quizzes and the class board on their own phones. The projector only shows the room’s totals.',
+      bullets: ['Answer on your phone, from your seat', 'Live results on the projector', 'No one sees who voted for what'],
+      label: 'Animation: on their phone, an audience member taps “Questions, no exposure”; on the projector, the poll bars grow to 24 of 24 answers, with no names.',
+    },
+    {
+      tag: 'Feedback',
+      title: 'If someone gets lost, you’ll know.',
+      body: 'One tap on “Explain more slowly” reaches your phone as a count, with no names. The class keeps going and no one has to raise a hand.',
+      bullets: ['One tap, no interruption', 'A count in presenter view and on your phone', 'The projector shows nothing'],
+      label: 'Animation: on their phone, an audience member taps “Explain more slowly”; in presenter view, only you see the counter go up to 1 and then 2, with no names.',
+    },
+    {
+      tag: 'Anonymous questions',
+      title: 'Questions arrive, even from those who wouldn’t speak up.',
+      body: 'Before sending, each person chooses who sees it. With “Only the teacher”, the question comes straight to you. For shy, anxious or autistic students, asking stops being a barrier.',
+      bullets: ['Written questions, at their own pace', '“Only the teacher” or the class, no name', 'You decide what to project'],
+      label: 'Animation: an audience member types a question, picks “Only the teacher” and sends it; it arrives as new in presenter view, marked “Only you see it”.',
+    },
+    {
+      tag: 'Screen reader',
+      title: 'The same slide, for those who can’t see the screen.',
+      body: 'In screen reader mode, the slide becomes text organized by headings for VoiceOver, TalkBack and NVDA. In low vision mode, it zooms up to 250% and reads aloud.',
+      bullets: ['Text by headings, easy to navigate', 'Read aloud and low vision', 'Each person chooses on their phone'],
+      label: 'Animation: the screen reader focus moves through the slide’s text, list, image (with its description) and button, which is then zoomed in for low vision, while the caption shows what is read aloud.',
+    },
+  ],
+  es: [
+    {
+      tag: 'Interacción',
+      title: 'Toda la clase responde a la vez.',
+      body: 'El público entra con un código QR, sin app y sin registro, y responde encuestas, quiz y mural desde su propio celular. El proyector muestra solo el total de la sala.',
+      bullets: ['Responde en el celular, desde su lugar', 'Resultados en vivo en el proyector', 'Nadie ve quién votó qué'],
+      label: 'Animación: en el celular, alguien del público toca “Preguntas sin exponerse”; en el proyector, las barras de la encuesta crecen hasta 24 de 24 respuestas, sin nombres.',
+    },
+    {
+      tag: 'Feedback',
+      title: 'Si alguien se pierde, te enteras.',
+      body: 'Un toque en “Explicar más despacio” llega a tu celular como un conteo, sin nombres. La clase no se detiene y nadie tiene que levantar la mano.',
+      bullets: ['Un toque, sin interrumpir', 'Conteo en la vista del presentador y en tu celular', 'El proyector no muestra nada'],
+      label: 'Animación: en el celular, alguien del público toca “Explicar más despacio”; en la vista del presentador, solo tú ves el contador subir a 1 y luego a 2, sin nombres.',
+    },
+    {
+      tag: 'Preguntas anónimas',
+      title: 'La duda llega, incluso de quien no hablaría.',
+      body: 'Antes de enviar, cada persona elige quién la ve. Con “Solo el docente”, la pregunta te llega directo. Para estudiantes tímidos, ansiosos o con TEA, preguntar deja de ser una barrera.',
+      bullets: ['Pregunta escrita, a su propio ritmo', '“Solo el docente” o la clase, sin nombre', 'Tú decides qué proyectar'],
+      label: 'Animación: alguien del público escribe una pregunta, elige “Solo el docente” y la envía; llega como nueva a la vista del presentador, marcada “Solo tú la ves”.',
+    },
+    {
+      tag: 'Lector de pantalla',
+      title: 'La misma diapositiva, para quien no ve la pantalla.',
+      body: 'En el modo lector de pantalla, la diapositiva se vuelve texto organizado por títulos para VoiceOver, TalkBack y NVDA. En baja visión, se amplía hasta 250% con lectura en voz alta.',
+      bullets: ['Texto por títulos, navegable', 'Lectura en voz alta y baja visión', 'Cada persona elige en su celular'],
+      label: 'Animación: el foco del lector de pantalla pasa por el texto, la lista, la imagen (con su descripción) y el botón de la diapositiva, que luego se amplía para baja visión, y el subtítulo muestra lo que se lee en voz alta.',
+    },
+  ],
+}
+
+const UI = {
+  pt: { pause: 'Pausar animações', cta: 'Quero testar', seeIt: 'Quer ver de verdade?', demo: 'Entre numa apresentação de exemplo', newTab: ' (abre em nova aba)' },
+  en: { pause: 'Pause animations', cta: 'I want to try it', seeIt: 'Want to see it for real?', demo: 'Join a sample presentation', newTab: ' (opens in a new tab)' },
+  es: { pause: 'Pausar animaciones', cta: 'Quiero probarlo', seeIt: '¿Quieres verlo de verdad?', demo: 'Entra a una presentación de ejemplo', newTab: ' (se abre en una pestaña nueva)' },
+}
 
 /**
  * A cena é desenhada em 560×520 e encolhe para caber no cartão. Abaixo de 480px o palco
@@ -642,6 +856,7 @@ function useFit(ref: RefObject<HTMLDivElement | null>) {
 }
 
 function FeatureRow({ r, flip, paused, reduce }: { r: Row; flip: boolean; paused: boolean; reduce: boolean }) {
+  const ui = useMsgs(UI)
   const [ref, inView] = useInView<HTMLDivElement>()
   const { k, w } = useFit(ref)
   const Scene = r.scene
@@ -680,7 +895,7 @@ function FeatureRow({ r, flip, paused, reduce }: { r: Row; flip: boolean; paused
             href="#contato"
             className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[oklch(0.45_0.22_295)] px-6 text-[16px] font-semibold text-white hover:bg-[oklch(0.4_0.22_295)]"
           >
-            Quero testar <ArrowRight className="size-4" aria-hidden="true" />
+            {ui.cta} <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         )}
       </div>
@@ -692,6 +907,12 @@ export function FeatureRows() {
   const reduce = !!useReducedMotion()
   // a mesma pausa do botão do topo (uma só para a página)
   const { still: paused, toggle } = useStill()
+  const ui = useMsgs(UI)
+  const text = useMsgs(ROWS_MSGS)
+  const rows: Row[] = ROWS.map((base, i) => {
+    const tx = text[i]
+    return { ...base, ...tx, bullets: base.bullets.map((icon, k) => ({ icon, text: tx.bullets[k] })) }
+  })
   return (
     <div>
       {!reduce && (
@@ -703,19 +924,19 @@ export function FeatureRows() {
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-[#1b1530] ring-1 ring-[#e6e1f3] hover:bg-[#f7f5fe]"
           >
             {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-            Pausar animações
+            {ui.pause}
           </button>
         </div>
       )}
       <div className="grid gap-24 lg:gap-32">
-        {ROWS.map((r, i) => (
-          <FeatureRow key={r.tag} r={r} flip={i % 2 === 1} paused={paused} reduce={reduce} />
+        {rows.map((r, i) => (
+          <FeatureRow key={i} r={r} flip={i % 2 === 1} paused={paused} reduce={reduce} />
         ))}
       </div>
       <p className="mt-16 text-center text-[15px] text-[#5d5875]">
-        Quer ver de verdade?{' '}
+        {ui.seeIt}{' '}
         <a href={hero.primary.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-[oklch(0.45_0.22_295)] underline underline-offset-4">
-          Entre numa apresentação de exemplo<span className="sr-only"> (abre em nova aba)</span>
+          {ui.demo}<span className="sr-only">{ui.newTab}</span>
         </a>
       </p>
     </div>

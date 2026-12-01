@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import { Layout } from '@/components/layout'
+import { I18nProvider } from '@/i18n'
 import { Home } from '@/pages/home'
 import { ParticipePage } from '@/pages/participe'
 
@@ -9,6 +10,7 @@ const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 export default function App() {
   return (
+    <I18nProvider>
     <BrowserRouter basename={basename || '/'}>
       <Routes>
         <Route
@@ -25,5 +27,6 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </I18nProvider>
   )
 }
