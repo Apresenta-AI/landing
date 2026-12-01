@@ -409,16 +409,16 @@ function Examples() {
           {examples.title}
         </SectionHead>
         {/* no celular, um trilho com encaixe (dá para ver a ponta do próximo cartão) */}
-        <ul className="cos-rail -mx-5 mt-14 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pt-2 pb-4 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:items-start md:gap-6 md:overflow-visible md:px-0">
+        <ul className="cos-rail -mx-5 mt-14 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pt-2 pb-4 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:items-start lg:gap-6 lg:overflow-visible lg:px-0">
           {examples.items.map((e, i) => (
-            <li key={e.deck} className="w-[82vw] max-w-[22rem] shrink-0 snap-center md:w-auto md:max-w-none">
+            <li key={e.deck} className="w-[82vw] max-w-[22rem] shrink-0 snap-center lg:w-auto lg:max-w-none">
               <a
                 href={deckUrl(e.deck)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
                   'group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white/[0.06] p-2 ring-1 ring-white/15 backdrop-blur transition-[background-color,translate] duration-300 hover:-translate-y-1 hover:bg-white/[0.1] motion-reduce:transition-none',
-                  i === 1 && 'md:-translate-y-8 md:hover:-translate-y-9',
+                  i === 1 && 'lg:-translate-y-8 lg:hover:-translate-y-9',
                 )}
               >
                 <img src={asset(e.image)} alt={e.imageAlt} loading="lazy" className="aspect-[16/10] w-full rounded-[1.3rem] object-cover" />
@@ -499,7 +499,7 @@ function CtaWho() {
 /** Chamada final: texto e públicos à esquerda, formulário de "missão" no espaço à direita. */
 function FinalCta() {
   return (
-    <section id="contato" aria-labelledby="contato-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-16 pb-20 sm:pt-24 sm:pb-24">
+    <section id="contato" aria-labelledby="contato-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-16 pb-12 sm:pt-24 sm:pb-16">
       <Stars count={50} className="-z-10" />
       <Glows>
         <Nebula darkOnly={false} className="top-[18%] -left-[10%] h-[620px] w-[55%]" color="oklch(0.46 0.24 295 / 0.4)" />

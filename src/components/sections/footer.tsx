@@ -631,24 +631,36 @@ function ClassroomScene() {
 }
 
 function FooterClassroom() {
-  const links = [...PRODUCT, ...PROJECT]
   return (
-    <footer className="relative isolate overflow-hidden bg-[#0a0912] text-white">
-      <div className="container-page flex flex-col items-center pt-20 text-center">
+    // mesmo céu da seção do formulário (cor da noite, estrelas e nebulosa violeta), para o rodapé continuar a página
+    <footer className="cos-night-footer relative isolate overflow-hidden bg-[var(--night)] text-white">
+      <Stars count={40} className="-z-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute top-24 left-1/2 -z-10 h-[28rem] w-[70%] -translate-x-1/2 rounded-[50%] bg-[oklch(0.46_0.24_295/0.28)] blur-[110px]" />
+      <div className="container-page flex flex-col items-center pt-8 text-center sm:pt-12">
         <Brand />
         <p className="mt-3 text-[15px] text-white/65">{TAGLINE}</p>
-        <nav aria-label="Rodapé" className="mt-8">
-          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-[14px]">
-            {links.map((l) => (
+        <nav aria-label="Rodapé" className="mt-7 grid justify-items-center gap-2">
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-[15px]">
+            {PRODUCT.map((l) => (
               <li key={l.label}>
                 <FLink l={l} />
               </li>
             ))}
           </ul>
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px]">
+            {PROJECT.map((l) => (
+              <li key={l.label}>
+                <FLink l={l} className="text-white/60" />
+              </li>
+            ))}
+          </ul>
         </nav>
       </div>
+      {/* a sala: até 1600px de largura; acima disso as bordas somem no céu, em vez de a imagem crescer */}
       <div className="-mt-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_82%,transparent)] sm:-mt-10">
-        <ClassroomScene />
+        <div className="mx-auto max-w-[1600px] min-[1600px]:[mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
+          <ClassroomScene />
+        </div>
       </div>
       <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 pb-6 text-[13px] text-white/55">
         <span>© 2026 {site.product.name} · Programa Centelha Alagoas</span>

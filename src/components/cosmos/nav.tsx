@@ -204,7 +204,7 @@ export function CosmosNav() {
             </span>
           </a>
 
-          <NavigationMenu value={open} onValueChange={setOpen} viewport={false} aria-label="Principal" className="static hidden max-w-none flex-none justify-start md:flex">
+          <NavigationMenu value={open} onValueChange={setOpen} viewport={false} aria-label="Principal" className="static hidden max-w-none flex-none justify-start lg:flex">
             <NavigationMenuList className="justify-start">
               {MENUS.map((m) => (
                 <NavigationMenuItem key={m.id} value={m.id} className="static">
@@ -220,10 +220,10 @@ export function CosmosNav() {
           </NavigationMenu>
 
           <div className="ml-auto flex items-center gap-1">
-            <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold md:inline-flex', tone)}>
+            <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold lg:inline-flex', tone)}>
               <a href="#faq">Ajuda</a>
             </Button>
-            <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold md:inline-flex', tone)}>
+            <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold lg:inline-flex', tone)}>
               <a href={JOIN} target="_blank" rel="noopener noreferrer">
                 Entrar<span className="sr-only"> numa apresentação (abre em nova aba)</span>
               </a>
@@ -241,7 +241,7 @@ export function CosmosNav() {
             {/* celular: painel de tela cheia com submenus, como na Wise */}
             <Sheet open={sheet} onOpenChange={(o) => { setSheet(o); if (!o) setSub(null) }}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-11 rounded-full text-white hover:bg-white/10 hover:text-white md:hidden" aria-label="Menu">
+                <Button variant="ghost" size="icon" className="size-11 rounded-full text-white hover:bg-white/10 hover:text-white lg:hidden" aria-label="Menu">
                   <Menu className="size-6" aria-hidden="true" />
                 </Button>
               </SheetTrigger>
