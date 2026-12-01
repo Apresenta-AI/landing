@@ -35,21 +35,6 @@ export const HOME_CONTROLS: PagedControl[] = [
   PAGE,
   // ---------- Cosmos
   {
-    key: 'formulario',
-    label: 'Formulário',
-    pages: ['cosmos'],
-    sections: ['contato'],
-    cycle: true,
-    options: [
-      { value: 'cartao', label: 'A · cartões empilhados (atual)' },
-      { value: 'vidro', label: 'D · vidro escuro' },
-      { value: 'convite', label: 'E · convite (bilhete)' },
-      { value: 'enquete', label: 'F · enquete do produto' },
-      { value: 'curto', label: 'G · curto (Gamma)' },
-      { value: 'missao', label: 'H · missão no espaço' },
-    ],
-  },
-  {
     key: 'tour',
     label: 'Na prática (passeio)',
     pages: ['cosmos'],

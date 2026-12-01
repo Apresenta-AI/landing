@@ -50,6 +50,22 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --grid-color: rgb(27 34 64 / 0.05);
+
+  --border-strong: oklch(15% 0 0 / 0.12);
+
+  --neon: oklch(80% 0.22 145);
+
+  --success: oklch(70% 0.18 155);
+
+  --warning: oklch(78% 0.18 75);
+
+  --glass-bg: oklch(99% 0 0 / 0.55);
+
+  --glass-border: oklch(15% 0 0 / 0.08);
+
+  --glass-strong-bg: rgb(255 255 255 / 0.7);
+
+  --glass-thin-bg: rgb(255 255 255 / 0.45);
 }
 
 .dark {
@@ -87,6 +103,22 @@
   --shadow-device: 0 0 0 1px #2e3254;
 
   --grid-color: rgb(241 240 250 / 0.04);
+
+  --border-strong: rgb(255 255 255 / 0.1);
+
+  --neon: oklch(80% 0.22 145);
+
+  --success: oklch(70% 0.18 155);
+
+  --warning: oklch(78% 0.18 75);
+
+  --glass-bg: rgb(28 28 28 / 0.55);
+
+  --glass-border: rgb(255 255 255 / 0.08);
+
+  --glass-strong-bg: rgb(28 28 28 / 0.6);
+
+  --glass-thin-bg: rgb(21 21 21 / 0.45);
 }
 
 @theme inline {
@@ -148,14 +180,21 @@
     from { height: var(--radix-accordion-content-height); }
     to { height: 0; }
   }
-
   @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-100% - var(--gap))); }
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+    }
   }
   @keyframes marquee-vertical {
-    from { transform: translateY(0); }
-    to { transform: translateY(calc(-100% - var(--gap))); }
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap, 1rem)));
+    }
   }
   @keyframes shiny-text {
     0%, 90%, 100% { background-position: calc(-100% - var(--shiny-width)) 0; }
@@ -164,7 +203,27 @@
   @keyframes border-beam {
     100% { offset-distance: 100%; }
   }
-}
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --color-border-strong: var(--border-strong);
+  --color-neon: var(--neon);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  --color-glass-thin-bg: var(--glass-thin-bg);
+  --color-glass-strong-bg: var(--glass-strong-bg);
+  --color-glass-border: var(--glass-border);
+  --color-glass-bg: var(--glass-bg)
+;
+  @keyframes shimmer {
+  from {
+    background-position: 200% 0;
+    }
+  to {
+    background-position: -200% 0;
+    }
+  }}
 
 @layer base {
   * {
@@ -554,23 +613,42 @@ html[data-lab-sections] main section[data-lab-controlled]::before { background: 
   .cos-crowd { animation: none; background: oklch(0.8 0.12 300 / 0.55); }
 }
 
-/* Formulário "vidro" (variante D): sem os cartões de trás, cartão de vidro escuro sobre o céu. */
-.cos-form-glass > [aria-hidden] { display: none; }
-.cos-form-glass > :last-child {
-  background: oklch(1 0 0 / 0.06);
-  border: 1px solid oklch(1 0 0 / 0.14);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 40px 100px -30px oklch(0.1 0.15 295 / 0.8);
-  backdrop-filter: blur(18px);
-}
-.cos-form-glass :is(input:not([type='checkbox']):not([type='radio']), textarea) {
-  background: oklch(0.2 0.04 292 / 0.7);
-  border-color: oklch(1 0 0 / 0.16);
+@utility scrollbar-hide {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+    scrollbar-width: none;
 }
 
-/* Formulário "missão": o foguete do botão decola em loop enquanto envia. */
-@keyframes cos-launch {
-  0% { transform: translate(0, 0); opacity: 1; }
-  70% { transform: translate(6px, -14px); opacity: 0; }
-  71% { transform: translate(-4px, 8px); opacity: 0; }
-  100% { transform: translate(0, 0); opacity: 1; }
+@utility mask-radial-fade {
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+}
+
+@utility mask-b-fade {
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+@utility glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+@utility glass-strong {
+    background: var(--glass-strong-bg);
+    backdrop-filter: blur(16px);
+}
+
+@utility glass-thin {
+    background: var(--glass-thin-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+}
+
+@utility press {
+    transition: transform 120ms var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+  }
 }

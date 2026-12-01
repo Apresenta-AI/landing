@@ -22,8 +22,7 @@ import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { deckUrl, examples, faq, hero } from '@/content/landing'
 import { Crowd } from './crowd'
-import { ContactForm } from '@/components/landing/contact'
-import { ContactInvite, ContactMission, ContactPoll, ContactShort } from './contact-variants'
+import { ContactMission } from './contact-mission'
 import { BouncyAccordion } from '@/components/motion/bouncy-accordion'
 import { DaySky, Glows, Horizon, Nebula, RingedPlanet, Space, Sparkle, Stars } from './space'
 import { HistoriaTour } from './historia'
@@ -91,19 +90,6 @@ function SectionHead({
     </div>
   )
 }
-
-/** Celular com uma captura real. */
-function Phone({ src, alt, className, tilt = 0 }: { src: string; alt: string; className?: string; tilt?: number }) {
-  return (
-    <div
-      className={cn('rounded-[2rem] border-[7px] border-[#16142b] bg-[#16142b] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] ring-1 ring-white/10', className)}
-      style={{ transform: tilt ? `rotate(${tilt}deg)` : undefined }}
-    >
-      <img src={asset(src)} alt={alt} loading="lazy" className="block aspect-[390/844] w-full rounded-[1.55rem] bg-white object-cover object-top" />
-    </div>
-  )
-}
-
 
 /** Esmaece a borda de uma seção escura até a cor exata da noite, para emendar sem linha. */
 
@@ -477,16 +463,16 @@ const CTA_WHO = [
   { icon: Mic, who: 'Palestrantes', what: 'a plateia respondendo no celular, do fundo do auditório' },
 ]
 
-function CtaHead({ center }: { center?: boolean }) {
+function CtaHead() {
   return (
     <>
       <Pill dark>
         <Sparkles className="size-3.5" aria-hidden="true" /> Programa Centelha Alagoas
       </Pill>
-      <h2 id="contato-title" className={cn('mt-5 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance text-white sm:text-[3.75rem]', center && 'mx-auto max-w-3xl')}>
+      <h2 id="contato-title" className="mt-5 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance text-white sm:text-[3.75rem]">
         Leve o <span className="bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Apresenta.ai</span> para a sua sala
       </h2>
-      <p className={cn('mt-5 text-lg text-[#cfcce6]', center && 'mx-auto max-w-2xl')}>
+      <p className="mt-5 text-lg text-[#cfcce6]">
         Estamos testando com um grupo seleto de professores, escolas e apresentadores. Conte onde você usaria e a equipe fala com você.
       </p>
     </>
@@ -510,16 +496,8 @@ function CtaWho() {
   )
 }
 
-/**
- * Formulário de contato (variantes no laboratório, controle "formulario"):
- *   cartao  texto à esquerda com colagem, formulário branco em cartões empilhados (o atual)
- *   vidro   texto à esquerda, formulário escuro de vidro, sem cartões atrás
- *   convite texto à esquerda, formulário num bilhete de convite com picote
- *   enquete texto à esquerda, formulário como uma enquete do produto (palco violeta)
- *   missao  texto à esquerda, cartão de missão no espaço (estrelas, órbita, planeta, botão foguete)
- *   curto   tudo centralizado: perfil, contato e botão numa linha; o resto em "Quer contar mais?"
- */
-function FinalCta({ formulario }: { formulario: string }) {
+/** Chamada final: texto e públicos à esquerda, formulário de "missão" no espaço à direita. */
+function FinalCta() {
   return (
     <section id="contato" aria-labelledby="contato-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden bg-[var(--night)] pt-16 pb-20 sm:pt-24 sm:pb-24">
       <Stars count={50} className="-z-10" />
@@ -527,52 +505,15 @@ function FinalCta({ formulario }: { formulario: string }) {
         <Nebula darkOnly={false} className="top-[18%] -left-[10%] h-[620px] w-[55%]" color="oklch(0.46 0.24 295 / 0.4)" />
         <Nebula darkOnly={false} className="top-[40%] -right-[8%] h-[520px] w-[45%]" color="oklch(0.5 0.2 330 / 0.28)" />
       </Glows>
-      {formulario === 'curto' ? (
-        <div className="container-page">
-          <ContactShort head={<CtaHead center />} />
+      <div className="container-page grid items-start gap-12 lg:grid-cols-[5fr_6fr] lg:gap-16">
+        <div className="lg:sticky lg:top-24">
+          <CtaHead />
+          <CtaWho />
         </div>
-      ) : (
-        <div className="container-page grid items-start gap-12 lg:grid-cols-[5fr_6fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24">
-            <CtaHead />
-            <CtaWho />
-            {/* colagem de telas reais, abaixo do texto */}
-            {formulario === 'cartao' && (
-              <div className="relative mt-12 hidden h-[15rem] lg:block" aria-hidden="true">
-                <img src={asset('assets/decks/dlw-capa.jpg')} alt="" className="cos-float absolute top-4 left-0 w-[74%] rounded-xl shadow-2xl ring-1 ring-white/15" style={{ ['--r' as string]: '-4deg' }} />
-                <div className="cos-float absolute -top-6 right-[8%] w-[26%] [animation-delay:-3s]" style={{ ['--r' as string]: '5deg' }}>
-                  <Phone src="assets/decks/phone-dlw.jpg" alt="" />
-                </div>
-              </div>
-            )}
-          </div>
-          {formulario === 'convite' ? (
-            <div className="lg:mt-12">
-              <ContactInvite />
-            </div>
-          ) : formulario === 'missao' ? (
-            <div className="lg:mt-12">
-              <ContactMission />
-            </div>
-          ) : formulario === 'enquete' ? (
-            <div className="lg:mt-12">
-              <ContactPoll />
-            </div>
-          ) : formulario === 'vidro' ? (
-            <div className="dark text-foreground lg:mt-12">
-              <ContactForm source="site" submitLabel="Enviar" className="cos-form-glass" />
-            </div>
-          ) : (
-            /* o topo do cartão fica na altura do título; "Leva 1 minuto." é a etiqueta do cartão */
-            <div className="relative text-foreground lg:mt-12">
-              <p className="absolute top-0 left-6 z-10 inline-flex -translate-y-1/2 items-center gap-2 rounded-full bg-[#0b0a1a] px-3.5 py-1.5 text-[14px] font-semibold text-white ring-1 ring-white/20 sm:left-9">
-                <Sparkle className="size-3.5 text-[oklch(0.83_0.15_65)]" /> Leva 1 minuto.
-              </p>
-              <ContactForm source="site" submitLabel="Enviar" className="cos-form" />
-            </div>
-          )}
+        <div className="lg:mt-12">
+          <ContactMission />
         </div>
-      )}
+      </div>
     </section>
   )
 }
@@ -615,7 +556,7 @@ export function CosmosHome() {
       <Examples />
       <Numbers />
       <FaqBlock />
-      <FinalCta formulario={v.formulario} />
+      <FinalCta />
     </div>
   )
 }
