@@ -126,14 +126,6 @@ function Screen({ src, alt, className }: { src: string; alt: string; className?:
 }
 
 /** Esmaece a borda de uma seção escura até a cor exata da noite, para emendar sem linha. */
-function EdgeFade({ edge }: { edge: 'top' | 'bottom' }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn('pointer-events-none absolute inset-x-0 -z-10 h-48', edge === 'top' ? 'top-0 bg-gradient-to-t' : 'bottom-0 bg-gradient-to-b', 'from-transparent to-[var(--night)]')}
-    />
-  )
-}
 
 /* ------------------------------------------------------------------ hero */
 
@@ -160,27 +152,29 @@ const HERO_SLIDES = [
  */
 function SlideArc({ still }: { still: boolean }) {
   const reduce = !!useReducedMotion()
-  const [narrow, setNarrow] = useState(false)
+  const [vw, setVw] = useState(1440)
   useLayoutEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)')
-    const on = () => setNarrow(mq.matches)
+    const on = () => setVw(window.innerWidth)
     on()
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
   }, [])
+  const narrow = vw < 768
+  // cresce com a tela: dois slides grandes no centro e meio slide em cada ponta
+  const size = narrow ? 230 : Math.round(Math.min(1100, vw * 0.36))
   return (
     <div className="relative">
       <h2 className="sr-only">Slides feitos com o Apresenta.ai</h2>
       <CylinderCarousel
         variant="convex"
         key={narrow ? 'n' : 'w'}
-        itemSize={narrow ? 230 : 440}
-        visibleItems={narrow ? 1 : 3}
-        minScale={narrow ? 0.7 : 0.8}
-        arc={narrow ? 30 : 60}
-        height={narrow ? 230 : 330}
+        itemSize={size}
+        visibleItems={narrow ? 1 : 2}
+        minScale={narrow ? 0.7 : 0.82}
+        arc={narrow ? 30 : Math.round(size * 0.14)}
+        height={narrow ? 230 : Math.round(size * 0.78)}
         autoRotate={!still && !reduce}
-        autoRotateSpeed={0.12}
+        autoRotateSpeed={0.1}
         snap={false}
         defaultIndex={2}
         labels={{ roleDescription: 'carrossel de slides' }}
@@ -192,7 +186,7 @@ function SlideArc({ still }: { still: boolean }) {
               src={asset(s.src)}
               alt={s.alt}
               draggable={false}
-              className="aspect-video w-full rounded-[14px] object-cover shadow-[0_30px_60px_-20px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.12)] select-none"
+              className="aspect-video w-full rounded-[clamp(12px,1vw,22px)] object-cover shadow-[0_30px_60px_-20px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.12)] select-none"
             />
           </div>
         ))}
@@ -212,7 +206,7 @@ function CosmosNav() {
   const accent = 'text-[var(--nav-accent)] hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white'
   return (
     <header className="relative z-30 [--nav-accent:oklch(0.86_0.09_295)]">
-      <div className="container-page flex h-[76px] items-center gap-2">
+      <div className="mx-auto flex h-[clamp(76px,5vw,104px)] w-[min(110rem,100%-2.5rem)] items-center gap-2">
         <a href="#conteudo" className="mr-2 flex shrink-0 items-center gap-2 rounded-full sm:mr-6 sm:gap-2.5" aria-label="Apresenta.ai, início">
           <img src={asset('assets/logo-64.png')} srcSet={`${asset('assets/logo-64.png')} 1x, ${asset('assets/logo-128.png')} 2x`} alt="" className="size-8" />
           <span className="text-[18px] font-bold tracking-[-0.03em] text-white sm:text-[20px]">
@@ -281,30 +275,29 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
           <ShootingStars starColor="#F1D9FF" trailColor="#A981FF" minDelay={2400} maxDelay={6000} />
         </div>
       )}
-      <EdgeFade edge="bottom" />
       <CosmosNav />
       {/* como as águas-vivas da Gamma: um planeta e estrelas do logo flutuando */}
-      <RingedPlanet className="cos-float-slow pointer-events-none absolute top-[150px] right-[6%] hidden size-[110px] lg:block" />
+      <RingedPlanet className="cos-float-slow pointer-events-none absolute top-[clamp(150px,11vw,260px)] right-[6%] hidden size-[clamp(110px,8vw,190px)] lg:block" />
       <Sparkle className="cos-float absolute top-[210px] left-[12%] hidden size-7 text-[oklch(0.83_0.15_65)] opacity-90 lg:block" style={{ ['--r' as string]: '-8deg' }} />
       <Sparkle className="cos-float absolute top-[250px] left-[15%] hidden size-3.5 text-[oklch(0.82_0.12_295)] opacity-80 [animation-delay:-3s] lg:block" />
 
-      <div className="container-page relative pt-14 text-center sm:pt-20">
-        <h1 id="hero-title" className="mx-auto max-w-4xl text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[4.75rem]">
+      <div className="relative mx-auto w-[min(110rem,100%-2.5rem)] pt-14 text-center sm:pt-[clamp(3.5rem,4.5vw,7rem)]">
+        <h1 id="hero-title" className="mx-auto max-w-[21ch] text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[clamp(4.25rem,5.3vw,8.25rem)]">
           Seus slides falam.{' '}
           <span className="bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Agora a plateia responde.</span>
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-[17px] text-[#d6d3ec] text-pretty sm:text-xl">
+        <p className="mx-auto mt-6 max-w-[44ch] text-[17px] text-[#d6d3ec] text-pretty sm:mt-[clamp(1.5rem,1.8vw,2.5rem)] sm:text-[clamp(1.25rem,1.45vw,2rem)]">
           O Apresenta.ai transforma o seu conteúdo em apresentações interativas. Quem assiste acompanha, responde e pergunta pelo próprio celular, do jeito que precisa.
         </p>
-        <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <Button asChild className="h-14 w-full rounded-full bg-white px-8 text-[17px] font-semibold text-[#0b0a1a] shadow-[0_10px_40px_-10px_rgb(168_140_255/0.8)] transition-transform hover:-translate-y-0.5 hover:bg-white sm:w-auto">
+        <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:mt-[clamp(2.25rem,2.6vw,3.5rem)] sm:flex-row">
+          <Button asChild className="h-14 w-full rounded-full bg-white px-8 text-[17px] font-semibold sm:h-[clamp(3.5rem,3.6vw,5rem)] sm:px-[clamp(2rem,2.4vw,3.25rem)] sm:text-[clamp(1.05rem,1.2vw,1.6rem)] text-[#0b0a1a] shadow-[0_10px_40px_-10px_rgb(168_140_255/0.8)] transition-transform hover:-translate-y-0.5 hover:bg-white sm:w-auto">
             <a href="#contato">Quero testar</a>
           </Button>
           <a
             href={hero.primary.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[17px] font-semibold text-white underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[17px] font-semibold text-white underline-offset-4 hover:underline sm:text-[clamp(1.05rem,1.2vw,1.6rem)]"
           >
             Ver uma apresentação real <ArrowRight className="size-4" aria-hidden="true" />
             <span className="sr-only"> (abre em nova aba)</span>
@@ -312,18 +305,19 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
         </div>
       </div>
 
-      <div className="mt-12 sm:mt-14">
+      <div className="relative mt-12 pb-[clamp(110px,9vw,220px)] sm:mt-[clamp(2.75rem,3.2vw,5rem)]">
         <SlideArc still={still} />
-      </div>
-      <div className="container-page relative mt-2 flex justify-end pb-6 sm:-mt-16">
+        {/* a noite vira dia por cima da base dos slides, como as nuvens sob os slides da Gamma */}
+        <Horizon to="day" overlay className="!absolute inset-x-0 bottom-0 z-10" style={{ height: 'clamp(260px, 22vw, 500px)' }} />
         <button
           type="button"
           onClick={onToggle}
           aria-pressed={still}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-[#d6d3ec] ring-1 ring-white/20 hover:bg-white/10"
+          aria-label={still ? 'Retomar animações' : 'Pausar animações'}
+          className="absolute -top-14 right-[max(1.25rem,calc((100%-110rem)/2))] z-20 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#0b0a1a]/40 px-3 sm:top-0 sm:px-4 text-[14px] font-semibold text-[#d6d3ec] ring-1 ring-white/20 backdrop-blur hover:bg-white/10"
         >
           {still ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-          {still ? 'Retomar animações' : 'Pausar animações'}
+          <span className="hidden sm:inline">{still ? 'Retomar animações' : 'Pausar animações'}</span>
         </button>
       </div>
     </section>
@@ -531,7 +525,7 @@ function FeatureRow({ f, flip }: { f: Feature; flip: boolean }) {
 
 function Features() {
   return (
-    <section id="recursos" aria-labelledby="recursos-title" className="relative -mt-[120px] scroll-mt-16 pt-10 pb-24 sm:-mt-[180px] sm:pb-32">
+    <section id="recursos" aria-labelledby="recursos-title" className="relative scroll-mt-16 pt-6 pb-24 sm:pt-10 sm:pb-32">
       <Nebula className="top-[2%] -left-[12%] h-[900px] w-[62%]" color="oklch(0.45 0.22 295 / 0.45)" />
       <div className="container-page">
         <SectionHead id="recursos-title" chip="Recursos" icon={Sparkles} lead="Projetor para todo mundo, celular para cada um.">
@@ -925,7 +919,6 @@ export function CosmosHome() {
       {/* amanhecer → dia: recursos, públicos e perguntas */}
       <div className="relative isolate">
         <DaySky seed={3} sparkles={22} rings="right" />
-        <Horizon to="day" />
         <Features />
         <Audiences scenes={scenes} />
         {v.tour === 'on' && <HistoriaTour />}

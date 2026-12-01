@@ -226,7 +226,20 @@ const BANK_FRONT: [number, number, number][] = [
  * lavanda e rosa) na borda clara e três brilhos de nebulosa por cima da emenda. O lado escuro
  * termina exatamente em var(--night) e o claro em var(--day), as mesmas cores das seções vizinhas.
  */
-export function Horizon({ to, className, children }: { to: 'day' | 'night'; className?: string; children?: ReactNode }) {
+export function Horizon({
+  to,
+  className,
+  children,
+  overlay = false,
+  style,
+}: {
+  to: 'day' | 'night'
+  className?: string
+  children?: ReactNode
+  /** Por cima do fim do hero: começa transparente (a cena aparece atrás) e termina no dia sólido. */
+  overlay?: boolean
+  style?: CSSProperties
+}) {
   const dir = to === 'day' ? 'bottom' : 'top'
   return (
     <div
@@ -235,7 +248,10 @@ export function Horizon({ to, className, children }: { to: 'day' | 'night'; clas
       style={{
         height: 'clamp(200px, 22vw, 320px)',
         // o lado claro termina transparente: o céu de dia (DaySky) e as nebulosas por trás aparecem sem emenda
-        background: `linear-gradient(to ${dir} in oklab, var(--night), color-mix(in oklab, var(--night) 72%, var(--dawn-1)) 10%, var(--dawn-1) 26%, var(--dawn-2) 50%, color-mix(in oklab, var(--dawn-2) 40%, transparent) 66%, transparent 82%)`,
+        background: overlay
+          ? `linear-gradient(to ${dir} in oklab, transparent, color-mix(in oklab, var(--dawn-1) 55%, transparent) 22%, var(--dawn-1) 40%, var(--dawn-2) 62%, var(--day) 86%)`
+          : `linear-gradient(to ${dir} in oklab, var(--night), color-mix(in oklab, var(--night) 72%, var(--dawn-1)) 10%, var(--dawn-1) 26%, var(--dawn-2) 50%, color-mix(in oklab, var(--dawn-2) 40%, transparent) 66%, transparent 82%)`,
+        ...style,
       }}
     >
       <div className="absolute inset-0" style={{ maskImage: `linear-gradient(to ${dir}, black, transparent 55%)` }}>
