@@ -110,7 +110,7 @@ function Chip({ icon: I, children, className }: { icon: LucideIcon; children: Re
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-[16px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md',
+        'inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-[17px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md',
         className,
       )}
     >
@@ -228,7 +228,7 @@ function SceneInteracao({ run }: { run: boolean }) {
       <Shot at={0} cur={s >= 4 ? 1 : 0}>
         <Chip icon={Smartphone}>No celular de quem assiste</Chip>
         <Card className="mt-5 w-[480px] p-7">
-          <p className="text-[15px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Enquete ao vivo</p>
+          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Enquete ao vivo</p>
           <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Qual recurso você quer ver primeiro?</p>
           <ul className="mt-5 grid gap-3">
             {OPTS.map((o, k) => {
@@ -260,13 +260,21 @@ function SceneInteracao({ run }: { run: boolean }) {
       </Shot>
       <Shot at={1} cur={s >= 4 ? 1 : 0}>
         <Chip icon={Presentation}>No projetor</Chip>
-        <Card className="mt-5 w-[480px] p-7">
-          <p className="text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Qual recurso você quer ver primeiro?</p>
-          <ul className="mt-6 grid gap-4">
+        <Card className="mt-4 w-[480px] px-7 py-6">
+          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Enquete ao vivo</p>
+          <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Qual recurso você quer ver primeiro?</p>
+          <ul className="mt-4 grid gap-3">
             {OPTS.map((o, k) => (
               <li key={o.t}>
-                <p className="flex justify-between text-[20px] font-medium">
-                  {o.t}
+                <p className="flex items-center justify-between text-[20px] font-medium">
+                  <span className="flex items-center gap-2">
+                    {o.t}
+                    {k === 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[oklch(0.95_0.04_295)] px-2 py-0.5 text-[16px] font-semibold text-[oklch(0.42_0.22_295)]">
+                        <Check className="size-4" strokeWidth={3} aria-hidden="true" /> seu voto
+                      </span>
+                    )}
+                  </span>
                   <span className="text-[oklch(0.45_0.22_295)] tabular-nums">{Math.round(o.end * prog)}%</span>
                 </p>
                 <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#efecf8]">
@@ -283,11 +291,11 @@ function SceneInteracao({ run }: { run: boolean }) {
             ))}
           </ul>
         </Card>
-        <Chip icon={Users} className="mt-4 text-[17px] tabular-nums">
+        <Chip icon={Users} className="mt-3 tabular-nums">
           {Math.round(24 * prog)} de 24 · sem nomes
         </Chip>
       </Shot>
-      <Cursor root={root} to={s >= 1 && s <= 3 ? opt : null} at={[0.62, 0.6]} tap={s >= 2 ? 1 : 0} show={run && s <= 3} />
+      <Cursor root={root} to={s >= 1 && s <= 3 ? opt : null} at={[0.8, 0.95]} tap={s >= 2 ? 1 : 0} show={run && s <= 3} />
     </div>
   )
 }
@@ -308,14 +316,16 @@ function SceneFeedback({ run }: { run: boolean }) {
       <Shot at={0} cur={s >= 4 ? 1 : 0}>
         <Chip icon={Smartphone}>No celular de quem assiste</Chip>
         <Card className="mt-5 w-[460px] p-7">
-          <p className="text-[15px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Física · slide 6</p>
+          <p className="text-[16px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase">Física · slide 6</p>
           <p className="mt-2 text-[27px] leading-[1.15] font-semibold tracking-[-0.02em]">Como está o ritmo?</p>
           <div className="relative mt-6">
             <div
               ref={pill}
+              key={`p${tap}`}
               className={cn(
-                'flex h-16 items-center justify-center gap-3 rounded-full text-[22px] font-semibold transition-[background-color,color,transform] duration-200',
-                press ? 'scale-[.96] bg-[oklch(0.55_0.24_295)] text-white' : 'bg-[oklch(0.96_0.03_295)] text-[oklch(0.42_0.22_295)] ring-2 ring-[oklch(0.55_0.24_295/0.35)]',
+                'flex h-16 items-center justify-center gap-3 rounded-full bg-[oklch(0.55_0.24_295)] text-[22px] font-semibold text-white shadow-[0_8px_20px_-8px_oklch(0.45_0.24_295/0.7)] transition-shadow duration-200',
+                tap > 0 && 'shadow-[inset_0_0_0_3px_oklch(0.38_0.22_295),0_8px_20px_-8px_oklch(0.45_0.24_295/0.7)]',
+                press && run && 'animate-[cos-btn-press_.32s_ease-out]',
               )}
             >
               <Hand className="size-6" aria-hidden="true" /> Explicar mais devagar
@@ -323,7 +333,7 @@ function SceneFeedback({ run }: { run: boolean }) {
             {tap > 0 && run && (
               <span
                 key={tap}
-                className="absolute top-0 left-[86%] animate-[cos-rise_.9s_ease-out_forwards] rounded-full bg-[oklch(0.55_0.24_295)] px-3 py-1 text-[16px] font-bold text-white opacity-0"
+                className="absolute -top-3 -right-2 animate-[cos-sticker_1.1s_ease-out_forwards] rounded-full bg-[oklch(0.55_0.24_295)] px-3 py-1 text-[17px] font-bold text-white opacity-0 shadow-md ring-2 ring-white"
               >
                 +1
               </span>
@@ -342,7 +352,7 @@ function SceneFeedback({ run }: { run: boolean }) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[20px] leading-tight font-semibold">Explicar mais devagar</p>
-              <p className="mt-1 text-[16px] text-[#5d5875]">sem nomes · últimos 3 min</p>
+              <p className="mt-1 text-[17px] text-[#5d5875]">sem nomes · últimos 3 min</p>
             </div>
             <span
               key={count}
@@ -366,7 +376,7 @@ function SceneFeedback({ run }: { run: boolean }) {
       <Cursor
         root={root}
         to={s <= 3 ? pill : null}
-        at={s === 2 ? [0.78, 1.25] : s === 3 ? [0.5, 0.55] : [0.6, 0.6]}
+        at={s === 2 ? [0.9, 1.35] : [0.85, 0.95]}
         tap={tap}
         show={run && s <= 3}
       />
@@ -395,12 +405,12 @@ function SceneAnonima({ run }: { run: boolean }) {
       <Shot at={0} cur={s >= 6 ? 1 : 0} fly>
         <Chip icon={Smartphone}>No celular de quem assiste</Chip>
         <Card className="mt-5 w-[480px] p-7">
-          <p className="text-[16px] font-semibold text-[#5d5875]">Sua pergunta</p>
-          <div ref={box} className="mt-2 min-h-[68px] rounded-2xl bg-[#f6f4fc] px-5 py-4 text-[24px] leading-[1.3] ring-1 ring-[#e6e1f3]">
+          <p className="text-[17px] font-semibold text-[#5d5875]">Sua pergunta</p>
+          <div ref={box} className="mt-2 h-[92px] overflow-hidden rounded-2xl bg-[#f6f4fc] px-5 py-4 text-[22px] leading-[30px] ring-1 ring-[#e6e1f3]">
             {Q.slice(0, typed)}
-            {s < 5 && <span className="ml-0.5 inline-block h-[26px] w-[2px] translate-y-[5px] animate-[cos-caret_1s_steps(1)_infinite] bg-[oklch(0.55_0.24_295)]" />}
+            {s < 5 && <span className="ml-0.5 inline-block h-[24px] w-[2px] translate-y-[4px] animate-[cos-caret_1s_steps(1)_infinite] bg-[oklch(0.55_0.24_295)]" />}
           </div>
-          <p className="mt-5 text-[16px] font-semibold text-[#5d5875]">Quem vê</p>
+          <p className="mt-5 text-[17px] font-semibold text-[#5d5875]">Quem vê</p>
           <div className="mt-2 grid grid-cols-2 gap-3">
             <div
               ref={only}
@@ -431,22 +441,20 @@ function SceneAnonima({ run }: { run: boolean }) {
       <Shot at={1} cur={s >= 6 ? 1 : 0}>
         <Chip icon={Monitor}>No modo apresentador</Chip>
         <Card className="mt-5 w-[480px] p-7">
-          <p className="flex items-baseline justify-between">
-            <span className="text-[24px] font-semibold tracking-[-0.02em]">Perguntas</span>
-            <span className="text-[16px] font-medium text-[#5d5875]">1 nova</span>
-          </p>
-          <div className="mt-4 rounded-2xl bg-[oklch(0.97_0.02_295)] p-5 ring-2 ring-[oklch(0.55_0.24_295)]">
-            <p className="flex items-center gap-3">
-              <span className="rounded-full bg-[oklch(0.5_0.24_295)] px-2.5 py-0.5 text-[15px] font-bold tracking-[0.04em] text-white">NOVA</span>
-              <span className="flex items-center gap-1.5 text-[16px] font-semibold text-[oklch(0.42_0.22_295)]">
+          <p className="flex items-center justify-between">
+            <span className="text-[17px] font-semibold tracking-[0.08em] text-[#5d5875] uppercase">Perguntas</span>
+            <span className="flex items-center gap-2">
+              <span className="rounded-full bg-[oklch(0.5_0.24_295)] px-2.5 py-0.5 text-[16px] font-bold tracking-[0.04em] text-white">NOVA</span>
+              <span className="flex items-center gap-1.5 rounded-full bg-[oklch(0.95_0.04_295)] px-2.5 py-0.5 text-[16px] font-semibold text-[oklch(0.42_0.22_295)]">
                 <Lock className="size-4" aria-hidden="true" /> Só você vê
               </span>
-            </p>
-            <p className="mt-3 text-[23px] leading-[1.3] font-semibold">“{Q}”</p>
-            <div className="mt-4 grid grid-cols-2 gap-3 text-[18px] font-semibold">
-              <span className="flex h-[52px] items-center justify-center rounded-full bg-[oklch(0.5_0.24_295)] text-white">Responder</span>
-              <span className="flex h-[52px] items-center justify-center rounded-full bg-white text-[#1b1530] ring-1 ring-[#e6e1f3]">Projetar</span>
-            </div>
+            </span>
+          </p>
+          <p className="mt-4 text-[22px] leading-[1.3] font-semibold tracking-[-0.01em]">“{Q}”</p>
+          <p className="mt-2 text-[17px] text-[#5d5875]">Anônima · agora</p>
+          <div className="mt-5 grid grid-cols-2 gap-3 text-[18px] font-semibold">
+            <span className="flex h-[52px] items-center justify-center rounded-full bg-[oklch(0.5_0.24_295)] text-white">Responder</span>
+            <span className="flex h-[52px] items-center justify-center rounded-full bg-white text-[#1b1530] ring-1 ring-[#e6e1f3]">Projetar</span>
           </div>
         </Card>
         <Chip icon={EyeOff} className="mt-4">
@@ -456,7 +464,7 @@ function SceneAnonima({ run }: { run: boolean }) {
       <Cursor
         root={root}
         to={s <= 5 ? target : null}
-        at={s <= 1 ? [0.82, 0.78] : [0.55, 0.6]}
+        at={s <= 1 ? [0.88, 0.95] : [0.85, 0.95]}
         tap={s >= 5 ? 2 : s >= 3 ? 1 : 0}
         show={run && s <= 5}
       />
@@ -466,29 +474,31 @@ function SceneAnonima({ run }: { run: boolean }) {
 
 /* ---------------------------------------------------------------- 4 · leitor de tela */
 
-// passo → alvo do foco (0 título, 1 texto, 2 lista, 3 botão) e o que é lido
+// passo → alvo do foco (0 título, 1 texto, 2 lista, 3 imagem, 4 botão) e o que é lido
 const READ = [
   { at: 1, kind: 'Texto', text: 'O slide vira texto com títulos.' },
   { at: 2, kind: 'Lista, 3 itens', text: 'Leitor de tela, Baixa visão, Modo calmo' },
-  { at: 3, kind: 'Botão', text: 'Explicar mais devagar' },
-  { at: 3, kind: 'Baixa visão · 200%', text: 'Ampliado e lido em voz alta', zoom: true },
+  { at: 3, kind: 'Imagem', text: 'Turma em roda, cada um com o celular' },
+  { at: 4, kind: 'Botão', text: 'Explicar mais devagar' },
+  { at: 4, kind: 'Baixa visão · 200%', text: 'Ampliado e lido em voz alta', zoom: true },
   { at: 0, kind: 'Título nível 2', text: 'Uma aula para todos' },
 ]
-const D_LEITOR = [1500, 1700, 1300, 1900, 1700]
+const D_LEITOR = [1500, 1700, 1600, 1300, 1900, 1700]
 type Box = { x: number; y: number; w: number; h: number }
 function SceneLeitor({ run }: { run: boolean }) {
   const s = useLoop(D_LEITOR, run)
-  const card = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
   const rH = useRef<HTMLParagraphElement>(null)
   const rT = useRef<HTMLParagraphElement>(null)
   const rL = useRef<HTMLUListElement>(null)
+  const rI = useRef<HTMLDivElement>(null)
   const rB = useRef<HTMLSpanElement>(null)
   const [boxes, setBoxes] = useState<Box[]>([])
   useLayoutEffect(() => {
     const measure = () => {
-      const c = card.current
+      const c = inner.current
       if (!c) return
-      setBoxes([rH, rT, rL, rB].map((r: RefObject<HTMLElement | null>) => (r.current ? boxIn(r.current, c) : { x: 0, y: 0, w: 0, h: 0 })))
+      setBoxes([rH, rT, rL, rI, rB].map((r: RefObject<HTMLElement | null>) => (r.current ? boxIn(r.current, c) : { x: 0, y: 0, w: 0, h: 0 })))
     }
     measure()
     document.fonts?.ready.then(measure)
@@ -496,47 +506,66 @@ function SceneLeitor({ run }: { run: boolean }) {
   }, [])
   const cur = READ[s]
   const b = boxes[cur.at]
-  const btn = boxes[3]
+  const btn = boxes[4]
+  const pad = 8
+  // Zoom de baixa visão: amplia 1.1 mantendo o bloco de texto (título → botão) centrado na moldura de 270px.
+  const Z = 1.1
+  const top = boxes[0] ? boxes[0].y - pad : 0
+  const bottom = btn ? btn.y + btn.h + pad : 270
+  const zoomTo = btn ? `translate(${btn.x * (1 - Z)}px, ${135 - ((top + bottom) / 2) * Z}px) scale(${Z})` : `scale(${Z})`
   return (
     <div className="relative flex h-full flex-col items-center justify-center">
-      <div
-        ref={card}
-        className="relative w-[500px] rounded-[24px] bg-white p-7 text-[#1b1530] shadow-[0_30px_60px_-20px_rgb(10_5_40/0.6),0_10px_24px_-12px_rgb(10_5_40/0.35)]"
-        style={{
-          transform: cur.zoom ? 'translateY(26px) scale(1.17)' : 'none',
-          transformOrigin: btn ? `${btn.x + btn.w / 2}px ${btn.y + btn.h / 2}px` : '30% 85%',
-          transition: `transform 800ms ${EASE}`,
-        }}
-      >
-        <p ref={rH} className="w-fit text-[30px] leading-tight font-semibold tracking-[-0.025em]">
-          Uma aula para todos
-        </p>
-        <p ref={rT} className="mt-5 w-fit text-[20px] text-[#4a4560]">
-          O slide vira texto com títulos.
-        </p>
-        <ul ref={rL} className="mt-6 grid w-fit gap-1.5 text-[19px] text-[#1b1530]">
-          {['Leitor de tela', 'Baixa visão', 'Modo calmo'].map((x) => (
-            <li key={x} className="flex items-center gap-3">
-              <span className="size-2 rounded-full bg-[oklch(0.55_0.24_295)]" /> {x}
-            </li>
-          ))}
-        </ul>
-        <span ref={rB} className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] px-5 text-[18px] font-semibold text-white">
-          <Hand className="size-5" aria-hidden="true" /> Explicar mais devagar
-        </span>
-        {b && (
-          <span
-            className="pointer-events-none absolute top-0 left-0 rounded-[14px] border-[3px] border-[oklch(0.55_0.24_295)] shadow-[0_0_0_4px_oklch(0.55_0.24_295/0.15)]"
-            style={{
-              transform: `translate(${b.x - 11}px, ${b.y - 11}px)`,
-              width: b.w + 22,
-              height: b.h + 22,
-              transition: `transform 450ms ${EASE}, width 450ms ${EASE}, height 450ms ${EASE}`,
-            }}
-          />
-        )}
+      {/* Moldura fixa 16:9: o zoom acontece dentro dela, sem sair do slide. */}
+      <div className="relative h-[270px] w-[480px] overflow-hidden rounded-[24px] bg-white text-[#1b1530] shadow-[0_30px_60px_-20px_rgb(10_5_40/0.6),0_10px_24px_-12px_rgb(10_5_40/0.35)]">
+        <div
+          ref={inner}
+          className="relative flex h-full items-center gap-5 p-6"
+          style={{
+            transform: cur.zoom ? zoomTo : 'none',
+            transformOrigin: '0 0',
+            transition: `transform 800ms ${EASE}`,
+          }}
+        >
+          <div className="min-w-0 flex-1">
+            <p ref={rH} className="w-fit text-[27px] leading-tight font-semibold tracking-[-0.025em]">
+              Uma aula para todos
+            </p>
+            <p ref={rT} className="mt-1.5 w-fit text-[17px] text-[#4a4560]">
+              O slide vira texto com títulos.
+            </p>
+            <ul ref={rL} className="mt-2.5 grid w-fit gap-0.5 text-[17px] text-[#1b1530]">
+              {['Leitor de tela', 'Baixa visão', 'Modo calmo'].map((x) => (
+                <li key={x} className="flex items-center gap-2.5">
+                  <span className="size-2 rounded-full bg-[oklch(0.55_0.24_295)]" /> {x}
+                </li>
+              ))}
+            </ul>
+            <span ref={rB} className="mt-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] px-4 text-[17px] font-semibold text-white">
+              <Hand className="size-[18px]" aria-hidden="true" /> Explicar mais devagar
+            </span>
+          </div>
+          <div
+            ref={rI}
+            className="relative grid size-[144px] shrink-0 place-items-center overflow-hidden rounded-[20px] bg-[linear-gradient(145deg,oklch(0.72_0.16_300)_0%,oklch(0.55_0.24_295)_55%,oklch(0.38_0.2_285)_100%)]"
+          >
+            <span className="absolute -top-6 -right-6 size-24 rounded-full bg-white/15" />
+            <span className="absolute -bottom-8 -left-4 size-20 rounded-full bg-white/10" />
+            <Users className="relative size-14 text-white" strokeWidth={1.6} aria-hidden="true" />
+          </div>
+          {b && (
+            <span
+              className="pointer-events-none absolute top-0 left-0 rounded-[14px] border-[3px] border-[oklch(0.55_0.24_295)] shadow-[0_0_0_4px_oklch(0.55_0.24_295/0.15)]"
+              style={{
+                transform: `translate(${b.x - pad}px, ${b.y - pad}px)`,
+                width: b.w + pad * 2,
+                height: b.h + pad * 2,
+                transition: `transform 450ms ${EASE}, width 450ms ${EASE}, height 450ms ${EASE}`,
+              }}
+            />
+          )}
+        </div>
       </div>
-      <div className="relative z-10 mt-6 flex w-[500px] items-center gap-4 rounded-2xl bg-white/14 px-5 py-3.5 ring-1 ring-white/20 backdrop-blur-md">
+      <div className="relative z-10 mt-6 flex w-[480px] items-center gap-4 rounded-2xl bg-white/14 px-5 py-3.5 ring-1 ring-white/20 backdrop-blur-md">
         <span className="flex size-12 shrink-0 items-center justify-center gap-[3px] rounded-full bg-[oklch(0.55_0.24_295)]">
           {[0, 1, 2, 3, 4].map((k) => (
             <i
@@ -547,7 +576,7 @@ function SceneLeitor({ run }: { run: boolean }) {
           ))}
         </span>
         <p key={s} className="min-w-0 animate-[cos-fade_.3s_ease-out]">
-          <span className="block text-[14px] font-semibold tracking-[0.12em] text-[oklch(0.87_0.08_295)] uppercase">{cur.kind}</span>
+          <span className="block text-[16px] font-semibold tracking-[0.1em] text-[oklch(0.87_0.08_295)] uppercase">{cur.kind}</span>
           <span className="mt-0.5 block text-[19px] leading-snug text-white">{cur.text}</span>
         </p>
       </div>
@@ -622,26 +651,33 @@ const ROWS: Row[] = [
       { icon: Smartphone, text: 'Cada pessoa escolhe no celular' },
     ],
     scene: SceneLeitor,
-    label: 'Animação: o foco do leitor de tela passa pelo texto, pela lista e pelo botão do slide, que depois é ampliado para baixa visão, e a legenda mostra o que é lido em voz alta.',
+    label: 'Animação: o foco do leitor de tela passa pelo texto, pela lista, pela imagem (com sua descrição) e pelo botão do slide, que depois é ampliado para baixa visão, e a legenda mostra o que é lido em voz alta.',
   },
 ]
 
-/** A cena é desenhada em 560×520 e encolhe para caber no cartão (celular). */
+/**
+ * A cena é desenhada em 560×520 e encolhe para caber no cartão. Abaixo de 480px o palco
+ * fica com 520 de largura (os cartões têm até 480), para a escala não cair tanto no celular.
+ */
 function useFit(ref: RefObject<HTMLDivElement | null>) {
-  const [k, setK] = useState(1)
+  const [fit, setFit] = useState({ k: 1, w: 560 })
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setK(Math.min(1, e.contentRect.width / 560)))
+    const ro = new ResizeObserver(([e]) => {
+      const cw = e.contentRect.width
+      const w = cw < 480 ? 520 : 560
+      setFit({ k: Math.min(1, cw / w), w })
+    })
     ro.observe(el)
     return () => ro.disconnect()
   }, [ref])
-  return k
+  return fit
 }
 
 function FeatureRow({ r, flip, paused, reduce }: { r: Row; flip: boolean; paused: boolean; reduce: boolean }) {
   const [ref, inView] = useInView<HTMLDivElement>()
-  const k = useFit(ref)
+  const { k, w } = useFit(ref)
   const Scene = r.scene
   return (
     <article id={r.id} className={cn('grid scroll-mt-24 items-center gap-10 lg:gap-16', flip ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
@@ -655,7 +691,7 @@ function FeatureRow({ r, flip, paused, reduce }: { r: Row; flip: boolean; paused
         )}
       >
         <div style={{ height: 520 * k }}>
-          <div aria-hidden="true" className="absolute top-0 left-1/2 h-[520px] w-[560px] origin-top" style={{ transform: `translateX(-50%) scale(${k})` }}>
+          <div aria-hidden="true" className="absolute top-0 left-1/2 h-[520px] origin-top" style={{ width: w, transform: `translateX(-50%) scale(${k})` }}>
             <Scene run={inView && !paused && !reduce} />
           </div>
         </div>
