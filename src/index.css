@@ -517,3 +517,5 @@ html[data-lab-sections] main section[data-lab-section]::before {
   font: 600 12px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none;
 }
 html[data-lab-sections] main section[data-lab-controlled]::before { background: rgb(161 98 7 / 0.95); }
+
+@keyframes cos-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }

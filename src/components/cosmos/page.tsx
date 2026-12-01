@@ -4,22 +4,16 @@ import { CylinderCarousel } from '@/components/motion/cylinder-carousel'
 import { StarsBackground } from '@/components/ui/stars-background'
 import { ShootingStars } from '@/components/ui/shooting-stars'
 import { CosmosNav } from './nav'
+import { HowItWorks } from './demo'
 import { Button } from '@/components/ui/button'
 import {
-  Accessibility,
   ArrowRight,
-  BarChart3,
   Check,
   ExternalLink,
-  EyeOff,
   Gauge,
-  Hand,
-  Languages,
   MessageCircleQuestion,
   Pause,
   Play,
-  QrCode,
-  Smartphone,
   Sparkles,
   Users,
 } from 'lucide-react'
@@ -29,7 +23,7 @@ import { deckUrl, examples, faq, hero, numbers } from '@/content/landing'
 import { site } from '@/content'
 import { useGithubUsers } from '@/hooks/use-github-users'
 import { ContactForm, Faq } from '@/components/landing/contact'
-import { DaySky, Glows, Horizon, Nebula, Puff, RingedPlanet, Space, Sparkle, Stars } from './space'
+import { DaySky, Glows, Horizon, Nebula, RingedPlanet, Space, Sparkle, Stars } from './space'
 import { HistoriaTour, RoomStill } from './historia'
 import { useHomeVariants } from '@/lab/home-lab'
 import type { RoomId } from '@/components/landing/story/data'
@@ -109,19 +103,6 @@ function Phone({ src, alt, className, tilt = 0 }: { src: string; alt: string; cl
   )
 }
 
-/** Janela do projetor (navegador) com um slide real. */
-function Screen({ src, alt, className }: { src: string; alt: string; className?: string }) {
-  return (
-    <div className={cn('overflow-hidden rounded-2xl bg-[#16142b] p-1.5 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] ring-1 ring-white/10', className)}>
-      <div className="flex items-center gap-1.5 px-2.5 pt-1 pb-2" aria-hidden="true">
-        <span className="size-2.5 rounded-full bg-white/20" />
-        <span className="size-2.5 rounded-full bg-white/20" />
-        <span className="size-2.5 rounded-full bg-white/20" />
-      </div>
-      <img src={asset(src)} alt={alt} loading="lazy" className="block aspect-video w-full rounded-xl object-cover" />
-    </div>
-  )
-}
 
 /** Esmaece a borda de uma seção escura até a cor exata da noite, para emendar sem linha. */
 
@@ -260,202 +241,10 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
 
 /* ------------------------------------------------------------------ recursos */
 
-interface Feature {
-  id?: string
-  tag: string
-  icon: typeof BarChart3
-  title: string
-  body: string
-  bullets: { icon: typeof BarChart3; text: string }[]
-  visual: ReactNode
-  caption?: string
-  satellite?: 'poll' | 'hand' | 'play' | 'a11y'
-}
 
-/** Palco de projetor + celular: altura fixa, para o celular nunca ser cortado. */
-function ScreenAndPhone({ screen, phone, side }: { screen: { src: string; alt: string }; phone: { src: string; alt: string }; side: 'left' | 'right' }) {
-  return (
-    <div className="relative aspect-[4/3]">
-      <Screen src={screen.src} alt={screen.alt} className={cn('absolute top-[11%] w-[68%]', side === 'right' ? 'left-6 sm:left-9' : 'right-6 sm:right-9')} />
-      <Phone src={phone.src} alt={phone.alt} tilt={side === 'right' ? 3 : -4} className={cn('absolute bottom-5 w-[27%]', side === 'right' ? 'right-6 sm:right-9' : 'left-6 sm:left-9')} />
-    </div>
-  )
-}
 
-type Shot = { src: string; alt: string; label: string }
 
-function PhoneRow({ phones }: { phones: Shot[] }) {
-  const tilts = phones.length === 3 ? [-4, 0, 4] : [-3, 3]
-  return (
-    <div className="flex items-end justify-center gap-3 px-5 pt-10 pb-8 sm:gap-6 sm:px-8">
-      {phones.map((p, i) => (
-        <figure key={p.src} className={cn('max-w-[13rem]', phones.length === 3 ? 'w-[31%]' : 'w-[40%]', phones.length === 3 && i === 1 && '-translate-y-4')}>
-          <Phone src={p.src} alt={p.alt} tilt={tilts[i]} />
-          <figcaption className="mt-3 text-center text-[13px] font-semibold text-[#cfcce6]">{p.label}</figcaption>
-        </figure>
-      ))}
-    </div>
-  )
-}
 
-/** Mini-cartão de vidro que sai do canto do palco (decorativo, como os satélites do hero). */
-function StageSatellite({ kind, side }: { kind: 'poll' | 'hand' | 'play' | 'a11y'; side: 'left' | 'right' }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn('cos-float-slow pointer-events-none absolute -top-7 z-10 hidden sm:block', side === 'right' ? '-right-6' : '-left-6')}
-      style={{ ['--r' as string]: side === 'right' ? '6deg' : '-6deg' }}
-    >
-      <div className="relative">
-        <div className="absolute inset-0 translate-x-2 -translate-y-2 rotate-6 rounded-[18px] bg-[oklch(0.55_0.24_295/0.35)] ring-1 ring-white/20" />
-        <div className="relative grid min-h-[90px] min-w-[90px] place-items-center rounded-[18px] bg-[oklch(0.2_0.06_292/0.92)] p-3.5 shadow-[0_24px_50px_-14px_oklch(0.3_0.2_295/0.7)] ring-1 ring-white/15 backdrop-blur">
-          {kind === 'poll' && (
-            <div className="grid w-24 gap-2">
-              {[
-                ['82%', 'oklch(0.72 0.17 295)'],
-                ['56%', 'oklch(0.72 0.18 345)'],
-                ['34%', 'oklch(0.82 0.14 70)'],
-              ].map(([w, c]) => (
-                <span key={c} className="h-2 rounded-full bg-white/10">
-                  <span className="block h-full rounded-full" style={{ width: w, background: c }} />
-                </span>
-              ))}
-            </div>
-          )}
-          {kind === 'hand' && (
-            <span className="flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap text-white">
-              <span className="grid size-7 place-items-center rounded-full bg-[oklch(0.82_0.14_70)] text-[#0b0a1a]">
-                <Hand className="size-4" />
-              </span>
-              2
-            </span>
-          )}
-          {kind === 'play' && (
-            <svg viewBox="0 0 24 24" className="size-10">
-              <path d="M7 4.5v15c0 .8.9 1.3 1.6.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5C7.9 3.2 7 3.7 7 4.5Z" fill="oklch(0.74 0.18 50)" />
-            </svg>
-          )}
-          {kind === 'a11y' && <Accessibility className="size-10 text-[oklch(0.82_0.12_295)]" />}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const FEATURES: Feature[] = [
-  {
-    tag: 'Enquete ao vivo',
-    icon: BarChart3,
-    title: 'A sala toda responde ao mesmo tempo.',
-    body: 'Quem assiste entra pelo QR code ou por um código de 6 dígitos, sem conta e sem instalar nada. O projetor mostra só o total da sala, nunca quem votou em quê.',
-    bullets: [
-      { icon: QrCode, text: 'Enquete, quiz e mural no meio da apresentação' },
-      { icon: EyeOff, text: 'Resultado ao vivo, sem o nome de ninguém' },
-      { icon: Smartphone, text: 'Funciona no navegador de qualquer celular' },
-    ],
-    visual: (
-      <ScreenAndPhone
-        side="right"
-        screen={{ src: 'assets/decks/electron-enquete.jpg', alt: 'Projetor no seminário de Electron com a enquete “Você já ouviu falar de Electron?”.' }}
-        phone={{ src: 'assets/decks/phone-electron.jpg', alt: 'Celular de quem assiste com a mesma enquete para responder.' }}
-      />
-    ),
-    satellite: 'poll',
-    caption: 'Telas reais de apresentações que já aconteceram.',
-  },
-  {
-    tag: 'Perguntas e sinais',
-    icon: MessageCircleQuestion,
-    title: 'O que a sala não fala em voz alta.',
-    body: 'Antes de enviar, a pessoa escolhe quem vê a pergunta. Quem se perdeu toca em “Explicar mais devagar”, e isso chega ao seu celular como uma contagem, sem nomes. Para quem é tímido, ansioso ou tem TEA, a dúvida deixa de ficar guardada.',
-    bullets: [
-      { icon: MessageCircleQuestion, text: 'Perguntas que só você vê' },
-      { icon: Hand, text: '“Explicar mais devagar” anônimo' },
-      { icon: Check, text: 'Você decide o que projetar' },
-    ],
-    visual: (
-      <PhoneRow
-        phones={[
-          { src: 'assets/decks/phone-ask.jpg', alt: 'Celular de quem assiste escrevendo uma pergunta com a opção “Só o professor”.', label: 'Quem pergunta' },
-          { src: 'assets/decks/remote-perguntas.jpg', alt: 'Celular de quem apresenta com as perguntas recebidas e o botão Projetar.', label: 'Quem apresenta' },
-          { src: 'assets/decks/phone-slow.jpg', alt: 'Celular de quem assiste com “Explicar mais devagar” tocado.', label: 'Quem se perdeu' },
-        ]}
-      />
-    ),
-  },
-  {
-    id: 'acessibilidade',
-    tag: 'Acessibilidade',
-    icon: Accessibility,
-    title: 'O mesmo slide, do jeito de cada um.',
-    body: 'Cada pessoa ajusta a apresentação no próprio celular, sem você preparar outra versão. O projetor continua igual para todo mundo.',
-    bullets: [
-      { icon: Accessibility, text: 'Leitor de tela: o slide vira texto por títulos (VoiceOver, TalkBack, NVDA)' },
-      { icon: Smartphone, text: 'Baixa visão: até 250%, letra grande e leitura em voz alta' },
-      { icon: Languages, text: 'Modo calmo, leitura facilitada, fundo creme e idioma' },
-    ],
-    visual: (
-      <div className="flex items-end justify-center px-4 pt-12 pb-10">
-        <Phone src="assets/decks/phone-reader.jpg" alt="O slide como texto por títulos, para leitor de tela." tilt={-7} className="z-0 -mr-6 w-[30%] max-w-[11rem] translate-y-3" />
-        <Phone src="assets/decks/phone-lowvision.jpg" alt="Modo baixa visão: slide ampliado e descrição em letra grande." className="z-10 w-[32%] max-w-[12rem]" />
-        <Phone src="assets/decks/phone-ajustes2.jpg" alt="Ajustes de leitura: modo calmo, leitura facilitada, fundo creme e texto maior." tilt={7} className="z-0 -ml-6 w-[30%] max-w-[11rem] translate-y-3" />
-      </div>
-    ),
-    satellite: 'a11y',
-  },
-  {
-    tag: 'Controle',
-    icon: Smartphone,
-    title: 'Passe os slides pelo seu celular.',
-    body: 'O seu celular vira o controle: próximo slide, perguntas e sinais da turma na palma da mão, sem voltar ao computador.',
-    bullets: [
-      { icon: Smartphone, text: 'Avance e volte de qualquer lugar da sala' },
-      { icon: MessageCircleQuestion, text: 'Perguntas e sinais sem sair do palco' },
-      { icon: Check, text: 'Qualquer projetor ou TV com navegador' },
-    ],
-    visual: (
-      <ScreenAndPhone
-        side="left"
-        screen={{ src: 'assets/decks/dlw-taxonomia.jpg', alt: 'Slide da palestra na DLW Rio 2026 no projetor.' }}
-        phone={{ src: 'assets/decks/remote-assist.jpg', alt: 'Celular de quem apresenta usado como controle dos slides.' }}
-      />
-    ),
-  },
-]
-
-function FeatureRow({ f, flip }: { f: Feature; flip: boolean }) {
-  const Icon = f.icon
-  return (
-    <article id={f.id} className={cn('relative grid scroll-mt-24 items-center gap-10 lg:gap-16', flip ? 'lg:grid-cols-[5fr_7fr]' : 'lg:grid-cols-[7fr_5fr]')}>
-      <Puff className={cn('top-[-10%] h-[120%] w-[70%]', flip ? 'right-[-12%]' : 'left-[-12%]')} />
-      <figure className={cn('relative w-full max-w-[680px] justify-self-center', flip && 'lg:order-2')}>
-        {f.satellite && <StageSatellite kind={f.satellite} side={flip ? 'left' : 'right'} />}
-        <div className="cos-stage space-deep relative isolate overflow-hidden rounded-[2rem] ring-1 ring-white/10">
-          <Space variant="band" stars={40} className="-z-10" />
-          {f.visual}
-        </div>
-        {f.caption && <figcaption className="mt-3 text-center text-[14px] text-muted-foreground">{f.caption}</figcaption>}
-      </figure>
-      <div>
-        <Pill>
-          <Icon className="size-3.5" aria-hidden="true" /> {f.tag}
-        </Pill>
-        <h3 className="mt-4 text-[clamp(2rem,3.2vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-balance">{f.title}</h3>
-        <p className="mt-4 text-[17px] leading-[1.6] text-muted-foreground">{f.body}</p>
-        <ul className="mt-6 grid gap-3">
-          {f.bullets.map((b) => (
-            <li key={b.text} className="flex items-start gap-3 text-[16px] font-medium text-[var(--cos-violet-ink)]">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklch,var(--cos-violet)_12%,transparent)]">
-                <b.icon className="size-4" aria-hidden="true" />
-              </span>
-              <span className="pt-0.5">{b.text}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </article>
-  )
-}
 
 function Features() {
   return (
@@ -465,10 +254,8 @@ function Features() {
         <SectionHead id="recursos-title" chip="Recursos" icon={Sparkles} lead="Projetor para todo mundo, celular para cada um.">
           Uma apresentação que <span className="bg-[image:var(--cos-ai)] bg-clip-text text-transparent">conversa com a sala</span>.
         </SectionHead>
-        <div className="mt-20 grid gap-24 lg:gap-40">
-          {FEATURES.map((f, i) => (
-            <FeatureRow key={f.tag} f={f} flip={i % 2 === 1} />
-          ))}
+        <div className="mt-16 sm:mt-20">
+          <HowItWorks />
         </div>
         {/* um CTA depois das linhas de recurso (como a Gamma repete o botão) */}
         <div className="mt-20 flex flex-col items-stretch justify-center gap-3 sm:mt-28 sm:flex-row sm:items-center">
