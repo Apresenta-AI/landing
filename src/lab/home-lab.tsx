@@ -49,7 +49,7 @@ export const HOME_CONTROLS: PagedControl[] = [
       { value: 'slide', label: 'F · último slide + roteiro' },
       { value: 'deck', label: 'G · apresentação em largura total' },
       { value: 'paisagem', label: 'H · cartão sobre o slide (paisagem)' },
-      { value: 'sala', label: 'I · cartão sobre a sala de aula' },
+      { value: 'sala', label: 'I · sala de aula (minimalista)' },
     ],
   },
   {

@@ -8,8 +8,6 @@ import { site } from '@/content'
 import { Sparkle, Stars } from '@/components/cosmos/space'
 import { useHomeVariants } from '@/lab/home-lab'
 import { FooterDeck } from './footer-deck'
-import { StillFrame, useManifests } from '@/components/landing/story/scroll-story'
-import type { Cam, SceneState } from '@/components/landing/story/data'
 
 /*
  * Rodapé (todas as páginas). Variantes no laboratório, controle "rodape" (referências de footer.design):
@@ -18,7 +16,7 @@ import type { Cam, SceneState } from '@/components/landing/story/data'
  *   horizonte    colunas em cima; a marca nasce atrás do horizonte de um planeta (Turion Space)
  *   cartao       sitemap num cartão de vidro com chamada e a equipe com fotos (Langchain, Tactile UI)
  *   constelacao  a equipe desenhada como uma constelação que cintila, ao lado dos links
- *   sala         cartão com os links sobre a sala de aula da história, a turma vendo um slide do Apresenta.ai
+ *   sala         minimalista: marca e links centralizados; embaixo, a plateia em silhueta vendo um slide do Apresenta.ai
  *   paisagem     cartão com os links sobre um slide de encerramento em largura total (Leedlime, Glossar)
  *   deck         uma apresentação em largura total, com ilha e dock do runtime (footer-deck.tsx)
  *   slide        o último slide ("Obrigado!", 7 / 7) e o roteiro da página como miniaturas de slides
@@ -612,32 +610,96 @@ function FooterLandscape() {
   )
 }
 
-/* ---------------------------------------------------------------- I · sala de aula */
+/* ---------------------------------------------------------------- I · sala de aula (minimalista) */
 
-/* a turma vendo um slide do Apresenta.ai: o projetor mostra a capa do deck e cada celular uma tela de quem assiste */
-const CLASS_STATE: SceneState = {
-  slide: 'assets/decks/ap-capa.jpg',
-  phones: {
-    'person-1': 'assets/decks/phone-poll.jpg',
-    'person-2': 'assets/decks/phone-ask.jpg',
-    'person-3': 'assets/decks/phone-reader.jpg',
-    'person-4': 'assets/decks/phone-board.jpg',
-    'person-5': 'assets/decks/phone-lowvision.jpg',
-  },
+/* plateia vista de costas: cabeça e ombros em silhueta, e o brilho do celular de cada um */
+const SEATS = [
+  // fileira de trás (maior, mais perto)
+  ...[90, 250, 410, 570, 1030, 1190, 1350, 1510].map((x, i) => ({ x, y: 560, r: 1, phone: i % 3 !== 1 })),
+  // fileira do meio
+  ...[180, 330, 480, 630, 970, 1120, 1270, 1420].map((x, i) => ({ x, y: 470, r: 0.82, phone: i % 2 === 0 })),
+  // fileira da frente (menor, mais longe)
+  ...[290, 420, 550, 1050, 1180, 1310].map((x, i) => ({ x, y: 395, r: 0.66, phone: i % 2 === 1 })),
+]
+
+function Person({ x, y, r, phone }: { x: number; y: number; r: number; phone: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${r})`}>
+      <path d="M-62 140 C-62 62 -36 38 0 38 C36 38 62 62 62 140 Z" fill="#06050c" stroke="url(#cls-rim)" strokeWidth="2.5" />
+      <circle cx="0" cy="0" r="30" fill="#06050c" stroke="url(#cls-rim)" strokeWidth="2.5" />
+      {phone && (
+        <>
+          <ellipse cx="40" cy="30" rx="30" ry="20" fill="url(#cls-phone-glow)" />
+          <rect x="33" y="18" width="13" height="22" rx="3" fill="oklch(0.88 0.08 300)" />
+        </>
+      )}
+    </g>
+  )
 }
-// enquadra a sala de ponta a ponta (sem as bordas do desenho) com a parede do topo à vista
-const CLASS_CAM: Cam = { fx: 50, fy: 43.5, z: 1.15, ax: 50, ay: 50 }
+
+function ClassroomScene() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 1600 700" className="relative left-1/2 block h-auto w-full min-w-[640px] -translate-x-1/2">
+      <defs>
+        <radialGradient id="cls-beam" cx="50%" cy="35%" r="55%">
+          <stop offset="0" stopColor="oklch(0.5 0.2 300)" stopOpacity="0.5" />
+          <stop offset="0.6" stopColor="oklch(0.45 0.18 300)" stopOpacity="0.12" />
+          <stop offset="1" stopColor="oklch(0.45 0.18 300)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="cls-rim" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="oklch(0.78 0.14 300)" stopOpacity="0.85" />
+          <stop offset="0.35" stopColor="oklch(0.7 0.14 300)" stopOpacity="0.15" />
+          <stop offset="1" stopColor="oklch(0.7 0.14 300)" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="cls-phone-glow">
+          <stop offset="0" stopColor="oklch(0.8 0.14 300)" stopOpacity="0.55" />
+          <stop offset="1" stopColor="oklch(0.8 0.14 300)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="cls-floor" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#0a0912" stopOpacity="0" />
+          <stop offset="1" stopColor="#0a0912" />
+        </linearGradient>
+      </defs>
+      {/* luz do projetor caindo sobre a sala */}
+      <rect x="0" y="0" width="1600" height="700" fill="url(#cls-beam)" />
+      {/* a tela: um slide do Apresenta.ai */}
+      <g>
+        <rect x="430" y="40" width="740" height="416" rx="10" fill="#0a0912" stroke="oklch(1 0 0 / 0.14)" />
+        <image href={asset('assets/decks/ap-capa.jpg')} x="434" y="44" width="732" height="408" preserveAspectRatio="xMidYMid slice" />
+      </g>
+      {SEATS.slice().reverse().map((p, i) => (
+        <Person key={i} {...p} />
+      ))}
+      <rect x="0" y="560" width="1600" height="140" fill="url(#cls-floor)" />
+    </svg>
+  )
+}
 
 function FooterClassroom() {
-  const manifests = useManifests()
+  const links = [...PRODUCT, ...PROJECT]
   return (
-    <footer className="relative isolate overflow-hidden bg-[#1b1e38] text-white">
-      <div className="relative z-10 container-page pt-16">
-        <LinkCard />
+    <footer className="relative isolate overflow-hidden bg-[#0a0912] text-white">
+      <div className="container-page flex flex-col items-center pt-20 text-center">
+        <Brand />
+        <p className="mt-3 text-[15px] text-white/65">{TAGLINE}</p>
+        <nav aria-label="Rodapé" className="mt-8">
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-[14px]">
+            {links.map((l) => (
+              <li key={l.label}>
+                <FLink l={l} />
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      {/* a paisagem: a sala de aula (cena da história, versão escura), por baixo do cartão */}
-      <div className="dark -mt-6 [mask-image:linear-gradient(to_bottom,transparent,#000_12%)] sm:-mt-12 lg:-mt-20">
-        <StillFrame room="sala" m={manifests.sala} st={CLASS_STATE} cam={CLASS_CAM} mobile={false} className="aspect-[16/8] w-full" />
+      <div className="mt-12 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%)]">
+        <ClassroomScene />
+      </div>
+      <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 pb-6 text-[13px] text-white/55">
+        <span>© 2026 {site.product.name} · Programa Centelha Alagoas</span>
+        <span>
+          Feito por {site.team.map((m) => m.name.split(' ')[0]).join(', ').replace(/, ([^,]*)$/, ' e $1')} · orientação do {site.advisor}
+        </span>
       </div>
     </footer>
   )
