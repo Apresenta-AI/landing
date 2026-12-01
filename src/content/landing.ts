@@ -184,7 +184,7 @@ export const faq = [
   },
   {
     q: 'Dá para apresentar em outro idioma?',
-    a: 'Sim. Os slides podem ganhar uma versão traduzida, e cada pessoa escolhe o idioma no próprio celular, como na palestra da Digital Learning Week, em português e inglês.',
+    a: 'Sim. Os slides podem ganhar uma versão traduzida, e cada pessoa escolhe o idioma no próprio celular.',
   },
   {
     q: 'Já posso usar?',
