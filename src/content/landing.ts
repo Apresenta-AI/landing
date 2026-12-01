@@ -183,12 +183,12 @@ export const faq = [
     a: 'Não. Seu celular vira o controle, e o projetor pode ser qualquer TV ou projetor com navegador.',
   },
   {
-    q: 'Funciona em inglês?',
-    a: 'Sim. Cada pessoa escolhe PT ou EN no próprio celular.',
+    q: 'Dá para apresentar em outro idioma?',
+    a: 'Sim. Os slides podem ganhar uma versão traduzida, e cada pessoa escolhe o idioma no próprio celular, como na palestra da Digital Learning Week, em português e inglês.',
   },
   {
     q: 'Já posso usar?',
-    a: 'O Apresenta.ai está em testes com professores e palestrantes pelo Programa Centelha Alagoas. Deixe seu contato no formulário e a equipe fala com você.',
+    a: 'Ainda não para todos: estamos em testes internos com um grupo seleto de professores e palestrantes. Se quiser fazer parte, preencha o formulário abaixo.',
   },
 ]
 
