@@ -277,7 +277,7 @@ function SceneInteracao({ run }: { run: boolean }) {
                   </span>
                   <span className="text-[oklch(0.45_0.22_295)] tabular-nums">{Math.round(o.end * prog)}%</span>
                 </p>
-                <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#efecf8]">
+                <div className="mt-2 h-4 overflow-hidden rounded-full bg-[#efecf8]">
                   <div
                     className="h-full origin-left rounded-full"
                     style={{
@@ -333,7 +333,7 @@ function SceneFeedback({ run }: { run: boolean }) {
             {tap > 0 && run && (
               <span
                 key={tap}
-                className="absolute -top-3 -right-2 animate-[cos-sticker_1.1s_ease-out_forwards] rounded-full bg-[oklch(0.55_0.24_295)] px-3 py-1 text-[17px] font-bold text-white opacity-0 shadow-md ring-2 ring-white"
+                className="absolute -top-4 left-8 animate-[cos-sticker_1.1s_ease-out_.15s_forwards] rounded-full bg-[oklch(0.55_0.24_295)] px-3 py-1 text-[17px] font-bold text-white opacity-0 shadow-md ring-2 ring-white"
               >
                 +1
               </span>
@@ -406,9 +406,11 @@ function SceneAnonima({ run }: { run: boolean }) {
         <Chip icon={Smartphone}>No celular de quem assiste</Chip>
         <Card className="mt-5 w-[480px] p-7">
           <p className="text-[17px] font-semibold text-[#5d5875]">Sua pergunta</p>
-          <div ref={box} className="mt-2 h-[92px] overflow-hidden rounded-2xl bg-[#f6f4fc] px-5 py-4 text-[22px] leading-[30px] ring-1 ring-[#e6e1f3]">
-            {Q.slice(0, typed)}
-            {s < 5 && <span className="ml-0.5 inline-block h-[24px] w-[2px] translate-y-[4px] animate-[cos-caret_1s_steps(1)_infinite] bg-[oklch(0.55_0.24_295)]" />}
+          <div ref={box} className="mt-2 flex h-[68px] items-center overflow-hidden rounded-2xl bg-[#f6f4fc] px-5 text-[22px] leading-[30px] ring-1 ring-[#e6e1f3]">
+            <p className="min-w-0 whitespace-nowrap">
+              {Q.slice(0, typed)}
+              {s < 5 && <span className="ml-0.5 inline-block h-[24px] w-[2px] translate-y-[4px] animate-[cos-caret_1s_steps(1)_infinite] bg-[oklch(0.55_0.24_295)]" />}
+            </p>
           </div>
           <p className="mt-5 text-[17px] font-semibold text-[#5d5875]">Quem vê</p>
           <div className="mt-2 grid grid-cols-2 gap-3">
@@ -423,7 +425,7 @@ function SceneAnonima({ run }: { run: boolean }) {
               <Lock className="size-[18px]" aria-hidden="true" /> Só o professor
             </div>
             <div className="flex h-[52px] items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-medium text-[#5d5875] ring-1 ring-[#e6e1f3]">
-              <Users className="size-[18px]" aria-hidden="true" /> Turma, sem nome
+              Turma, sem nome
             </div>
           </div>
           <div
@@ -507,7 +509,7 @@ function SceneLeitor({ run }: { run: boolean }) {
   const cur = READ[s]
   const b = boxes[cur.at]
   const btn = boxes[4]
-  const pad = 8
+  const pad = 9
   // Zoom de baixa visão: amplia 1.1 mantendo o bloco de texto (título → botão) centrado na moldura de 270px.
   const Z = 1.1
   const top = boxes[0] ? boxes[0].y - pad : 0
@@ -519,7 +521,7 @@ function SceneLeitor({ run }: { run: boolean }) {
       <div className="relative h-[270px] w-[480px] overflow-hidden rounded-[24px] bg-white text-[#1b1530] shadow-[0_30px_60px_-20px_rgb(10_5_40/0.6),0_10px_24px_-12px_rgb(10_5_40/0.35)]">
         <div
           ref={inner}
-          className="relative flex h-full items-center gap-5 p-6"
+          className="relative flex h-full items-center gap-4 px-6 py-5"
           style={{
             transform: cur.zoom ? zoomTo : 'none',
             transformOrigin: '0 0',
@@ -527,26 +529,26 @@ function SceneLeitor({ run }: { run: boolean }) {
           }}
         >
           <div className="min-w-0 flex-1">
-            <p ref={rH} className="w-fit text-[27px] leading-tight font-semibold tracking-[-0.025em]">
+            <p ref={rH} className="w-fit text-[30px] leading-[1.15] font-semibold tracking-[-0.025em]">
               Uma aula para todos
             </p>
-            <p ref={rT} className="mt-1.5 w-fit text-[17px] text-[#4a4560]">
+            <p ref={rT} className="mt-3 w-fit text-[19px] leading-[1.3] text-[#4a4560]">
               O slide vira texto com títulos.
             </p>
-            <ul ref={rL} className="mt-2.5 grid w-fit gap-0.5 text-[17px] text-[#1b1530]">
+            <ul ref={rL} className="mt-4 grid w-fit text-[19px] leading-[1.35] text-[#1b1530]">
               {['Leitor de tela', 'Baixa visão', 'Modo calmo'].map((x) => (
                 <li key={x} className="flex items-center gap-2.5">
                   <span className="size-2 rounded-full bg-[oklch(0.55_0.24_295)]" /> {x}
                 </li>
               ))}
             </ul>
-            <span ref={rB} className="mt-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] px-4 text-[17px] font-semibold text-white">
+            <span ref={rB} className="mt-[18px] inline-flex h-10 items-center gap-2 rounded-full bg-[oklch(0.5_0.24_295)] px-4 text-[17px] font-semibold text-white">
               <Hand className="size-[18px]" aria-hidden="true" /> Explicar mais devagar
             </span>
           </div>
           <div
             ref={rI}
-            className="relative grid size-[144px] shrink-0 place-items-center overflow-hidden rounded-[20px] bg-[linear-gradient(145deg,oklch(0.72_0.16_300)_0%,oklch(0.55_0.24_295)_55%,oklch(0.38_0.2_285)_100%)]"
+            className="relative grid size-[132px] shrink-0 place-items-center overflow-hidden rounded-[20px] bg-[linear-gradient(145deg,oklch(0.72_0.16_300)_0%,oklch(0.55_0.24_295)_55%,oklch(0.38_0.2_285)_100%)]"
           >
             <span className="absolute -top-6 -right-6 size-24 rounded-full bg-white/15" />
             <span className="absolute -bottom-8 -left-4 size-20 rounded-full bg-white/10" />
@@ -554,7 +556,7 @@ function SceneLeitor({ run }: { run: boolean }) {
           </div>
           {b && (
             <span
-              className="pointer-events-none absolute top-0 left-0 rounded-[14px] border-[3px] border-[oklch(0.55_0.24_295)] shadow-[0_0_0_4px_oklch(0.55_0.24_295/0.15)]"
+              className="pointer-events-none absolute top-0 left-0 rounded-[12px] border-[3px] border-[oklch(0.55_0.24_295)] shadow-[0_0_0_4px_oklch(0.55_0.24_295/0.15)]"
               style={{
                 transform: `translate(${b.x - pad}px, ${b.y - pad}px)`,
                 width: b.w + pad * 2,
