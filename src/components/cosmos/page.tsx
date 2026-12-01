@@ -160,19 +160,21 @@ function SlideArc({ still }: { still: boolean }) {
     return () => window.removeEventListener('resize', on)
   }, [])
   const narrow = vw < 768
-  // cresce com a tela: dois slides grandes no centro e meio slide em cada ponta
-  const size = narrow ? 230 : Math.round(Math.min(1100, vw * 0.36))
   return (
     <div className="relative">
       <h2 className="sr-only">Slides feitos com o Apresenta.ai</h2>
       <CylinderCarousel
         variant="convex"
         key={narrow ? 'n' : 'w'}
-        itemSize={size}
-        visibleItems={narrow ? 1 : 2}
-        minScale={narrow ? 0.7 : 0.82}
-        arc={narrow ? 30 : Math.round(size * 0.14)}
-        height={narrow ? 230 : Math.round(size * 0.78)}
+        // como a faixa da Gamma: slides quase do mesmo tamanho, lado a lado, e as pontas
+        // descendo e girando um pouco, como numa roda vista de cima
+        itemSize={narrow ? 300 : 1400}
+        visibleItems={narrow ? 1 : 3}
+        fill={narrow ? 0.8 : 0.7}
+        minScale={0.94}
+        tilt={narrow ? 6 : 7}
+        arc={narrow ? 24 : Math.round(vw * 0.035)}
+        height={narrow ? 210 : Math.round(vw * 0.17)}
         autoRotate={!still && !reduce}
         autoRotateSpeed={0.1}
         snap={false}
@@ -282,9 +284,9 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
       <Sparkle className="cos-float absolute top-[250px] left-[15%] hidden size-3.5 text-[oklch(0.82_0.12_295)] opacity-80 [animation-delay:-3s] lg:block" />
 
       <div className="relative mx-auto w-[min(110rem,100%-2.5rem)] pt-14 text-center sm:pt-[clamp(3.5rem,4.5vw,7rem)]">
-        <h1 id="hero-title" className="mx-auto max-w-[21ch] text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[clamp(4.25rem,5.3vw,8.25rem)]">
-          Seus slides falam.{' '}
-          <span className="bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Agora a plateia responde.</span>
+        <h1 id="hero-title" className="mx-auto max-w-[26ch] text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[clamp(4.25rem,5.3vw,8.25rem)]">
+          <span className="block">Seus slides falam.</span>
+          <span className="block bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Agora a plateia responde.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-[44ch] text-[17px] text-[#d6d3ec] text-pretty sm:mt-[clamp(1.5rem,1.8vw,2.5rem)] sm:text-[clamp(1.25rem,1.45vw,2rem)]">
           O Apresenta.ai transforma o seu conteúdo em apresentações interativas. Quem assiste acompanha, responde e pergunta pelo próprio celular, do jeito que precisa.
@@ -305,16 +307,16 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
         </div>
       </div>
 
-      <div className="relative mt-12 pb-[clamp(110px,9vw,220px)] sm:mt-[clamp(2.75rem,3.2vw,5rem)]">
+      <div className="relative mt-16 pb-[clamp(120px,10vw,240px)] sm:mt-[clamp(4.5rem,5vw,7rem)]">
         <SlideArc still={still} />
         {/* a noite vira dia por cima da base dos slides, como as nuvens sob os slides da Gamma */}
-        <Horizon to="day" overlay className="!absolute inset-x-0 bottom-0 z-10" style={{ height: 'clamp(260px, 22vw, 500px)' }} />
+        <Horizon to="day" overlay className="!absolute inset-x-0 bottom-0 z-10" style={{ height: 'clamp(220px, 17vw, 400px)' }} />
         <button
           type="button"
           onClick={onToggle}
           aria-pressed={still}
           aria-label={still ? 'Retomar animações' : 'Pausar animações'}
-          className="absolute -top-14 right-[max(1.25rem,calc((100%-110rem)/2))] z-20 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#0b0a1a]/40 px-3 sm:top-0 sm:px-4 text-[14px] font-semibold text-[#d6d3ec] ring-1 ring-white/20 backdrop-blur hover:bg-white/10"
+          className="absolute -top-14 right-[max(1.25rem,calc((100%-110rem)/2))] z-20 sm:-top-16 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#0b0a1a]/40 px-3 sm:px-4 text-[14px] font-semibold text-[#d6d3ec] ring-1 ring-white/20 backdrop-blur hover:bg-white/10"
         >
           {still ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
           <span className="hidden sm:inline">{still ? 'Retomar animações' : 'Pausar animações'}</span>

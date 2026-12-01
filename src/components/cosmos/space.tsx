@@ -267,12 +267,9 @@ export function Horizon({
       </div>
       {/* banco de nuvens em lóbulos, na borda clara (a máscara fica no invólucro, que cobre a faixa toda) */}
       <div className="absolute inset-0" style={{ maskImage: `linear-gradient(to ${dir}, black 72%, transparent)` }}>
-        <svg
-          viewBox="0 0 1440 300"
-          preserveAspectRatio="xMidYMax slice"
-          className={cn('absolute inset-x-0 h-[76%] w-full overflow-visible', to === 'day' ? 'bottom-0' : 'top-0 -scale-y-100')}
-          style={{ filter: 'blur(18px)', opacity: 0.85 }}
-        >
+        {/* o desfoque fica no invólucro (não no svg), para o topo das nuvens nunca ser cortado reto */}
+        <div className={cn('absolute inset-x-0 h-[76%]', to === 'day' ? 'bottom-0' : 'top-0 -scale-y-100')} style={{ filter: 'blur(18px)', opacity: 0.85 }}>
+        <svg viewBox="0 0 1440 300" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
           <g fill="var(--bank-1)">
             {BANK_BACK.map(([x, y, r]) => (
               <circle key={x} cx={x} cy={y} r={r} />
@@ -286,6 +283,7 @@ export function Horizon({
             <rect x="-400" y="230" width="2240" height="100" />
           </g>
         </svg>
+        </div>
       </div>
       {children}
     </div>

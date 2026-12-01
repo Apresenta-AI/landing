@@ -81,6 +81,10 @@ export interface CylinderCarouselProps {
   labels?: Partial<CylinderCarouselMessages>;
   /** Classes merged onto the root element. */
   className?: string;
+  /** Share of the stage width the resting row may take (default 0.65). Local addition. */
+  fill?: number;
+  /** Rotation in degrees a ball reaches at the stage edge, like cards on a wheel. Local addition. */
+  tilt?: number;
 }
 
 // The frame edge sits at this wall angle; how far the wall curves in frame.
@@ -110,8 +114,10 @@ function CarouselBall({
   arc,
   halfWidth,
   itemSize,
+  tilt,
   children,
 }: {
+  tilt: number;
   scroll: MotionValue<number>;
   index: number;
   count: number;
@@ -166,6 +172,7 @@ function CarouselBall({
     const valley = arc * (0.5 - t * t);
     return convex ? -valley : valley;
   });
+  const rotate = useTransform(x, (px) => (px / halfWidth) * tilt);
   // Fully off-stage balls stop painting (matters for canvas/shader children).
   const visibility = useTransform(x, (px) =>
     Math.abs(px) > halfWidth + itemSize ? "hidden" : "visible",
@@ -178,6 +185,7 @@ function CarouselBall({
         x,
         y,
         scale,
+        rotate,
         visibility,
         width: itemSize,
         height: itemSize,
@@ -206,6 +214,8 @@ export function CylinderCarousel({
   height,
   labels,
   className,
+  fill = 0.65,
+  tilt = 0,
 }: CylinderCarouselProps) {
   const reduce = useReducedMotion() ?? false;
   const t = useMessages("cylinderCarousel", cylinderCarouselMessages, labels);
@@ -240,7 +250,7 @@ export function CylinderCarousel({
       ? 1 - (1 - minScale) * t
       : minScale + (1 - minScale) * t;
   }
-  const size = Math.min(itemSize, (stageWidth * 0.65) / scaleSum);
+  const size = Math.min(itemSize, (stageWidth * fill) / scaleSum);
 
   const gap = stageWidth / (visibleItems + 1);
   const arc = arcProp ?? size * 0.35;
@@ -472,6 +482,7 @@ export function CylinderCarousel({
             arc={arc}
             halfWidth={halfWidth}
             itemSize={size}
+            tilt={tilt}
           >
             {item}
           </CarouselBall>
