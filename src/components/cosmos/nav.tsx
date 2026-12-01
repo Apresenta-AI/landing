@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
-import { RUNTIME_URL, deckUrl } from '@/content/landing'
+import { deckUrl } from '@/content/landing'
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -33,7 +33,7 @@ import { Button } from '@/components/ui/button'
 /*
  * Barra do topo como a da Wise: na cor do hero, três menus que abrem um painel branco de largura
  * total (cartão com imagem à esquerda + colunas de links com ícones), a página atrás fica
- * desfocada; "Ajuda" e "Entrar" soltos e a pílula cheia à direita. No celular, um painel de tela
+ * desfocada; "Ajuda" solto e a pílula cheia à direita. No celular, um painel de tela
  * cheia com itens que abrem submenus e o botão principal fixo embaixo.
  * Feito com o Navigation Menu e o Sheet do shadcn/ui.
  */
@@ -51,7 +51,6 @@ interface NavMenu {
   columns: { title: string; links: NavLink[] }[]
 }
 
-const JOIN = `${RUNTIME_URL}/aluno`
 
 const MENUS: NavMenu[] = [
   {
@@ -261,11 +260,6 @@ export function CosmosNav() {
             <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold lg:inline-flex', tone)}>
               <a href="#faq">Ajuda</a>
             </Button>
-            <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold lg:inline-flex', tone)}>
-              <a href={JOIN} target="_blank" rel="noopener noreferrer">
-                Entrar<span className="sr-only"> numa apresentação (abre em nova aba)</span>
-              </a>
-            </Button>
             <Button
               asChild
               className={cn(
@@ -346,11 +340,6 @@ export function CosmosNav() {
                       <li>
                         <a href="#faq" onClick={go('#faq')} className="flex min-h-14 items-center text-[18px] font-semibold">
                           Ajuda
-                        </a>
-                      </li>
-                      <li>
-                        <a href={JOIN} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center text-[18px] font-semibold">
-                          Entrar<span className="sr-only"> numa apresentação (abre em nova aba)</span>
                         </a>
                       </li>
                     </ul>
