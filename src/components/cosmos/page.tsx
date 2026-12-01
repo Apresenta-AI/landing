@@ -3,8 +3,7 @@ import { useReducedMotion } from 'motion/react'
 import { CylinderCarousel } from '@/components/motion/cylinder-carousel'
 import { StarsBackground } from '@/components/ui/stars-background'
 import { ShootingStars } from '@/components/ui/shooting-stars'
-import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, navigationMenuTriggerStyle } from '@/components/ui/navigation-menu'
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { CosmosNav } from './nav'
 import { Button } from '@/components/ui/button'
 import {
   Accessibility,
@@ -16,7 +15,6 @@ import {
   Gauge,
   Hand,
   Languages,
-  Menu,
   MessageCircleQuestion,
   Pause,
   Play,
@@ -27,7 +25,7 @@ import {
 } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
-import { RUNTIME_URL, deckUrl, examples, faq, hero, numbers } from '@/content/landing'
+import { deckUrl, examples, faq, hero, numbers } from '@/content/landing'
 import { site } from '@/content'
 import { useGithubUsers } from '@/hooks/use-github-users'
 import { ContactForm, Faq } from '@/components/landing/contact'
@@ -136,7 +134,7 @@ const HERO_SLIDES = [
   { src: 'assets/hero/dlw-rio-01.jpg', alt: 'Capa da palestra na Digital Learning Week Rio 2026' },
   { src: 'assets/hero/oficina-adt-15.jpg', alt: 'Slide com o número 2.458 mil matrículas de estudantes da educação especial' },
   { src: 'assets/hero/electron-06.jpg', alt: 'Slide “Pois é: todos são feitos com Electron”, com ícones de apps' },
-  { src: 'assets/hero/dlw-rio-08.jpg', alt: 'Slide “Nossa taxonomia do livro didático digital”' },
+  { src: 'assets/hero/dlw-rio-06.jpg', alt: 'Slide “Nossa taxonomia do livro didático digital”' },
   { src: 'assets/decks/ap-capa.jpg', alt: 'Capa “Não apresente slides. Dê aulas vivas.”, no tema do Apresenta.ai' },
   { src: 'assets/hero/oficina-adt-06.jpg', alt: 'Enquete “O que te trouxe a esta oficina?” num mural de cortiça' },
   { src: 'assets/hero/electron-33.jpg', alt: 'Slide “Lembram do Pomodoro? Agora, o app de verdade.”' },
@@ -197,75 +195,6 @@ function SlideArc({ still }: { still: boolean }) {
         ))}
       </CylinderCarousel>
     </div>
-  )
-}
-
-/** Barra do topo no estilo da Wise, com o Navigation Menu e o Sheet do shadcn/ui. */
-function CosmosNav() {
-  const join = `${RUNTIME_URL}/aluno`
-  const links = [
-    { href: '#recursos', label: 'Recursos' },
-    { href: '#para-quem', label: 'Para quem' },
-    { href: '#exemplos', label: 'Exemplos' },
-  ]
-  const accent = 'text-[var(--nav-accent)] hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white'
-  return (
-    <header className="relative z-30 [--nav-accent:oklch(0.86_0.09_295)]">
-      <div className="mx-auto flex h-[clamp(76px,5vw,104px)] w-[min(110rem,100%-2.5rem)] items-center gap-2">
-        <a href="#conteudo" className="mr-2 flex shrink-0 items-center gap-2 rounded-full sm:mr-6 sm:gap-2.5" aria-label="Apresenta.ai, início">
-          <img src={asset('assets/logo-64.png')} srcSet={`${asset('assets/logo-64.png')} 1x, ${asset('assets/logo-128.png')} 2x`} alt="" className="size-8" />
-          <span className="text-[18px] font-bold tracking-[-0.03em] text-white sm:text-[20px]">
-            Apresenta<span className="text-[var(--nav-accent)]">.ai</span>
-          </span>
-        </a>
-        <NavigationMenu aria-label="Principal" className="hidden md:flex" viewport={false}>
-          <NavigationMenuList>
-            {links.map((l) => (
-              <NavigationMenuItem key={l.href}>
-                <NavigationMenuLink href={l.href} className={cn(navigationMenuTriggerStyle(), 'h-11 rounded-full bg-transparent px-3 text-[16px] font-semibold', accent)}>
-                  {l.label}
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
-        <div className="ml-auto flex items-center gap-1">
-          <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold md:inline-flex', accent)}>
-            <a href="#faq">Ajuda</a>
-          </Button>
-          <Button asChild variant="ghost" className={cn('hidden h-11 rounded-full px-3 text-[16px] font-semibold md:inline-flex', accent)}>
-            <a href={join} target="_blank" rel="noopener noreferrer">
-              Entrar<span className="sr-only"> numa apresentação (abre em nova aba)</span>
-            </a>
-          </Button>
-          <Button asChild className="ml-1 h-11 rounded-full bg-[var(--nav-accent)] px-4 text-[15px] font-semibold text-[#0b0a1a] hover:bg-[var(--nav-accent)] hover:brightness-110 sm:px-5 sm:text-[16px]">
-            <a href="#contato">Quero testar</a>
-          </Button>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-11 rounded-full text-white hover:bg-white/10 hover:text-white md:hidden" aria-label="Menu">
-                <Menu className="size-6" aria-hidden="true" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="cosmos space-deep w-[18rem] border-white/10 bg-[#0b0a1a] text-white [--nav-accent:oklch(0.86_0.09_295)]">
-              <SheetTitle className="px-5 pt-5 text-white">Menu</SheetTitle>
-              <nav aria-label="Principal" className="grid gap-1 px-3 pb-6">
-                {[...links, { href: '#faq', label: 'Ajuda' }].map((l) => (
-                  <SheetClose asChild key={l.href}>
-                    <a href={l.href} className={cn('flex h-12 items-center rounded-full px-4 text-[18px] font-semibold', accent)}>
-                      {l.label}
-                    </a>
-                  </SheetClose>
-                ))}
-                <a href={join} target="_blank" rel="noopener noreferrer" className={cn('flex h-12 items-center rounded-full px-4 text-[18px] font-semibold', accent)}>
-                  Entrar numa apresentação<span className="sr-only"> (abre em nova aba)</span>
-                </a>
-              </nav>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
-    </header>
   )
 }
 
