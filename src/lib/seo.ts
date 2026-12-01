@@ -1,23 +1,31 @@
-const SITE_URL = 'https://eliezir.github.io/apresenta.ai'
+const SITE_URL = 'https://apresenta-ai.github.io/landing'
 
-const ROUTE_SEO: Record<string, { title: string; description: string }> = {
-  '/': {
-    title: 'Apresenta.AI — Apresentações interativas em HTML, criadas com IA',
-    description:
-      'App desktop que transforma ideias em apresentações HTML interativas — quizzes, zoom, animações e troca de tema. Mais que slides: uma experiência criada com IA.',
+type SeoLocale = 'pt' | 'en' | 'es'
+type RouteSeo = Record<string, { title: string; description: string }>
+
+const OG_LOCALE: Record<SeoLocale, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' }
+
+const ROUTE_SEO: Record<SeoLocale, RouteSeo> = {
+  pt: {
+    '/': {
+      title: 'Apresenta.ai — Apresentações em que a plateia participa',
+      description:
+        'Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos.',
+    },
   },
-  '/download': {
-    title: 'Download — Apresenta.AI',
-    description:
-      'Baixe o Apresenta.AI para macOS, Windows ou Linux e comece a criar apresentações HTML interativas.',
+  en: {
+    '/': {
+      title: 'Apresenta.ai — Presentations where the audience takes part',
+      description:
+        'Turn your content into interactive presentations: the audience joins via QR code, answers, asks and follows along on their phone, including people who are blind or have low vision. For classes, talks and training.',
+    },
   },
-  '/releases': {
-    title: 'Releases — Apresenta.AI',
-    description: 'Histórico de versões e notas de cada release do Apresenta.AI.',
-  },
-  '/docs': {
-    title: 'Documentação — Apresenta.AI',
-    description: 'Guia rápido para começar com o Apresenta.AI e criar sua primeira apresentação.',
+  es: {
+    '/': {
+      title: 'Apresenta.ai — Presentaciones en las que el público participa',
+      description:
+        'Convierte tu contenido en presentaciones interactivas: el público entra con el código QR, responde, pregunta y sigue todo desde el celular, incluso quien es ciego o tiene baja visión. Para clases, charlas y capacitaciones.',
+    },
   },
 }
 
@@ -47,8 +55,9 @@ function setCanonical(href: string) {
 }
 
 /** Update the document head for the current route (CSR-friendly SEO). */
-export function applySeo(pathname: string) {
-  const meta = ROUTE_SEO[pathname] ?? ROUTE_SEO['/']
+export function applySeo(pathname: string, locale: SeoLocale = 'pt') {
+  const seo = ROUTE_SEO[locale]
+  const meta = seo[pathname] ?? seo['/']
   const url = `${SITE_URL}${pathname === '/' ? '/' : pathname}`
   document.title = meta.title
   setMeta('description', meta.description)
@@ -56,4 +65,5 @@ export function applySeo(pathname: string) {
   setProperty('og:title', meta.title)
   setProperty('og:description', meta.description)
   setProperty('og:url', url)
+  setProperty('og:locale', OG_LOCALE[locale])
 }

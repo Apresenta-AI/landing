@@ -1,25 +1,22 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Layout } from '@/components/layout'
+import { I18nProvider } from '@/i18n'
 import { Home } from '@/pages/home'
-import { DownloadPage } from '@/pages/download-page'
-import { ReleasesPage } from '@/pages/releases-page'
-import { DocsPage } from '@/pages/docs-page'
 
-// import.meta.env.BASE_URL is '/' in dev and '/apresenta.ai/' on Pages.
+// import.meta.env.BASE_URL is '/' in dev and '/landing/' on Pages.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 export default function App() {
   return (
+    <I18nProvider>
     <BrowserRouter basename={basename || '/'}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/download" element={<DownloadPage />} />
-          <Route path="/releases" element={<ReleasesPage />} />
-          <Route path="/docs" element={<DocsPage />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
     </BrowserRouter>
+    </I18nProvider>
   )
 }

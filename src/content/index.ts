@@ -1,5 +1,4 @@
 import siteData from './site.json'
-import docsData from './docs.json'
 
 export type Accent = 'primary' | 'secondary' | 'tertiary' | 'quaternary'
 
@@ -54,14 +53,4 @@ export interface Site {
   footerNote: string
 }
 
-export interface Docs {
-  intro: string
-  sections: {
-    id: string
-    title: string
-    articles: { id: string; title: string; body: string[] }[]
-  }[]
-}
-
 export const site = siteData as Site
-export const docs = docsData as Docs

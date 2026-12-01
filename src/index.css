@@ -4,60 +4,121 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ════════════════════════════════════════════════════════════════════════
-   Apresenta.AI — landing theme. Framer-grade: deep neutral surfaces, one
-   restrained violet accent (the brand), no rainbow gradients. Dark-first.
-   Token names follow shadcn so the ui/ primitives work unchanged.
+   Apresenta.ai — tema "Daylight" (guia em .context/landing-redesign/guide.md).
+   Tinta azul-marinho no texto, o laranja do logo nas ações (sempre com rótulo
+   escuro), os tons pastel das camadas do logo como fundos. Laranja como texto
+   só em --orange-ink. Nomes do shadcn para os componentes ui/.
 ════════════════════════════════════════════════════════════════════════ */
 :root {
-  --background: oklch(0.99 0.003 285);
-  --foreground: oklch(0.17 0.02 285);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.17 0.02 285);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.17 0.02 285);
-  --primary: oklch(0.55 0.24 295);
-  --primary-foreground: oklch(0.99 0.003 285);
-  --secondary: oklch(0.96 0.006 285);
-  --secondary-foreground: oklch(0.24 0.02 285);
-  --muted: oklch(0.96 0.006 285);
-  --muted-foreground: oklch(0.5 0.018 285);
-  --accent: oklch(0.96 0.01 295);
-  --accent-foreground: oklch(0.4 0.18 295);
-  --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.008 285);
-  --input: oklch(0.91 0.008 285);
-  --ring: oklch(0.55 0.24 295);
+  --background: #fbfaf8;
+  --foreground: #1b2240;
+  --card: #ffffff;
+  --card-foreground: #1b2240;
+  --popover: #ffffff;
+  --popover-foreground: #1b2240;
+  --primary: #ffa94d;
+  --primary-hover: #ff9a2e;
+  --primary-foreground: #1b2240;
+  --secondary: #f4f2fa;
+  --secondary-foreground: #1b2240;
+  --muted: #f4f2fa;
+  --muted-foreground: #535a73;
+  --accent: #ece7ff;
+  --accent-foreground: #1b2240;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #e7e3ee;
+  --input: #7a8099;
+  --ring: #5b4bc4;
 
-  --radius: 0.85rem;
-  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --brand: #b4530a; /* orange-ink: laranja como texto */
+  --link: #5b4bc4;
+  --sparkle: #ffd36b;
+  --band: #1b2240;
+  --band-foreground: #ffffff;
+  --paper-2: #f4f2fa;
+  --fill-lilac: #ece7ff;
+  --fill-cyan: #dff3fa;
+  --fill-pink: #fde6ee;
+  --fill-peach: #ffebd6;
+  --shadow-card: 0 1px 2px rgb(27 34 64 / 0.06), 0 12px 32px -16px rgb(27 34 64 / 0.18);
+  --shadow-device: 0 30px 60px -24px rgb(91 75 196 / 0.3);
+
+  --radius: 1rem;
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --grid-color: oklch(0.55 0.05 285 / 0.08);
+  --grid-color: rgb(27 34 64 / 0.05);
+
+  --border-strong: oklch(15% 0 0 / 0.12);
+
+  --neon: oklch(80% 0.22 145);
+
+  --success: oklch(70% 0.18 155);
+
+  --warning: oklch(78% 0.18 75);
+
+  --glass-bg: oklch(99% 0 0 / 0.55);
+
+  --glass-border: oklch(15% 0 0 / 0.08);
+
+  --glass-strong-bg: rgb(255 255 255 / 0.7);
+
+  --glass-thin-bg: rgb(255 255 255 / 0.45);
 }
 
 .dark {
-  --background: oklch(0.115 0.018 285);
-  --foreground: oklch(0.97 0.006 285);
-  --card: oklch(0.16 0.02 285);
-  --card-foreground: oklch(0.97 0.006 285);
-  --popover: oklch(0.16 0.02 285);
-  --popover-foreground: oklch(0.97 0.006 285);
-  --primary: oklch(0.7 0.19 295);
-  --primary-foreground: oklch(0.13 0.02 285);
-  --secondary: oklch(0.21 0.022 285);
-  --secondary-foreground: oklch(0.97 0.006 285);
-  --muted: oklch(0.2 0.02 285);
-  --muted-foreground: oklch(0.68 0.018 285);
-  --accent: oklch(0.26 0.05 295);
-  --accent-foreground: oklch(0.9 0.06 295);
-  --destructive: oklch(0.66 0.22 25);
-  --destructive-foreground: oklch(0.97 0 0);
-  --border: oklch(0.27 0.022 285);
-  --input: oklch(0.3 0.025 285);
-  --ring: oklch(0.7 0.19 295);
+  --background: #12142a;
+  --foreground: #f1f0fa;
+  --card: #1b1e38;
+  --card-foreground: #f1f0fa;
+  --popover: #1b1e38;
+  --popover-foreground: #f1f0fa;
+  --primary: #ffb866;
+  --primary-hover: #ffc680;
+  --primary-foreground: #12142a;
+  --secondary: #232746;
+  --secondary-foreground: #f1f0fa;
+  --muted: #232746;
+  --muted-foreground: #adb1c8;
+  --accent: #2a2550;
+  --accent-foreground: #f1f0fa;
+  --destructive: #ff8a80;
+  --destructive-foreground: #12142a;
+  --border: #2e3254;
+  --input: #6e7393;
+  --ring: #b8acff;
 
-  --grid-color: oklch(0.85 0.05 285 / 0.06);
+  --brand: #ffb866;
+  --link: #b8acff;
+  --band: #0b0d1e;
+  --band-foreground: #f1f0fa;
+  --paper-2: #232746;
+  --fill-lilac: #2a2550;
+  --fill-cyan: #16323d;
+  --fill-pink: #3a2233;
+  --fill-peach: #3a2a1c;
+  --shadow-card: 0 0 0 1px #2e3254;
+  --shadow-device: 0 0 0 1px #2e3254;
+
+  --grid-color: rgb(241 240 250 / 0.04);
+
+  --border-strong: rgb(255 255 255 / 0.1);
+
+  --neon: oklch(80% 0.22 145);
+
+  --success: oklch(70% 0.18 155);
+
+  --warning: oklch(78% 0.18 75);
+
+  --glass-bg: rgb(28 28 28 / 0.55);
+
+  --glass-border: rgb(255 255 255 / 0.08);
+
+  --glass-strong-bg: rgb(28 28 28 / 0.6);
+
+  --glass-thin-bg: rgb(21 21 21 / 0.45);
 }
 
 @theme inline {
@@ -81,7 +142,22 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-brand: var(--brand);
+  --color-link: var(--link);
+  --color-sparkle: var(--sparkle);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-paper-2: var(--paper-2);
+  --color-fill-lilac: var(--fill-lilac);
+  --color-fill-cyan: var(--fill-cyan);
+  --color-fill-pink: var(--fill-pink);
+  --color-fill-peach: var(--fill-peach);
+  --shadow-card: var(--shadow-card);
+  --shadow-device: var(--shadow-device);
+
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -104,14 +180,21 @@
     from { height: var(--radix-accordion-content-height); }
     to { height: 0; }
   }
-
   @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-100% - var(--gap))); }
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+    }
   }
   @keyframes marquee-vertical {
-    from { transform: translateY(0); }
-    to { transform: translateY(calc(-100% - var(--gap))); }
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap, 1rem)));
+    }
   }
   @keyframes shiny-text {
     0%, 90%, 100% { background-position: calc(-100% - var(--shiny-width)) 0; }
@@ -120,11 +203,41 @@
   @keyframes border-beam {
     100% { offset-distance: 100%; }
   }
-}
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --color-border-strong: var(--border-strong);
+  --color-neon: var(--neon);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  --color-glass-thin-bg: var(--glass-thin-bg);
+  --color-glass-strong-bg: var(--glass-strong-bg);
+  --color-glass-border: var(--glass-border);
+  --color-glass-bg: var(--glass-bg)
+;
+  @keyframes shimmer {
+  from {
+    background-position: 200% 0;
+    }
+  to {
+    background-position: -200% 0;
+    }
+  }}
 
 @layer base {
   * {
     border-color: var(--border);
+  }
+  /* seções que recebem foco ao navegar por âncora (layout.tsx) não ganham contorno */
+  main section[tabindex='-1']:focus { outline: none; }
+  /* Tailwind v4 deixa o cursor padrão nos botões: volta a mãozinha em tudo que é clicável. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
   }
   html {
     scroll-behavior: smooth;
@@ -134,28 +247,41 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    letter-spacing: -0.011em;
+    letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 {
-    letter-spacing: -0.03em;
-    font-weight: 600;
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   ::selection {
-    background: oklch(0.7 0.19 295 / 0.28);
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      /* uma volta só: animação infinita com duração quase zero piscaria a cada quadro */
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    /* ícones de "carregando" ficam parados em vez de tremer */
+    .animate-spin { animation: none !important; }
   }
 }
 
 @utility container-page {
-  width: min(76rem, 100% - 3rem);
+  width: min(75rem, 100% - 2.5rem);
   margin-inline: auto;
 }
 
@@ -176,4 +302,372 @@
   to {
     --bb-angle: 360deg;
   }
+}
+
+/* Marca-texto pêssego atrás de uma palavra do título (Teachable). */
+@utility marker {
+  background-image: linear-gradient(transparent 58%, var(--fill-peach) 58%, var(--fill-peach) 92%, transparent 92%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.dark .marker {
+  background-image: linear-gradient(transparent 58%, #6b4a24 58%, #6b4a24 92%, transparent 92%);
+}
+
+/* Hero C (lab): chips da plateia entram uma vez pelos lados e ficam. */
+@keyframes hero-chip-in-left {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-chip-in-right {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-chip-left { animation: hero-chip-in-left 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hero-chip-right { animation: hero-chip-in-right 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-chip-left, .hero-chip-right { animation: none; }
+}
+
+/* Recursos B (lab): cartas em leque. Abre com o mouse ou com o foco (teclado). */
+@media (min-width: 1024px) {
+  .fan-card {
+    transform-origin: 50% 120%;
+    transform: translateX(calc(-50% + var(--k) * 6rem)) rotate(calc(var(--k) * 6deg));
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.25s ease;
+    height: 28rem;
+  }
+  .group\/fan:hover .fan-card,
+  .group\/fan:focus-within .fan-card {
+    /* o leque aberto cabe na tela: 5 cartas de 15rem entre 1024 e 1440px */
+    transform: translateX(calc(-50% + var(--k) * min(15.75rem, (100vw - 20rem) / 4))) rotate(calc(var(--k) * 1.5deg));
+  }
+  .fan-card:hover,
+  .fan-card:focus-visible {
+    z-index: 10;
+    translate: 0 -14px;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .fan-card { transition: none; }
+}
+
+/* Hero D (lab): esteira de slides passando pelo logo. Só transform; para no mouse,
+   no foco e no botão de pausa; parada com movimento reduzido. */
+@keyframes conveyor-move {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.conveyor-track { animation: conveyor-move 48s linear infinite; }
+.conveyor-out .conveyor-track { animation-duration: 56s; }
+.conveyor:hover .conveyor-track,
+.conveyor[data-paused] .conveyor-track { animation-play-state: paused; }
+.conveyor-in { mask-image: linear-gradient(to right, transparent, black 10%, black 82%, transparent); }
+.conveyor-out { mask-image: linear-gradient(to right, transparent, black 18%, black 90%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .conveyor-track { animation: none; }
+}
+
+/* Hero E (lab): ícones entram uma vez; avisos da sala entram uma vez. */
+@keyframes hero-tile-in {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.hero-tile { animation: hero-tile-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes hero-toast-in {
+  from { opacity: 0; transform: translateX(-24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.hero-toast { animation: hero-toast-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Hero F (lab): linhas da plateia até o projetor se desenham uma vez. */
+@keyframes stage-line-draw {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+.stage-line { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: stage-line-draw 1.1s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-tile, .hero-toast { animation: none; }
+}
+
+/* ---------- Cosmos: o tema "espaço" do app (splash e onboarding do Apresenta.AI) ---------- */
+.cosmos {
+  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-display: 'Geist', system-ui, -apple-system, sans-serif;
+  --cos-violet: oklch(0.55 0.24 295);
+  --cos-violet-ink: oklch(0.45 0.22 295);
+  --cos-ai: linear-gradient(120deg, oklch(0.55 0.24 295), oklch(0.62 0.22 340), oklch(0.7 0.17 50));
+  font-family: var(--font-sans);
+}
+.dark .cosmos {
+  --cos-violet: oklch(0.74 0.15 295);
+  --cos-violet-ink: oklch(0.8 0.12 295);
+}
+/* espaço fundo (hero, faixa final): sempre escuro */
+.space-deep {
+  --space-bg: #0b0a1a;
+  --neb-1: oklch(0.46 0.26 295 / 0.55);
+  --neb-2: oklch(0.6 0.25 315 / 0.38);
+  --neb-3: oklch(0.75 0.16 290 / 0.32);
+  --star-color: oklch(0.97 0.008 90);
+  --star-accent: oklch(0.83 0.15 65);
+  --cos-ai-light: linear-gradient(110deg, oklch(0.82 0.12 295), oklch(0.82 0.13 345), oklch(0.86 0.12 65));
+  color: #f4f3fb;
+}
+/* espaço claro (meio da página): lavanda com estrelas pastel, como o splash no modo claro */
+.space-light {
+  --space-bg: oklch(0.975 0.008 290);
+  --neb-1: oklch(0.86 0.08 295 / 0.55);
+  --neb-2: oklch(0.9 0.07 340 / 0.45);
+  --neb-3: oklch(0.93 0.06 65 / 0.45);
+  --star-color: oklch(0.78 0.13 295);
+  --star-accent: oklch(0.82 0.12 65);
+}
+.dark .space-light {
+  --space-bg: #100e20;
+  --neb-1: oklch(0.4 0.18 295 / 0.35);
+  --neb-2: oklch(0.42 0.16 320 / 0.25);
+  --neb-3: oklch(0.45 0.1 65 / 0.18);
+  --star-color: oklch(0.97 0.008 90);
+  --star-accent: oklch(0.83 0.15 65);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: var(--tlow, 0.15); transform: scale(1); }
+  50% { opacity: var(--thigh, 0.7); transform: scale(1.3); }
+}
+.space-star { animation: twinkle 4s ease-in-out infinite; opacity: var(--tlow, 0.15); }
+@keyframes cos-marquee { to { transform: translateX(-50%); } }
+.cos-track { animation: cos-marquee 70s linear infinite; }
+.cos-marquee[data-paused] .cos-track { animation-play-state: paused; }
+@keyframes cos-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 6deg)); }
+}
+.cos-float { animation: cos-float 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .space-star { animation: none; opacity: var(--thigh, 0.6); }
+  .cos-track, .cos-float { animation: none; }
+}
+html[data-still] .space-star,
+html[data-still] .cos-track,
+html[data-still] .cos-float,
+html[data-still] .cos-eclipse-corona,
+html[data-still] .cos-eclipse-ring,
+html[data-still] .cos-constellation-star,
+html[data-still] .animate-ping { animation-play-state: paused; }
+
+/* ---------- Cosmos, rodada 1: um céu contínuo (noite → amanhecer → dia → anoitecer → noite) ---------- */
+.cosmos, .cos-night-footer {
+  --night: #0b0a1a;
+  --day: oklch(0.975 0.012 295);
+  --dawn-1: oklch(0.36 0.16 295);
+  --dawn-2: oklch(0.82 0.08 320);
+  --cloud-1: oklch(0.9 0.07 300 / 0.7);
+  --cloud-2: oklch(0.92 0.06 345 / 0.6);
+  --cloud-3: oklch(0.94 0.06 65 / 0.5);
+  --spark-amber: oklch(0.82 0.14 70);
+  --spark-violet: oklch(0.72 0.15 295);
+  --ring-line: oklch(0.55 0.24 295 / 0.12);
+  --cos-ai-border: linear-gradient(135deg, oklch(0.55 0.24 295 / 0.45), oklch(0.62 0.22 340 / 0.35), oklch(0.7 0.17 50 / 0.4));
+  --stage-glow: 0 0 0 1px oklch(0.55 0.24 295 / 0.12), 0 40px 90px -40px oklch(0.4 0.22 295 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.dark .cosmos, .dark .cos-night-footer {
+  --day: #100e20;
+  --dawn-1: oklch(0.2 0.07 295);
+  --dawn-2: oklch(0.19 0.05 300);
+  --cloud-1: oklch(0.38 0.17 295 / 0.55);
+  --cloud-2: oklch(0.4 0.15 330 / 0.4);
+  --cloud-3: oklch(0.42 0.1 60 / 0.25);
+  --spark-amber: oklch(0.83 0.15 65);
+  --spark-violet: oklch(0.8 0.12 295);
+  --ring-line: rgb(255 255 255 / 0.06);
+  --cos-ai-border: linear-gradient(135deg, oklch(0.74 0.15 295 / 0.45), oklch(0.7 0.16 340 / 0.3), oklch(0.8 0.14 60 / 0.35));
+  --stage-glow: 0 0 0 1px oklch(0.55 0.24 295 / 0.25), 0 40px 120px -20px oklch(0.55 0.24 295 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.cos-ring { border: 1.5px solid var(--ring-line); }
+.cos-stage { box-shadow: var(--stage-glow); }
+/* satélites do hero: cartões de vidro no estilo do logo */
+.cos-sat {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: 0 30px 60px oklch(0.3 0.2 295 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.15);
+  backdrop-filter: blur(10px);
+}
+.cos-float-slow { animation: cos-float 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cos-float-slow { animation: none; }
+}
+html[data-still] .cos-float-slow { animation-play-state: paused; }
+/* cartões com borda em degradê (Para quem) */
+.cos-gradient-border { background: var(--cos-ai-border); }
+/* formulário: a pilha de cartões atrás fica intencional (violeta e rosa, levemente giradas) */
+.cos-form > [aria-hidden]:nth-child(1) {
+  translate: none;
+  transform: rotate(-3deg) translate(-6px, 10px);
+  background: oklch(0.86 0.09 295);
+}
+.cos-form > [aria-hidden]:nth-child(2) {
+  translate: none;
+  transform: rotate(2deg) translate(8px, 14px);
+  background: linear-gradient(135deg, oklch(0.84 0.1 340), oklch(0.9 0.09 65));
+}
+.cos-form > :last-child {
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow: 0 40px 100px -30px oklch(0.3 0.2 295 / 0.6);
+}
+.dark .cos-form > [aria-hidden]:nth-child(1) { background: oklch(0.38 0.16 295); }
+.dark .cos-form > [aria-hidden]:nth-child(2) { background: linear-gradient(135deg, oklch(0.4 0.15 340), oklch(0.45 0.1 60)); }
+.dark .cos-form > :last-child { border-color: rgb(255 255 255 / 0.1); }
+
+/* ---------- Cosmos, rodada 2: banco de nuvens, vidro violeta, nebulosas por seção ---------- */
+.cosmos {
+  --bank-1: oklch(0.93 0.05 300);
+  --bank-2: oklch(0.96 0.03 340);
+  --bank-glow-1: oklch(0.7 0.18 300 / 0.55);
+  --bank-glow-2: oklch(0.75 0.15 345 / 0.45);
+  --bank-glow-3: oklch(0.85 0.12 65 / 0.35);
+}
+.dark .cosmos {
+  --bank-1: oklch(0.26 0.1 295 / 0.8);
+  --bank-2: oklch(0.24 0.08 330 / 0.6);
+  --bank-glow-1: oklch(0.45 0.2 300 / 0.45);
+  --bank-glow-2: oklch(0.45 0.18 345 / 0.35);
+  --bank-glow-3: oklch(0.55 0.13 65 / 0.2);
+}
+/* vidro: branco no dia, violeta à noite (nunca o azul-ardósia do card padrão) */
+.cos-glass {
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 30px 70px -36px oklch(0.35 0.2 295 / 0.35);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.dark .cos-glass, .cos-glass-night {
+  background: oklch(0.21 0.045 292 / 0.72);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.09), inset 0 1px 0 oklch(1 0 0 / 0.08), 0 30px 70px -36px oklch(0.1 0.1 295 / 0.7);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.dark .cos-card-fill { background: oklch(0.21 0.045 292); }
+.dark .cos-form > :last-child {
+  background: oklch(0.21 0.045 292);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 40px 100px -30px oklch(0.1 0.15 295 / 0.8);
+}
+.dark .cos-form :is(input:not([type='checkbox']):not([type='radio']), textarea) {
+  background: oklch(0.24 0.05 292);
+  border-color: oklch(1 0 0 / 0.12);
+}
+/* textura de "dados" atrás dos números */
+.cos-dots {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.06) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, black, transparent);
+}
+/* trilho de exemplos no celular */
+.cos-rail { scrollbar-width: none; }
+.cos-rail::-webkit-scrollbar { display: none; }
+
+/* ---------- Cosmos, rodada 3: bordas sem emenda, noite contínua, faixa de órbita ---------- */
+/* brilhos desfocados somem antes da borda da caixa (o overflow-hidden não corta o desfoque numa linha reta) */
+.cos-fade-y { mask-image: linear-gradient(to bottom, transparent 0, #000 160px, #000 calc(100% - 160px), transparent 100%); }
+.cos-fade-b { mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 160px), transparent 100%); }
+.cos-fade-band { mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); }
+/* tema escuro: a passagem não tem cor própria (seria uma faixa mais clara); só o banco de nuvens e as estrelas */
+.dark .cosmos {
+  --dawn-1: var(--night);
+  --dawn-2: var(--night);
+  --bank-1: oklch(0.3 0.12 295 / 0.55);
+  --bank-2: oklch(0.32 0.12 340 / 0.4);
+}
+/* faixa de órbita: arco com três astros */
+.cos-orbit-line { stroke: oklch(0.55 0.24 295 / 0.28); }
+.dark .cos-orbit-line { stroke: oklch(0.8 0.12 295 / 0.3); }
+.cos-moon {
+  background: oklch(0.82 0.15 70);
+  box-shadow: 0 0 0 4px oklch(0.82 0.15 70 / 0.18), 0 0 14px oklch(0.82 0.15 70 / 0.7);
+}
+
+
+@keyframes cos-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cos-pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.25) } 100% { transform: scale(1); opacity: 1 } }
+@keyframes cos-fade { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+/* Recursos: animações desenhadas (cursor, contador, onda sonora). */
+@keyframes cos-ripple { from { transform: translate(-50%, -50%) scale(.25); opacity: .75 } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0 } }
+@keyframes cos-count { 0% { transform: scale(1.15) } 100% { transform: scale(1) } }
+@keyframes cos-sticker { 0% { transform: scale(.4); opacity: 0 } 22% { transform: scale(1.12); opacity: 1 } 40% { transform: scale(1) } 75% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(-14px); opacity: 0 } }
+@keyframes cos-wave { 0%, 100% { transform: scaleY(.35) } 50% { transform: scaleY(1) } }
+@keyframes cos-caret { 50% { opacity: 0 } }
+@keyframes cos-press { 0%, 100% { transform: scale(1) } 40% { transform: scale(.9) } }
+@keyframes cos-btn-press { 0% { transform: scale(1) } 35% { transform: scale(.97) } 100% { transform: scale(1) } }
+
+/* Sala cheia: plateia de pontos que acende em onda, do centro para as bordas (celulares recebendo o slide). */
+.cos-crowd {
+  background: oklch(1 0 0 / 0.14);
+  animation: cos-crowd 3.2s ease-in-out infinite;
+}
+@keyframes cos-crowd {
+  0%, 52%, 100% { background: oklch(1 0 0 / 0.13); box-shadow: none; }
+  7% { background: oklch(0.86 0.13 300); box-shadow: 0 0 10px 1px oklch(0.72 0.22 300 / 0.9); }
+  20% { background: oklch(0.8 0.17 345 / 0.9); box-shadow: 0 0 6px oklch(0.7 0.2 345 / 0.6); }
+  34% { background: oklch(0.85 0.13 60 / 0.55); box-shadow: none; }
+}
+html[data-still] .cos-crowd { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cos-crowd { animation: none; background: oklch(0.8 0.12 300 / 0.55); }
+}
+
+@utility scrollbar-hide {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+    scrollbar-width: none;
+}
+
+@utility mask-radial-fade {
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+}
+
+@utility mask-b-fade {
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+@utility glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+@utility glass-strong {
+    background: var(--glass-strong-bg);
+    backdrop-filter: blur(16px);
+}
+
+@utility glass-thin {
+    background: var(--glass-thin-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+}
+
+@utility press {
+    transition: transform 120ms var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+  }
+}
+/* Rodapé "eclipse": coroa em degradê que gira devagar atrás do disco escuro. */
+.cos-eclipse-corona {
+  background: conic-gradient(from 0deg, oklch(0.62 0.24 295 / 0.9), oklch(0.66 0.22 345 / 0.8), oklch(0.78 0.16 60 / 0.8), oklch(0.62 0.24 295 / 0.9));
+  animation: cos-spin 40s linear infinite;
+}
+.cos-eclipse-ring {
+  background: conic-gradient(from 90deg, oklch(0.85 0.12 295), oklch(0.85 0.13 345), oklch(0.9 0.12 65), oklch(0.85 0.12 295));
+  filter: blur(3px);
+  animation: cos-spin 40s linear infinite reverse;
+}
+@keyframes cos-spin { to { transform: rotate(1turn); } }
+/* Rodapé "constelação": cada estrela cintila no seu tempo. */
+.cos-constellation-star {
+  box-shadow: 0 0 10px 2px oklch(0.85 0.1 300 / 0.8);
+  animation: cos-twinkle-star 3.5s ease-in-out infinite;
+}
+@keyframes cos-twinkle-star { 50% { opacity: 0.55; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .cos-eclipse-corona, .cos-eclipse-ring, .cos-constellation-star { animation: none; }
 }
