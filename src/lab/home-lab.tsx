@@ -35,16 +35,6 @@ export const HOME_CONTROLS: PagedControl[] = [
   PAGE,
   // ---------- Cosmos
   {
-    key: 'recursos',
-    label: 'Recursos',
-    pages: ['cosmos'],
-    sections: ['recursos'],
-    options: [
-      { value: 'rows', label: 'Linhas animadas (Gamma)' },
-      { value: 'videos', label: 'Abas com gravações' },
-    ],
-  },
-  {
     key: 'tour',
     label: 'Na prática (passeio)',
     pages: ['cosmos'],
@@ -53,40 +43,6 @@ export const HOME_CONTROLS: PagedControl[] = [
     options: [
       { value: 'off', label: 'Escondida' },
       { value: 'on', label: 'Depois de Para quem' },
-    ],
-  },
-  {
-    key: 'modos',
-    label: 'Para quem',
-    pages: ['cosmos'],
-    sections: ['para-quem'],
-    options: [
-      { value: 'modes', label: 'Dois modos (Gamma)' },
-      { value: 'audiences', label: 'Públicos (anterior)' },
-    ],
-  },
-  {
-    key: 'horizonte',
-    label: 'Exemplos · céu',
-    pages: ['cosmos'],
-    sections: ['exemplos'],
-    cycle: true,
-    options: [
-      { value: 'abaixo', label: 'A · planeta abaixo dos cartões' },
-      { value: 'brilho', label: 'B · só brilho' },
-      { value: 'arco', label: 'C · arco sob o título' },
-      { value: 'atual', label: 'Atual (bacia)' },
-    ],
-  },
-  {
-    key: 'cards',
-    label: 'Para quem · imagem (anterior)',
-    pages: ['cosmos'],
-    sections: ['para-quem'],
-    default: 'scenes',
-    options: [
-      { value: 'scenes', label: 'Cenas ilustradas' },
-      { value: 'covers', label: 'Capas dos slides' },
     ],
   },
   // ---------- Seções (anterior)

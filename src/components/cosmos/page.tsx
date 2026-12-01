@@ -4,7 +4,6 @@ import { CylinderCarousel } from '@/components/motion/cylinder-carousel'
 import { StarsBackground } from '@/components/ui/stars-background'
 import { ShootingStars } from '@/components/ui/shooting-stars'
 import { CosmosNav } from './nav'
-import { HowItWorks } from './demo'
 import { FeatureRows } from './feature-rows'
 import { Modes } from './modes'
 import { Button } from '@/components/ui/button'
@@ -26,9 +25,8 @@ import { site } from '@/content'
 import { useGithubUsers } from '@/hooks/use-github-users'
 import { ContactForm, Faq } from '@/components/landing/contact'
 import { DaySky, Glows, Horizon, Nebula, RingedPlanet, Space, Sparkle, Stars } from './space'
-import { HistoriaTour, RoomStill } from './historia'
+import { HistoriaTour } from './historia'
 import { useHomeVariants } from '@/lab/home-lab'
-import type { RoomId } from '@/components/landing/story/data'
 
 /*
  * Página inicial "cosmos": estrutura no estilo da Gamma (hero centralizado com faixa de slides,
@@ -248,7 +246,7 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
 
 
 
-function Features({ recursos }: { recursos: string }) {
+function Features() {
   return (
     <section id="recursos" aria-labelledby="recursos-title" className="relative scroll-mt-16 pt-6 pb-24 sm:pt-10 sm:pb-32">
       <Nebula className="top-[2%] -left-[12%] h-[900px] w-[62%]" color="oklch(0.45 0.22 295 / 0.45)" />
@@ -256,7 +254,7 @@ function Features({ recursos }: { recursos: string }) {
         <SectionHead id="recursos-title" chip="Recursos" icon={Sparkles} lead="Projetor para todo mundo, celular para cada um.">
           Uma apresentação que <span className="bg-[image:var(--cos-ai)] bg-clip-text text-transparent">conversa com a sala</span>.
         </SectionHead>
-        <div className="mt-16 sm:mt-20">{recursos === 'videos' ? <HowItWorks /> : <FeatureRows />}</div>
+        <div className="mt-16 sm:mt-20"><FeatureRows /></div>
         {/* um CTA depois das linhas de recurso (como a Gamma repete o botão) */}
         <div className="mt-20 flex flex-col items-stretch justify-center gap-3 sm:mt-28 sm:flex-row sm:items-center">
           <a
@@ -281,92 +279,6 @@ function Features({ recursos }: { recursos: string }) {
 }
 
 /* ------------------------------------------------------------------ para quem */
-
-const AUDIENCES = [
-  {
-    tag: 'Sala de aula',
-    room: 'sala' as RoomId,
-    title: 'Toda a turma participando.',
-    body: 'Enquetes para começar a conversa, perguntas sem exposição e cada aluno lendo do jeito que precisa.',
-    img: 'assets/decks/oficina-capa.jpg',
-    tint: 'bg-[oklch(0.93_0.05_295)] dark:bg-[oklch(0.3_0.09_295)]',
-    link: { label: 'Ver a Oficina ADT Studio', href: deckUrl('oficina-adt'), external: true },
-  },
-  {
-    tag: 'Palestras e eventos',
-    room: 'teatro' as RoomId,
-    title: 'Plateia grande, perto do slide.',
-    body: 'Quem está no fundo acompanha no celular, no idioma que escolher, e você recebe as perguntas sem microfone.',
-    img: 'assets/decks/dlw-capa.jpg',
-    tint: 'bg-[oklch(0.94_0.04_345)] dark:bg-[oklch(0.3_0.08_345)]',
-    link: { label: 'Ver a palestra na DLW Rio 2026', href: deckUrl('dlw-rio'), external: true },
-  },
-  {
-    tag: 'Empresas e treinamentos',
-    room: 'empresa' as RoomId,
-    title: 'Ouvir a equipe sem parar a reunião.',
-    body: 'Enquetes, mural e perguntas sem o nome de quem perguntou, para quem não falaria em voz alta.',
-    img: 'assets/decks/electron-enquete.jpg',
-    tint: 'bg-[oklch(0.95_0.05_75)] dark:bg-[oklch(0.32_0.06_70)]',
-    link: { label: 'Quero testar na minha empresa', href: '#contato', external: false },
-  },
-]
-
-function Audiences({ scenes, modos }: { scenes: boolean; modos: string }) {
-  if (modos === 'modes') return <ModesSection />
-  return (
-    <section id="para-quem" aria-labelledby="para-quem-title" className="relative scroll-mt-16 pb-24 sm:pb-32">
-      <Nebula className="right-[-12%] bottom-[-14%] h-[800px] w-[55%]" color="oklch(0.5 0.2 340 / 0.35)" />
-      {/* faixa de nebulosa (violeta e rosa) entre Recursos e Para quem, só no escuro */}
-      <Nebula className="-top-48 left-[10%] h-72 w-[80%]" color="linear-gradient(90deg, oklch(0.45 0.22 295 / 0.35), oklch(0.5 0.2 340 / 0.35))" />
-      <div className="container-page">
-        <SectionHead id="para-quem-title" chip="Para quem" icon={Users}>
-          Para qualquer sala onde alguém apresenta.
-        </SectionHead>
-        <div className="mt-14 grid gap-5 lg:grid-cols-[1fr_1.35fr] lg:grid-rows-2">
-          {AUDIENCES.map((a, i) => {
-            const big = i === 0
-            return (
-              <article
-                key={a.tag}
-                className={cn(
-                  'group cos-gradient-border rounded-[28px] p-px shadow-[0_1px_2px_rgb(30_20_60/0.05),0_18px_40px_-18px_rgb(60_30_140/0.25)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(30_20_60/0.05),0_30px_60px_-20px_rgb(60_30_140/0.4)] motion-reduce:transition-none',
-                  big && 'lg:row-span-2',
-                )}
-              >
-                <div className={cn('cos-card-fill flex h-full flex-col rounded-[27px] bg-card', !big && 'sm:grid sm:grid-cols-[1fr_1fr] sm:items-stretch')}>
-                  <div className={cn('m-2.5 flex overflow-hidden rounded-[20px] p-2.5', a.tint, big ? 'lg:flex-1' : 'sm:mr-0')}>
-                    {scenes ? (
-                      <RoomStill room={a.room} className={cn('aspect-[16/11] w-full overflow-hidden rounded-[14px]', big ? 'lg:aspect-auto lg:min-h-[17rem]' : 'sm:aspect-auto sm:min-h-[13rem]')} />
-                    ) : (
-                      <img src={asset(a.img)} alt="" loading="lazy" className="aspect-video w-full rounded-[14px] object-cover object-top" />
-                    )}
-                  </div>
-                  <div className={cn('flex flex-col', big ? 'p-7 sm:p-9 sm:pt-6' : 'flex-1 p-6 sm:p-7')}>
-                    <div>
-                      <Pill>{a.tag}</Pill>
-                    </div>
-                    <h3 className={cn('mt-3 leading-tight font-semibold tracking-[-0.03em]', big ? 'text-[1.75rem] sm:text-[2rem]' : 'text-[1.4rem]')}>{a.title}</h3>
-                    <p className="mt-2 text-muted-foreground">{a.body}</p>
-                    <a
-                      href={a.link.href}
-                      {...(a.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-3 font-semibold text-[var(--cos-violet-ink)] underline-offset-4 hover:underline"
-                    >
-                      {a.link.label}
-                      {a.link.external ? <ExternalLink className="size-4" aria-hidden="true" /> : <ArrowRight className="size-4" aria-hidden="true" />}
-                      {a.link.external && <span className="sr-only"> (abre em nova aba)</span>}
-                    </a>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
-        </div>
-      </div>
-    </section>
-  )
-}
 
 function ModesSection() {
   return (
@@ -464,54 +376,21 @@ function FaqBlock() {
 
 /* ------------------------------------------------------------------ exemplos + números (horizonte de um planeta) */
 
-/**
- * O céu de Exemplos (variantes no laboratório, controle "horizonte"):
- *   abaixo  planeta nascendo atrás da base dos cartões (como as colinas da Gamma sob os cartões)
- *   brilho  só um brilho violeta e rosa atrás do título, sem forma
- *   arco    borda de planeta convexa logo abaixo do título, sumindo nas laterais
- *   atual   o planeta visto por baixo, no topo (o anterior)
- */
-function ExamplesSky({ v }: { v: string }) {
-  if (v === 'brilho')
-    return (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-[4rem] left-1/2 h-[34rem] w-[min(76rem,140vw)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,oklch(0.55_0.24_300/0.75),oklch(0.5_0.22_330/0.3)_55%,transparent)] blur-2xl" />
-        <div className="absolute top-[14rem] left-[58%] h-[18rem] w-[min(36rem,80vw)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,oklch(0.65_0.2_350/0.45),transparent)] blur-2xl" />
-      </div>
-    )
-  if (v === 'abaixo' || v === 'arco') {
-    const low = v === 'abaixo'
-    return (
-      <div
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute inset-x-0 -z-10 overflow-hidden',
-          low
-            ? 'bottom-0 h-[34rem] [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]'
-            : 'top-0 bottom-0 [mask-image:radial-gradient(70%_100%_at_50%_30%,#000_40%,transparent_85%)]',
-        )}
-      >
-        <div
-          className={cn(
-            'absolute left-1/2 size-[150rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_0%,oklch(0.72_0.16_300/0.55),oklch(0.3_0.12_295)_7%,oklch(0.16_0.06_290)_22%,#0b0a1a_45%)] shadow-[0_-24px_90px_6px_oklch(0.6_0.22_300/0.55),0_-50px_140px_oklch(0.7_0.17_50/0.3),0_-8px_40px_2px_oklch(0.68_0.2_345/0.45)]',
-            low ? 'top-[24rem] sm:top-[14rem]' : 'top-[22.5rem] sm:top-[22rem]',
-          )}
-        />
-      </div>
-    )
-  }
+/** O céu de Exemplos: um brilho violeta e rosa atrás do título, sem forma. */
+function ExamplesGlow() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem] [mask-image:linear-gradient(to_bottom,transparent_0,#000_160px,#000_75%,transparent)]">
-      <div className="absolute -top-[96rem] left-1/2 size-[110rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_100%,oklch(0.72_0.16_295/0.5),oklch(0.24_0.09_295)_16%,#0b0a1a_40%)] shadow-[0_30px_120px_10px_oklch(0.6_0.22_300/0.5),0_-40px_120px_oklch(0.7_0.17_50/0.35),0_10px_60px_4px_oklch(0.68_0.2_345/0.45)]" />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div className="absolute top-[4rem] left-1/2 h-[34rem] w-[min(76rem,140vw)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,oklch(0.55_0.24_300/0.75),oklch(0.5_0.22_330/0.3)_55%,transparent)] blur-2xl" />
+      <div className="absolute top-[14rem] left-[58%] h-[18rem] w-[min(36rem,80vw)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,oklch(0.65_0.2_350/0.45),transparent)] blur-2xl" />
     </div>
   )
 }
 
-function Examples({ horizonte }: { horizonte: string }) {
+function Examples() {
   return (
-    <section id="exemplos" aria-labelledby="exemplos-title" className={cn('space-deep relative isolate scroll-mt-16 overflow-hidden pt-24 sm:pt-32', horizonte === 'abaixo' ? 'pb-40 sm:pb-56' : 'pb-20')}>
+    <section id="exemplos" aria-labelledby="exemplos-title" className="space-deep relative isolate scroll-mt-16 overflow-hidden pt-24 pb-20 sm:pt-32">
       <Space variant="band" stars={70} className="-z-10" />
-      <ExamplesSky v={horizonte} />
+      <ExamplesGlow />
       <Sparkle className="cos-float absolute top-[9rem] left-[12%] size-4 text-[oklch(0.83_0.15_65)]" />
       <Sparkle className="cos-float absolute top-[6rem] right-[15%] size-3 text-[oklch(0.82_0.12_295)] [animation-delay:-3s]" />
       <div className="container-page">
@@ -690,15 +569,14 @@ export function CosmosHome() {
   useFixedLightTheme()
   const [still, setStill] = useState(false)
   const v = useHomeVariants()
-  const scenes = v.cards !== 'covers'
   return (
     <div className="cosmos overflow-x-clip" data-still={still ? '' : undefined}>
       <Hero still={still} onToggle={() => setStill((s) => !s)} />
       {/* amanhecer → dia: recursos, públicos e perguntas */}
       <div className="relative isolate">
         <DaySky seed={3} sparkles={22} rings="right" />
-        <Features recursos={v.recursos} />
-        <Audiences scenes={scenes} modos={v.modos} />
+        <Features />
+        <ModesSection />
         {v.tour === 'on' && <HistoriaTour />}
         <OrbitStrip />
         {/* anoitecer: um planeta atravessa a passagem */}
@@ -709,7 +587,7 @@ export function CosmosHome() {
         </Horizon>
       </div>
       {/* noite até o fim: exemplos, números, perguntas, formulário, equipe e rodapé */}
-      <Examples horizonte={v.horizonte} />
+      <Examples />
       <Numbers />
       <FaqBlock />
       <FinalCta />
