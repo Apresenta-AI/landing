@@ -7,6 +7,7 @@ import { Logo } from '@/components/logo'
 import { site } from '@/content'
 import { Sparkle, Stars } from '@/components/cosmos/space'
 import { useHomeVariants } from '@/lab/home-lab'
+import { FooterDeck } from './footer-deck'
 
 /*
  * Rodapé (todas as páginas). Variantes no laboratório, controle "rodape" (referências de footer.design):
@@ -15,6 +16,7 @@ import { useHomeVariants } from '@/lab/home-lab'
  *   horizonte    colunas em cima; a marca nasce atrás do horizonte de um planeta (Turion Space)
  *   cartao       sitemap num cartão de vidro com chamada e a equipe com fotos (Langchain, Tactile UI)
  *   constelacao  a equipe desenhada como uma constelação que cintila, ao lado dos links
+ *   deck         uma apresentação em largura total, com ilha e dock do runtime (footer-deck.tsx)
  *   slide        o último slide ("Obrigado!", 7 / 7) e o roteiro da página como miniaturas de slides
  * A equipe aparece no rodapé desde que a seção Equipe saiu da página.
  */
@@ -490,5 +492,6 @@ export function Footer() {
   if (which === 'cartao') return <FooterCard />
   if (which === 'constelacao') return <FooterConstellation />
   if (which === 'slide') return <FooterSlide />
+  if (which === 'deck') return <FooterDeck />
   return <FooterMark />
 }

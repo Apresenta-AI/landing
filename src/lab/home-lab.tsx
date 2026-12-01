@@ -47,6 +47,7 @@ export const HOME_CONTROLS: PagedControl[] = [
       { value: 'cartao', label: 'D · cartão com chamada' },
       { value: 'constelacao', label: 'E · constelação da equipe' },
       { value: 'slide', label: 'F · último slide + roteiro' },
+      { value: 'deck', label: 'G · apresentação em largura total' },
     ],
   },
   {
