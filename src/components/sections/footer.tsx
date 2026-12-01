@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRight, ArrowUp, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
+import { ArrowRight, ArrowUp, ChevronLeft, ChevronRight, ExternalLink, LayoutGrid, MessageSquare, Monitor, PenLine, SlidersHorizontal } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/logo'
@@ -16,6 +16,7 @@ import { FooterDeck } from './footer-deck'
  *   horizonte    colunas em cima; a marca nasce atrás do horizonte de um planeta (Turion Space)
  *   cartao       sitemap num cartão de vidro com chamada e a equipe com fotos (Langchain, Tactile UI)
  *   constelacao  a equipe desenhada como uma constelação que cintila, ao lado dos links
+ *   paisagem     cartão com os links sobre um slide de encerramento em largura total (Leedlime, Glossar)
  *   deck         uma apresentação em largura total, com ilha e dock do runtime (footer-deck.tsx)
  *   slide        o último slide ("Obrigado!", 7 / 7) e o roteiro da página como miniaturas de slides
  * A equipe aparece no rodapé desde que a seção Equipe saiu da página.
@@ -482,6 +483,125 @@ function FooterSlide() {
   )
 }
 
+/* ---------------------------------------------------------------- H · paisagem (slide) */
+
+/**
+ * Como os rodapés da Leedlime e da Glossar: um cartão com os links e, embaixo, a "paisagem" em
+ * largura total, que aqui é um slide do Apresenta.ai (o de encerramento) desenhado em código, com a
+ * ilha e o dock do runtime. O slide é decorativo: entra esmaecendo no topo e o cartão fica por cima.
+ */
+const SW = 1600
+const SH = 900
+
+/** Escala um desenho de SW×SH para a largura do pai (como uma imagem nítida). */
+function useSlideScale() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [k, setK] = useState(1)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setK(e.contentRect.width / SW))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, k] as const
+}
+
+function ClosingSlide() {
+  const [box, k] = useSlideScale()
+  const icon = 'size-[20px]'
+  return (
+    <div ref={box} aria-hidden="true" inert className="relative w-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_22%)]" style={{ height: SH * k }}>
+      <div className="absolute top-0 left-0 origin-top-left bg-[#0a0912] text-white" style={{ width: SW, height: SH, transform: `scale(${k})` }}>
+        <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[size:72px_72px]" />
+        <div className="absolute top-[60px] left-1/2 h-[620px] w-[1100px] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,oklch(0.42_0.16_300/0.6),transparent)]" />
+        {/* ilha */}
+        <div className="absolute top-[150px] left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#15131f] py-1.5 pr-1.5 pl-2.5 text-[16px] ring-1 ring-white/10">
+          <Logo className="size-7" />
+          <span className="whitespace-nowrap text-white/65">Apresenta.ai: obrigado</span>
+          <span className="font-semibold tabular-nums">21 / 21</span>
+          <span className="rounded-full bg-[oklch(0.72_0.18_300)] px-3.5 py-1.5 font-semibold text-[#14101f]">Turma</span>
+        </div>
+        {/* conteúdo */}
+        <div className="absolute top-[300px] right-[130px] left-[130px] grid grid-cols-[1.25fr_1fr] gap-[80px]">
+          <div>
+            <span className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.04] px-4 py-2 font-mono text-[14px] tracking-[0.14em] text-white/70 uppercase ring-1 ring-white/10">
+              <span className="size-2 rounded-full bg-[oklch(0.72_0.18_300)]" /> Apresenta.ai · encerramento
+            </span>
+            <p className="mt-8 text-[104px] leading-[1] font-semibold tracking-[-0.045em]">
+              Obrigado.
+              <br />
+              <span className="text-[oklch(0.72_0.18_300)]">Agora a plateia responde.</span>
+            </p>
+          </div>
+          <div className="pt-[70px]">
+            <p className="text-[26px] leading-relaxed text-white/60">O projetor, o celular de quem apresenta e o celular de cada pessoa da plateia, juntos.</p>
+            <div className="mt-8 flex flex-wrap gap-3 text-[18px]">
+              {['Projetor', 'Celular de quem apresenta', 'Celular da plateia'].map((c) => (
+                <span key={c} className="rounded-2xl bg-white/[0.04] px-4 py-2.5 text-white/85 ring-1 ring-white/12">
+                  {c}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* dock */}
+        <div className="absolute bottom-[34px] left-1/2 -translate-x-1/2 overflow-hidden rounded-full bg-[#15131f] ring-1 ring-white/10">
+          <div className="flex items-center gap-5 px-6 py-3.5 text-white/70">
+            <ChevronLeft className={icon} />
+            <span className="font-mono text-[16px] tabular-nums">21 / 21</span>
+            <ChevronRight className={cn(icon, 'opacity-40')} />
+            <span className="h-6 w-px bg-white/12" />
+            <LayoutGrid className={icon} />
+            <PenLine className={icon} />
+            <Monitor className={icon} />
+            <MessageSquare className={icon} />
+            <span className="h-6 w-px bg-white/12" />
+            <SlidersHorizontal className={icon} />
+          </div>
+          <span className="absolute inset-x-5 bottom-0 h-[3px] rounded-full bg-[oklch(0.72_0.18_300)]" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function FooterLandscape() {
+  return (
+    <footer className="relative isolate overflow-hidden bg-[#0a0912] text-white">
+      <div className="relative z-10 container-page pt-16">
+        <div className="rounded-[28px] bg-[#14121e]/85 p-7 shadow-[0_40px_100px_-30px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-md sm:p-10">
+          <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+            <div>
+              <Brand />
+              <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/70">{TAGLINE} Para aulas, escolas e palestras.</p>
+              <p className="mt-8 inline-flex items-center gap-2.5 text-[14px] font-medium text-white/85">
+                <span className="grid size-5 place-items-center rounded-full bg-[oklch(0.7_0.17_150/0.2)]">
+                  <span className="size-2 rounded-full bg-[oklch(0.72_0.17_150)]" />
+                </span>
+                Testes abertos para novos grupos
+              </p>
+            </div>
+            <Column title="Produto" links={PRODUCT} />
+            <Column title="Projeto" links={PROJECT} />
+            <TeamColumn />
+          </div>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm">
+            <span className="text-white/60">© 2026 {site.product.name} · Programa Centelha Alagoas · {site.course}</span>
+            <Link to="/#contato" className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-white hover:text-[oklch(0.82_0.12_300)]">
+              Quero testar <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </div>
+      {/* a paisagem: o slide de encerramento, por baixo do cartão */}
+      <div className="-mt-16 sm:-mt-40 lg:-mt-56">
+        <ClosingSlide />
+      </div>
+    </footer>
+  )
+}
+
 export function Footer() {
   const v = useHomeVariants()
   // as variantes só valem na página inicial; as outras páginas ficam com a marca (a atual)
@@ -493,5 +613,6 @@ export function Footer() {
   if (which === 'constelacao') return <FooterConstellation />
   if (which === 'slide') return <FooterSlide />
   if (which === 'deck') return <FooterDeck />
+  if (which === 'paisagem') return <FooterLandscape />
   return <FooterMark />
 }

@@ -48,6 +48,7 @@ export const HOME_CONTROLS: PagedControl[] = [
       { value: 'constelacao', label: 'E · constelação da equipe' },
       { value: 'slide', label: 'F · último slide + roteiro' },
       { value: 'deck', label: 'G · apresentação em largura total' },
+      { value: 'paisagem', label: 'H · cartão sobre o slide (paisagem)' },
     ],
   },
   {
