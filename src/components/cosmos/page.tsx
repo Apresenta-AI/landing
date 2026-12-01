@@ -389,13 +389,13 @@ function ModesSection() {
 /* ------------------------------------------------------------------ faixa de órbita (fim do dia) */
 
 /* curva quadrática no quadro 1440x260: (-20,230) → controle (720,-60) → (1460,230) */
-const ORBIT_TILES = [
-  { src: 'assets/decks/dlw-capa.jpg', x: 20, y: 135, r: -6 },
-  { src: 'assets/decks/oficina-capa.jpg', x: 50, y: 85, r: 0 },
-  { src: 'assets/decks/electron-capa.jpg', x: 80, y: 135, r: 6 },
+const ORBIT_BODIES = [
+  { x: 20, y: 135, d: 14, c: 'oklch(0.85 0.08 295), oklch(0.55 0.24 295)', g: 'oklch(0.55 0.24 295 / 0.55)' },
+  { x: 50, y: 85, d: 24, c: 'oklch(0.95 0.08 70), oklch(0.75 0.16 40) 45%, oklch(0.58 0.22 350)', g: 'oklch(0.65 0.2 350 / 0.55)' },
+  { x: 80, y: 135, d: 11, c: 'oklch(0.95 0.06 80), oklch(0.72 0.16 60)', g: 'oklch(0.72 0.16 60 / 0.6)' },
 ]
 
-/** O "momento de paisagem" do dia: uma órbita que cruza a página, com as capas reais nela (decorativo, parado). */
+/** O "momento de paisagem" do dia: uma órbita que cruza a página, com três astros nela (decorativo, parado). */
 function OrbitStrip() {
   return (
     <div aria-hidden="true" className="pointer-events-none relative h-[200px] sm:h-[260px]">
@@ -411,20 +411,19 @@ function OrbitStrip() {
         <path d="M -20 230 Q 720 -60 1460 230" fill="none" stroke="url(#cos-orbit-grad)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         <path d="M -20 250 Q 720 -20 1460 250" fill="none" className="cos-orbit-line" strokeWidth="1" strokeDasharray="2 8" vectorEffect="non-scaling-stroke" />
       </svg>
-      {ORBIT_TILES.map((t) => (
-        <div
-          key={t.src}
-          className="absolute w-[84px] -translate-x-1/2 -translate-y-1/2 sm:w-[120px]"
-          style={{ left: `${t.x}%`, top: `${(t.y / 260) * 100}%` }}
-        >
-          <img
-            src={asset(t.src)}
-            alt=""
-            loading="lazy"
-            className="aspect-video w-full rounded-xl object-cover shadow-[0_18px_40px_-14px_oklch(0.35_0.2_295/0.6)] ring-2 ring-white/80 dark:ring-white/15"
-            style={{ transform: `rotate(${t.r}deg)` }}
-          />
-        </div>
+      {ORBIT_BODIES.map((o) => (
+        <span
+          key={o.x}
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{
+            left: `${o.x}%`,
+            top: `${(o.y / 260) * 100}%`,
+            width: o.d,
+            height: o.d,
+            background: `radial-gradient(circle at 32% 30%, ${o.c})`,
+            boxShadow: `0 0 0 ${o.d / 3}px color-mix(in oklch, white 55%, transparent), 0 0 ${o.d * 1.6}px ${o.d / 2}px ${o.g}`,
+          }}
+        />
       ))}
       <span className="cos-moon absolute top-[37.5%] left-[35%] size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" />
       <Sparkle className="absolute top-[12%] left-[64%] size-3.5 text-[var(--spark-amber)]" />
