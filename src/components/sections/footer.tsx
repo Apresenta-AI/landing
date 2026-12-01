@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRight, ExternalLink } from 'lucide-react'
+import { ArrowRight, ArrowUp, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/logo'
@@ -15,6 +15,7 @@ import { useHomeVariants } from '@/lab/home-lab'
  *   horizonte    colunas em cima; a marca nasce atrás do horizonte de um planeta (Turion Space)
  *   cartao       sitemap num cartão de vidro com chamada e a equipe com fotos (Langchain, Tactile UI)
  *   constelacao  a equipe desenhada como uma constelação que cintila, ao lado dos links
+ *   slide        o último slide ("Obrigado!", 7 / 7) e o roteiro da página como miniaturas de slides
  * A equipe aparece no rodapé desde que a seção Equipe saiu da página.
  */
 
@@ -379,6 +380,106 @@ function FooterConstellation() {
   )
 }
 
+/* ---------------------------------------------------------------- F · slide */
+
+/* o roteiro da página como miniaturas de slides: cada uma leva à seção */
+const OUTLINE = [
+  { n: 1, title: 'Recursos', to: '/#recursos', img: 'assets/hero/oficina-adt-15.jpg' },
+  { n: 2, title: 'Para quem', to: '/#para-quem', img: 'assets/hero/oficina-adt-06.jpg' },
+  { n: 3, title: 'Exemplos', to: '/#exemplos', img: 'assets/hero/dlw-rio-01.jpg' },
+  { n: 4, title: 'Sala cheia', to: '/#numeros', img: 'assets/hero/electron-02.jpg' },
+  { n: 5, title: 'Perguntas frequentes', to: '/#faq', img: 'assets/hero/oficina-adt-64.jpg' },
+  { n: 6, title: 'Quero testar', to: '/#contato', img: 'assets/decks/ap-capa.jpg' },
+]
+const LAST = OUTLINE.length + 1
+
+function FooterSlide() {
+  return (
+    <Shell>
+      <div aria-hidden="true" className="pointer-events-none absolute top-24 left-1/2 -z-10 h-[28rem] w-[70%] -translate-x-1/2 rounded-[50%] bg-[oklch(0.46_0.26_295/0.35)] blur-[110px]" />
+      <div className="container-page pt-16 pb-8">
+        {/* o último slide da apresentação */}
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[22px] bg-[radial-gradient(120%_90%_at_85%_10%,oklch(0.36_0.16_300),oklch(0.2_0.08_285)_50%,oklch(0.14_0.05_282))] shadow-[0_50px_120px_-40px_oklch(0.2_0.25_295/0.9)] ring-1 ring-white/15 sm:aspect-video">
+          <Stars count={40} className="opacity-70" />
+          <div className="relative flex h-full flex-col p-6 sm:p-10 lg:p-14">
+            <div className="flex items-center justify-between gap-4 font-mono text-[12px] tracking-[0.08em] text-white/70 uppercase">
+              <span>Apresenta.ai · encerramento</span>
+              <span>
+                {LAST} / {LAST}
+              </span>
+            </div>
+            <div className="mt-8 grid flex-1 items-center gap-8 sm:mt-4 md:grid-cols-[1.3fr_1fr]">
+              <div>
+                <h2 className="bg-[image:var(--cos-ai-light)] bg-clip-text text-[clamp(3.25rem,8vw,6.5rem)] leading-[1.1] pb-1 font-semibold tracking-[-0.05em] text-transparent">Obrigado!</h2>
+                <p className="mt-4 max-w-md text-[clamp(1rem,1.6vw,1.25rem)] text-white/80">{TAGLINE}</p>
+                <p className="mt-6 text-sm text-white/65">
+                  {site.team.map((m) => m.name.split(' ')[0]).join(', ').replace(/, ([^,]*)$/, ' e $1')} · orientação do {site.advisor}
+                </p>
+              </div>
+              <div className="rounded-[18px] bg-white/[0.07] p-5 ring-1 ring-white/15 backdrop-blur sm:p-6">
+                <p className="text-[1.35rem] leading-tight font-semibold">Perguntas?</p>
+                <p className="mt-2 text-sm text-white/75">Leve o Apresenta.ai para a sua sala: professores, escolas e apresentadores.</p>
+                <Link to="/#contato" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#1b1530] transition-transform hover:-translate-y-0.5">
+                  Quero testar <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+            {/* a barra de controles do runtime, embaixo do slide */}
+            <div className="mt-8 flex justify-center sm:mt-6">
+              <div className="inline-flex items-center gap-1 rounded-full bg-[#0b0a1a]/70 p-1.5 text-white/80 ring-1 ring-white/15 backdrop-blur">
+                <span aria-hidden="true" className="grid size-9 place-items-center rounded-full text-white/40">
+                  <ChevronLeft className="size-4" />
+                </span>
+                <span aria-hidden="true" className="px-2 font-mono text-[12px] tabular-nums">
+                  {LAST} / {LAST}
+                </span>
+                <span aria-hidden="true" className="grid size-9 place-items-center rounded-full text-white/40">
+                  <ChevronRight className="size-4" />
+                </span>
+                <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
+                <a href="#conteudo" className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold hover:bg-white/10 hover:text-white">
+                  <ArrowUp className="size-4" aria-hidden="true" /> Voltar ao início
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* o roteiro: as seções da página como slides */}
+        <nav aria-label="Roteiro da página" className="mx-auto mt-10 max-w-5xl">
+          <h2 className="mb-3 text-xs font-semibold tracking-wide text-white/70 uppercase">Roteiro</h2>
+          <ol className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">
+            {OUTLINE.map((o) => (
+              <li key={o.n} className="w-[42vw] max-w-[11rem] shrink-0 snap-start sm:w-auto sm:max-w-none">
+                <Link to={o.to} className="group block">
+                  <span className="relative block aspect-video overflow-hidden rounded-[10px] ring-1 ring-white/15 transition-[box-shadow,transform] group-hover:-translate-y-1 group-hover:ring-2 group-hover:ring-[oklch(0.8_0.13_300)]">
+                    <img src={asset(o.img)} alt="" loading="lazy" className="size-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
+                    <span aria-hidden="true" className="absolute top-1.5 left-1.5 rounded-md bg-[#0b0a1a]/80 px-1.5 py-0.5 font-mono text-[11px] text-white">
+                      {o.n}
+                    </span>
+                  </span>
+                  <span className="mt-2 block text-[13px] leading-tight text-white/80 group-hover:text-white">{o.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div className="mx-auto mt-10 max-w-5xl">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            {PROJECT.map((l) => (
+              <li key={l.label}>
+                <FLink l={l} />
+              </li>
+            ))}
+          </ul>
+          <Legal className="mt-6" />
+        </div>
+      </div>
+    </Shell>
+  )
+}
+
 export function Footer() {
   const v = useHomeVariants()
   // as variantes só valem na página inicial; as outras páginas ficam com a marca (a atual)
@@ -388,5 +489,6 @@ export function Footer() {
   if (which === 'horizonte') return <FooterHorizon />
   if (which === 'cartao') return <FooterCard />
   if (which === 'constelacao') return <FooterConstellation />
+  if (which === 'slide') return <FooterSlide />
   return <FooterMark />
 }
