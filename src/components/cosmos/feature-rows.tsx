@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { hero } from '@/content/landing'
+import { EASE, VIOLET, easeOut, useInView, useLoop, useTween } from './anim'
 import { useStill } from './still'
 
 /*
@@ -30,53 +31,6 @@ import { useStill } from './still'
  * quando o cartão está na tela. "Pausar animações" vale para todas; com movimento reduzido (ou
  * pausada) a cena mostra o último passo, parado e sem cursor.
  */
-
-export const EASE = 'cubic-bezier(.22,1,.36,1)'
-const VIOLET = 'oklch(0.55 0.24 295)'
-
-/** Passo atual de uma animação em loop (ms por passo). Para fora da tela, pausada ou reduzida. */
-export function useLoop(durations: number[], run: boolean) {
-  const [i, setI] = useState(0)
-  useEffect(() => {
-    if (!run) return
-    const t = setTimeout(() => setI((n) => (n + 1) % durations.length), durations[i])
-    return () => clearTimeout(t)
-  }, [i, run, durations])
-  return run ? i : durations.length - 1
-}
-
-/** Progresso 0→1 em `ms` enquanto `active` (para contadores e digitação). */
-export function useTween(active: boolean, ms: number) {
-  const [p, setP] = useState(0)
-  useLayoutEffect(() => {
-    setP(0)
-    if (!active) return
-    let raf = 0
-    const t0 = performance.now()
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / ms)
-      setP(k)
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [active, ms])
-  return p
-}
-export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
-
-export function useInView<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [v, setV] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setV(e.isIntersecting), { threshold: 0.25 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return [ref, v] as const
-}
 
 /** Caixa de `el` em coordenadas de `root` (sem transforms: é a posição na tomada "em cena"). */
 function boxIn(el: HTMLElement, root: HTMLElement) {
@@ -171,7 +125,12 @@ function Cursor({
       setP({ x: b.x + b.w * ax, y: b.y + b.h * ay })
     }
     measure()
-    document.fonts?.ready.then(measure)
+    // a fonte pode terminar de carregar depois; ignora se o alvo já mudou
+    let live = true
+    document.fonts?.ready.then(() => live && measure())
+    return () => {
+      live = false
+    }
   }, [root, to, ax, ay])
   return (
     <div
@@ -221,7 +180,7 @@ function SceneInteracao({ run }: { run: boolean }) {
   const s = useLoop(D_INTERACAO, run)
   const root = useRef<HTMLDivElement>(null)
   const opt = useRef<HTMLLIElement>(null)
-  const t = useTween(run && s === 5, 1500)
+  const t = useTween(run && s === 5, 1500, 24)
   const prog = s < 5 ? 0 : s === 5 && run ? easeOut(t) : 1
   const picked = s >= 2
   return (
@@ -396,7 +355,7 @@ function SceneAnonima({ run }: { run: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const only = useRef<HTMLDivElement>(null)
   const send = useRef<HTMLDivElement>(null)
-  const t = useTween(run && s === 1, 1450)
+  const t = useTween(run && s === 1, 1450, Q.length)
   const typed = s === 0 ? 0 : s === 1 && run ? Math.round(Q.length * t) : Q.length
   const picked = s >= 3
   const sent = s >= 5
@@ -504,7 +463,11 @@ function SceneLeitor({ run }: { run: boolean }) {
       setBoxes([rH, rT, rL, rI, rB].map((r: RefObject<HTMLElement | null>) => (r.current ? boxIn(r.current, c) : { x: 0, y: 0, w: 0, h: 0 })))
     }
     measure()
-    document.fonts?.ready.then(measure)
+    let live = true
+    document.fonts?.ready.then(() => live && measure())
+    return () => {
+      live = false
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const cur = READ[s]

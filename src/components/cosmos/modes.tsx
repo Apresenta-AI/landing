@@ -3,7 +3,7 @@ import { useReducedMotion } from 'motion/react'
 import { Check, Clock, GraduationCap, Hand, Lock, Mic, Moon, QrCode, Sun, X, type LucideIcon } from 'lucide-react'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
-import { EASE, easeOut, useInView, useLoop, useTween } from './feature-rows'
+import { EASE, easeOut, useInView, useLoop, useTween } from './anim'
 import { useStill } from './still'
 
 /*
@@ -92,7 +92,8 @@ function Slide({ src, className }: { src: string; className?: string }) {
 
 /** Conta de `from` até `to` no primeiro passo do loop; depois fica no total. */
 function useCount(run: boolean, step: number, from: number, to: number, ms: number) {
-  const t = useTween(run && step === 0, ms)
+  // um degrau por número (no máximo 40), não um render por quadro
+  const t = useTween(run && step === 0, ms, Math.min(40, Math.abs(to - from)))
   return !run || step > 0 ? to : Math.round(from + (to - from) * easeOut(t))
 }
 
@@ -111,7 +112,7 @@ function SceneAula({ run, narrow: nw }: { run: boolean; narrow: boolean }) {
   const last = D_AULA.length - 1
   const turma = nw ? TURMA.slice(0, 3) : TURMA
   const shown = Math.min(turma.length, step + 1)
-  const n = useCount(run, step, 18, 24, 2200)
+  const n = useCount(run, step, 18, 24, 650)
   return (
     <div className="absolute inset-0">
       <Slide src="assets/hero/oficina-adt-06.jpg" className={nw ? 'absolute top-[22px] left-[22px] h-[188px] w-[334px]' : 'absolute top-[34px] left-[28px] h-[174px] w-[310px]'} />

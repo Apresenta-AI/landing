@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 /*
  * Uma pausa só para a página inteira (WCAG 2.2.2): o botão do topo e o de Recursos mexem no mesmo
@@ -14,7 +14,9 @@ export function StillProvider({ children }: { children: ReactNode }) {
     root.toggleAttribute('data-still', still)
     return () => root.removeAttribute('data-still')
   }, [still])
-  return <StillCtx.Provider value={{ still, toggle: () => setStill((s) => !s) }}>{children}</StillCtx.Provider>
+  const toggle = useCallback(() => setStill((s) => !s), [])
+  const value = useMemo(() => ({ still, toggle }), [still, toggle])
+  return <StillCtx.Provider value={value}>{children}</StillCtx.Provider>
 }
 
 export const useStill = () => useContext(StillCtx)

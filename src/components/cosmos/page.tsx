@@ -5,6 +5,7 @@ import { StarsBackground } from '@/components/ui/stars-background'
 import { ShootingStars } from '@/components/ui/shooting-stars'
 import { CosmosNav } from './nav'
 import { FeatureRows } from './feature-rows'
+import { useInView } from './anim'
 import { Modes } from './modes'
 import { StillProvider, useStill } from './still'
 import { Button } from '@/components/ui/button'
@@ -169,10 +170,12 @@ function SlideArc({ still }: { still: boolean }) {
 
 function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
   const reduce = !!useReducedMotion()
+  // o céu animado (canvas + estrela cadente) só roda com o topo na tela
+  const [heroRef, onScreen] = useInView<HTMLElement>()
   return (
-    <section aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden">
+    <section ref={heroRef} aria-labelledby="hero-title" className="space-deep relative isolate overflow-hidden">
       <Space className="-z-10" fade="bottom" stars={still || reduce ? 90 : 0} />
-      {!still && !reduce && (
+      {!still && !reduce && onScreen && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <StarsBackground starDensity={0.00022} className="opacity-90" />
           <ShootingStars starColor="#F1D9FF" trailColor="#A981FF" minDelay={2400} maxDelay={6000} />

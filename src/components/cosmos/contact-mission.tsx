@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Rocket } from 'lucide-react'
 import { contact } from '@/content/landing'
-import { sendContact, type Status } from '@/components/landing/contact'
+import { sendContact, type Status } from '@/lib/contact'
 import { Input } from '@/components/motion/input'
 import { Checkbox } from '@/components/motion/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/motion/radio'

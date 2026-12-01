@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 
 interface ShootingStar {
   id: number;
@@ -41,6 +41,11 @@ const getRandomStartPoint = () => {
       return { x: 0, y: 0, angle: 45 };
   }
 };
+/*
+ * Local change (Aceternity original): the star used to move with React state on every animation
+ * frame (~60 renders/s forever) and its spawn timers were never cleared. It now moves by writing
+ * the <rect> attributes directly, and every timer and frame is cancelled on unmount.
+ */
 export const ShootingStars: React.FC<ShootingStarsProps> = ({
   minSpeed = 10,
   maxSpeed = 30,
@@ -52,13 +57,51 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
   starHeight = 1,
   className,
 }) => {
-  const [star, setStar] = useState<ShootingStar | null>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
+  const rectRef = useRef<SVGRectElement>(null);
+  const gradientId = useId().replace(/:/g, "") + "-shooting";
 
   useEffect(() => {
-    const createStar = () => {
+    let frame = 0;
+    let timer = 0;
+    let star: ShootingStar | null = null;
+
+    const draw = () => {
+      const rect = rectRef.current;
+      if (!rect) return;
+      if (!star) {
+        rect.setAttribute("visibility", "hidden");
+        return;
+      }
+      const w = starWidth * star.scale;
+      rect.setAttribute("visibility", "visible");
+      rect.setAttribute("x", String(star.x));
+      rect.setAttribute("y", String(star.y));
+      rect.setAttribute("width", String(w));
+      rect.setAttribute(
+        "transform",
+        `rotate(${star.angle}, ${star.x + w / 2}, ${star.y + starHeight / 2})`,
+      );
+    };
+
+    const move = () => {
+      if (!star) return;
+      const rad = (star.angle * Math.PI) / 180;
+      const x = star.x + star.speed * Math.cos(rad);
+      const y = star.y + star.speed * Math.sin(rad);
+      const distance = star.distance + star.speed;
+      if (x < -20 || x > window.innerWidth + 20 || y < -20 || y > window.innerHeight + 20) {
+        star = null;
+        draw();
+        return;
+      }
+      star = { ...star, x, y, distance, scale: 1 + distance / 100 };
+      draw();
+      frame = requestAnimationFrame(move);
+    };
+
+    const spawn = () => {
       const { x, y, angle } = getRandomStartPoint();
-      const newStar: ShootingStar = {
+      star = {
         id: Date.now(),
         x,
         y,
@@ -67,78 +110,26 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
         speed: Math.random() * (maxSpeed - minSpeed) + minSpeed,
         distance: 0,
       };
-      setStar(newStar);
-
-      const randomDelay = Math.random() * (maxDelay - minDelay) + minDelay;
-      setTimeout(createStar, randomDelay);
+      cancelAnimationFrame(frame);
+      draw();
+      frame = requestAnimationFrame(move);
+      timer = window.setTimeout(spawn, Math.random() * (maxDelay - minDelay) + minDelay);
     };
 
-    createStar();
-
-    return () => {};
-  }, [minSpeed, maxSpeed, minDelay, maxDelay]);
-
-  useEffect(() => {
-    const moveStar = () => {
-      if (star) {
-        setStar((prevStar) => {
-          if (!prevStar) return null;
-          const newX =
-            prevStar.x +
-            prevStar.speed * Math.cos((prevStar.angle * Math.PI) / 180);
-          const newY =
-            prevStar.y +
-            prevStar.speed * Math.sin((prevStar.angle * Math.PI) / 180);
-          const newDistance = prevStar.distance + prevStar.speed;
-          const newScale = 1 + newDistance / 100;
-          if (
-            newX < -20 ||
-            newX > window.innerWidth + 20 ||
-            newY < -20 ||
-            newY > window.innerHeight + 20
-          ) {
-            return null;
-          }
-          return {
-            ...prevStar,
-            x: newX,
-            y: newY,
-            distance: newDistance,
-            scale: newScale,
-          };
-        });
-      }
+    spawn();
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
     };
-
-    const animationFrame = requestAnimationFrame(moveStar);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [star]);
+  }, [minSpeed, maxSpeed, minDelay, maxDelay, starWidth, starHeight]);
 
   return (
-    <svg
-      ref={svgRef}
-      className={cn("w-full h-full absolute inset-0", className)}
-    >
-      {star && (
-        <rect
-          key={star.id}
-          x={star.x}
-          y={star.y}
-          width={starWidth * star.scale}
-          height={starHeight}
-          fill="url(#gradient)"
-          transform={`rotate(${star.angle}, ${
-            star.x + (starWidth * star.scale) / 2
-          }, ${star.y + starHeight / 2})`}
-        />
-      )}
+    <svg className={cn("w-full h-full absolute inset-0", className)}>
+      <rect ref={rectRef} visibility="hidden" height={starHeight} fill={`url(#${gradientId})`} />
       <defs>
-        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" style={{ stopColor: trailColor, stopOpacity: 0 }} />
-          <stop
-            offset="100%"
-            style={{ stopColor: starColor, stopOpacity: 1 }}
-          />
+          <stop offset="100%" style={{ stopColor: starColor, stopOpacity: 1 }} />
         </linearGradient>
       </defs>
     </svg>

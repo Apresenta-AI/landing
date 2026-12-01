@@ -86,11 +86,8 @@ export const StarsBackground: React.FC<StarBackgroundProps> = ({
       resizeObserver.observe(canvasRef.current);
     }
 
-    return () => {
-      if (canvasRef.current) {
-        resizeObserver.unobserve(canvasRef.current);
-      }
-    };
+    // local change: disconnect (the ref may already be null on unmount)
+    return () => resizeObserver.disconnect();
   }, [
     starDensity,
     allStarsTwinkle,
