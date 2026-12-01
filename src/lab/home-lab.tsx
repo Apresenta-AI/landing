@@ -35,6 +35,20 @@ export const HOME_CONTROLS: PagedControl[] = [
   PAGE,
   // ---------- Cosmos
   {
+    key: 'rodape',
+    label: 'Rodapé',
+    pages: ['cosmos'],
+    sections: [],
+    cycle: true,
+    options: [
+      { value: 'marca', label: 'A · marca gigante (atual)' },
+      { value: 'eclipse', label: 'B · eclipse' },
+      { value: 'horizonte', label: 'C · horizonte' },
+      { value: 'cartao', label: 'D · cartão com chamada' },
+      { value: 'constelacao', label: 'E · constelação da equipe' },
+    ],
+  },
+  {
     key: 'tour',
     label: 'Na prática (passeio)',
     pages: ['cosmos'],
