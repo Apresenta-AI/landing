@@ -8,6 +8,8 @@ import { site } from '@/content'
 import { Sparkle, Stars } from '@/components/cosmos/space'
 import { useHomeVariants } from '@/lab/home-lab'
 import { FooterDeck } from './footer-deck'
+import { StillFrame, useManifests } from '@/components/landing/story/scroll-story'
+import type { Cam, SceneState } from '@/components/landing/story/data'
 
 /*
  * Rodapé (todas as páginas). Variantes no laboratório, controle "rodape" (referências de footer.design):
@@ -16,6 +18,7 @@ import { FooterDeck } from './footer-deck'
  *   horizonte    colunas em cima; a marca nasce atrás do horizonte de um planeta (Turion Space)
  *   cartao       sitemap num cartão de vidro com chamada e a equipe com fotos (Langchain, Tactile UI)
  *   constelacao  a equipe desenhada como uma constelação que cintila, ao lado dos links
+ *   sala         cartão com os links sobre a sala de aula da história, a turma vendo um slide do Apresenta.ai
  *   paisagem     cartão com os links sobre um slide de encerramento em largura total (Leedlime, Glossar)
  *   deck         uma apresentação em largura total, com ilha e dock do runtime (footer-deck.tsx)
  *   slide        o último slide ("Obrigado!", 7 / 7) e o roteiro da página como miniaturas de slides
@@ -566,37 +569,75 @@ function ClosingSlide() {
   )
 }
 
+/** O cartão com os links, por cima da "paisagem" (variantes H e I). */
+function LinkCard() {
+  return (
+    <div className="rounded-[28px] bg-[#14121e]/85 p-7 shadow-[0_40px_100px_-30px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-md sm:p-10">
+      <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        <div>
+          <Brand />
+          <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/70">{TAGLINE} Para aulas, escolas e palestras.</p>
+          <p className="mt-8 inline-flex items-center gap-2.5 text-[14px] font-medium text-white/85">
+            <span className="grid size-5 place-items-center rounded-full bg-[oklch(0.7_0.17_150/0.2)]">
+              <span className="size-2 rounded-full bg-[oklch(0.72_0.17_150)]" />
+            </span>
+            Testes abertos para novos grupos
+          </p>
+        </div>
+        <Column title="Produto" links={PRODUCT} />
+        <Column title="Projeto" links={PROJECT} />
+        <TeamColumn />
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm">
+        <span className="text-white/60">© 2026 {site.product.name} · Programa Centelha Alagoas · {site.course}</span>
+        <Link to="/#contato" className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-white hover:text-[oklch(0.82_0.12_300)]">
+          Quero testar <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  )
+}
+
 function FooterLandscape() {
   return (
     <footer className="relative isolate overflow-hidden bg-[#0a0912] text-white">
       <div className="relative z-10 container-page pt-16">
-        <div className="rounded-[28px] bg-[#14121e]/85 p-7 shadow-[0_40px_100px_-30px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-md sm:p-10">
-          <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
-            <div>
-              <Brand />
-              <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/70">{TAGLINE} Para aulas, escolas e palestras.</p>
-              <p className="mt-8 inline-flex items-center gap-2.5 text-[14px] font-medium text-white/85">
-                <span className="grid size-5 place-items-center rounded-full bg-[oklch(0.7_0.17_150/0.2)]">
-                  <span className="size-2 rounded-full bg-[oklch(0.72_0.17_150)]" />
-                </span>
-                Testes abertos para novos grupos
-              </p>
-            </div>
-            <Column title="Produto" links={PRODUCT} />
-            <Column title="Projeto" links={PROJECT} />
-            <TeamColumn />
-          </div>
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm">
-            <span className="text-white/60">© 2026 {site.product.name} · Programa Centelha Alagoas · {site.course}</span>
-            <Link to="/#contato" className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-white hover:text-[oklch(0.82_0.12_300)]">
-              Quero testar <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
+        <LinkCard />
       </div>
       {/* a paisagem: o slide de encerramento, por baixo do cartão */}
       <div className="-mt-16 sm:-mt-40 lg:-mt-56">
         <ClosingSlide />
+      </div>
+    </footer>
+  )
+}
+
+/* ---------------------------------------------------------------- I · sala de aula */
+
+/* a turma vendo um slide do Apresenta.ai: o projetor mostra a capa do deck e cada celular uma tela de quem assiste */
+const CLASS_STATE: SceneState = {
+  slide: 'assets/decks/ap-capa.jpg',
+  phones: {
+    'person-1': 'assets/decks/phone-poll.jpg',
+    'person-2': 'assets/decks/phone-ask.jpg',
+    'person-3': 'assets/decks/phone-reader.jpg',
+    'person-4': 'assets/decks/phone-board.jpg',
+    'person-5': 'assets/decks/phone-lowvision.jpg',
+  },
+}
+// enquadra a sala de ponta a ponta (sem as bordas do desenho) com a parede do topo à vista
+const CLASS_CAM: Cam = { fx: 50, fy: 43.5, z: 1.15, ax: 50, ay: 50 }
+
+function FooterClassroom() {
+  const manifests = useManifests()
+  return (
+    <footer className="relative isolate overflow-hidden bg-[#1b1e38] text-white">
+      <div className="relative z-10 container-page pt-16">
+        <LinkCard />
+      </div>
+      {/* a paisagem: a sala de aula (cena da história, versão escura), por baixo do cartão */}
+      <div className="dark -mt-6 [mask-image:linear-gradient(to_bottom,transparent,#000_12%)] sm:-mt-12 lg:-mt-20">
+        <StillFrame room="sala" m={manifests.sala} st={CLASS_STATE} cam={CLASS_CAM} mobile={false} className="aspect-[16/8] w-full" />
       </div>
     </footer>
   )
@@ -614,5 +655,6 @@ export function Footer() {
   if (which === 'slide') return <FooterSlide />
   if (which === 'deck') return <FooterDeck />
   if (which === 'paisagem') return <FooterLandscape />
+  if (which === 'sala') return <FooterClassroom />
   return <FooterMark />
 }
