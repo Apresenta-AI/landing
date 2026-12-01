@@ -249,7 +249,7 @@ export function Horizon({
         height: 'clamp(200px, 22vw, 320px)',
         // o lado claro termina transparente: o céu de dia (DaySky) e as nebulosas por trás aparecem sem emenda
         background: overlay
-          ? `linear-gradient(to ${dir} in oklab, transparent, color-mix(in oklab, var(--dawn-1) 55%, transparent) 22%, var(--dawn-1) 40%, var(--dawn-2) 62%, var(--day) 86%)`
+          ? `linear-gradient(to ${dir} in oklab, transparent, color-mix(in oklab, var(--dawn-1) 14%, transparent) 26%, color-mix(in oklab, var(--dawn-2) 42%, transparent) 46%, color-mix(in oklab, var(--day) 68%, transparent) 64%, color-mix(in oklab, var(--day) 86%, transparent) 78%, color-mix(in oklab, var(--day) 96%, transparent) 90%, var(--day))`
           : `linear-gradient(to ${dir} in oklab, var(--night), color-mix(in oklab, var(--night) 72%, var(--dawn-1)) 10%, var(--dawn-1) 26%, var(--dawn-2) 50%, color-mix(in oklab, var(--dawn-2) 40%, transparent) 66%, transparent 82%)`,
         ...style,
       }}
@@ -258,7 +258,7 @@ export function Horizon({
         <Stars count={60} className="space-deep" />
       </div>
       {/* brilhos de nebulosa sobre a emenda */}
-      <div className="cos-fade-band absolute inset-0">
+      <div className={cn('cos-fade-band absolute inset-0', overlay && 'opacity-35')}>
         <div className={cn('absolute inset-x-0 h-0', to === 'day' ? 'top-[40%]' : 'top-[60%]')}>
           <span className="absolute -top-20 left-[4%] h-40 w-[38%] rounded-[50%] bg-[var(--bank-glow-1)] blur-[60px]" />
           <span className="absolute -top-16 left-[36%] h-32 w-[32%] rounded-[50%] bg-[var(--bank-glow-2)] blur-[60px]" />
@@ -268,7 +268,7 @@ export function Horizon({
       {/* banco de nuvens em lóbulos, na borda clara (a máscara fica no invólucro, que cobre a faixa toda) */}
       <div className="absolute inset-0" style={{ maskImage: `linear-gradient(to ${dir}, black 72%, transparent)` }}>
         {/* o desfoque fica no invólucro (não no svg), para o topo das nuvens nunca ser cortado reto */}
-        <div className={cn('absolute inset-x-0 h-[76%]', to === 'day' ? 'bottom-0' : 'top-0 -scale-y-100')} style={{ filter: 'blur(18px)', opacity: 0.85 }}>
+        <div className={cn('absolute inset-x-0 h-[76%]', to === 'day' ? 'bottom-0' : 'top-0 -scale-y-100')} style={{ filter: overlay ? 'blur(30px)' : 'blur(18px)', opacity: overlay ? 0.55 : 0.85 }}>
         <svg viewBox="0 0 1440 300" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
           <g fill="var(--bank-1)">
             {BANK_BACK.map(([x, y, r]) => (

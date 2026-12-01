@@ -131,18 +131,21 @@ function Screen({ src, alt, className }: { src: string; alt: string; className?:
 
 /** Slides do hero: os do tema do Apresenta.ai misturados com os de apresentações reais. */
 const HERO_SLIDES = [
-  { src: 'assets/decks/ap-capa.jpg', alt: 'Capa “Não apresente slides. Dê aulas vivas.”' },
-  { src: 'assets/decks/dlw-capa.jpg', alt: 'Capa da palestra na Digital Learning Week Rio 2026' },
-  { src: 'assets/decks/ap-enquete.jpg', alt: 'Enquete ao vivo “Qual recurso você quer ver primeiro numa aula sua?”' },
-  { src: 'assets/decks/oficina-capa.jpg', alt: 'Capa da Oficina ADT Studio, desenhada como um quadro de sala de aula' },
-  { src: 'assets/decks/ap-acessivel.jpg', alt: 'Slide “Cegos e baixa visão na mesma aula”' },
-  { src: 'assets/decks/electron-enquete.jpg', alt: 'Enquete “Você já ouviu falar de Electron?”' },
-  { src: 'assets/decks/ap-atividades.jpg', alt: 'Slide “Oito jeitos de a turma participar”' },
-  { src: 'assets/decks/dlw-taxonomia.jpg', alt: 'Slide sobre aprendizagem ativa, Digital Learning Week Rio' },
-  { src: 'assets/decks/ap-perguntas.jpg', alt: 'Slide “Perguntar do jeito que se sente à vontade”' },
-  { src: 'assets/decks/oficina-enquete.jpg', alt: 'Enquete “O que te trouxe a esta oficina?”' },
-  { src: 'assets/decks/ap-ajustes.jpg', alt: 'Slide “Cada aluno ajusta a aula no próprio celular”' },
-  { src: 'assets/decks/electron-capa.jpg', alt: 'Capa do seminário de Electron, imitando uma área de trabalho' },
+  { src: 'assets/hero/oficina-adt-01.jpg', alt: 'Capa da Oficina ADT Studio, desenhada como um quadro de sala de aula' },
+  { src: 'assets/hero/electron-02.jpg', alt: 'Capa do seminário de Electron, numa área de trabalho com um mascote' },
+  { src: 'assets/hero/dlw-rio-01.jpg', alt: 'Capa da palestra na Digital Learning Week Rio 2026' },
+  { src: 'assets/hero/oficina-adt-15.jpg', alt: 'Slide com o número 2.458 mil matrículas de estudantes da educação especial' },
+  { src: 'assets/hero/electron-06.jpg', alt: 'Slide “Pois é: todos são feitos com Electron”, com ícones de apps' },
+  { src: 'assets/hero/dlw-rio-08.jpg', alt: 'Slide “Nossa taxonomia do livro didático digital”' },
+  { src: 'assets/decks/ap-capa.jpg', alt: 'Capa “Não apresente slides. Dê aulas vivas.”, no tema do Apresenta.ai' },
+  { src: 'assets/hero/oficina-adt-06.jpg', alt: 'Enquete “O que te trouxe a esta oficina?” num mural de cortiça' },
+  { src: 'assets/hero/electron-33.jpg', alt: 'Slide “Lembram do Pomodoro? Agora, o app de verdade.”' },
+  { src: 'assets/hero/dlw-rio-11.jpg', alt: 'Slide final “Obrigado! Perguntas?”, com mãos levantadas' },
+  { src: 'assets/hero/oficina-adt-64.jpg', alt: 'Slide “O que é uma boa descrição de imagem”, com uma cadeia alimentar ilustrada' },
+  { src: 'assets/hero/electron-20.jpg', alt: 'Slide “Ao vivo, nesta tela”, com o app Pomodoro' },
+  { src: 'assets/hero/oficina-adt-24.jpg', alt: 'Slide “D2: WCAG e formatos digitais”' },
+  { src: 'assets/hero/dlw-rio-05.jpg', alt: 'Slide “Aprimorar o fluxo de trabalho do PNLD”' },
+  { src: 'assets/hero/oficina-adt-87.jpg', alt: 'Slide final “Obrigado!” no quadro da Oficina ADT Studio' },
 ]
 
 /**
@@ -178,7 +181,7 @@ function SlideArc({ still }: { still: boolean }) {
         autoRotate={!still && !reduce}
         autoRotateSpeed={0.1}
         snap={false}
-        defaultIndex={2}
+        defaultIndex={1}
         labels={{ roleDescription: 'carrossel de slides' }}
         className="w-full"
       >
@@ -310,7 +313,7 @@ function Hero({ still, onToggle }: { still: boolean; onToggle: () => void }) {
       <div className="relative mt-16 pb-[clamp(120px,10vw,240px)] sm:mt-[clamp(4.5rem,5vw,7rem)]">
         <SlideArc still={still} />
         {/* a noite vira dia por cima da base dos slides, como as nuvens sob os slides da Gamma */}
-        <Horizon to="day" overlay className="!absolute inset-x-0 bottom-0 z-10" style={{ height: 'clamp(220px, 17vw, 400px)' }} />
+        <Horizon to="day" overlay className="!absolute inset-x-0 bottom-0 z-10" style={{ height: 'clamp(280px, 22vw, 520px)' }} />
         <button
           type="button"
           onClick={onToggle}
