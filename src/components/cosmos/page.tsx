@@ -659,6 +659,7 @@ const CTA_WHO = [
 
 const CTA_MSGS = {
   pt: {
+    pill: 'Beta fechado',
     titleBefore: 'Leve o ',
     titleAfter: ' para a sua sala',
     text: 'Estamos testando com um grupo seleto de professores, escolas e apresentadores. Conte onde você usaria e a equipe fala com você.',
@@ -669,6 +670,7 @@ const CTA_MSGS = {
     ],
   },
   en: {
+    pill: 'Closed beta',
     titleBefore: 'Bring ',
     titleAfter: ' to your room',
     text: 'We’re testing with a select group of teachers, schools and presenters. Tell us where you’d use it and the team will get in touch.',
@@ -679,6 +681,7 @@ const CTA_MSGS = {
     ],
   },
   es: {
+    pill: 'Beta cerrada',
     titleBefore: 'Lleva ',
     titleAfter: ' a tu sala',
     text: 'Estamos probando con un grupo selecto de docentes, escuelas y presentadores. Cuéntanos dónde lo usarías y el equipo se pondrá en contacto contigo.',
@@ -695,7 +698,7 @@ function CtaHead() {
   return (
     <>
       <Pill dark>
-        <Sparkles className="size-3.5" aria-hidden="true" /> Programa Centelha Alagoas
+        <Sparkles className="size-3.5" aria-hidden="true" /> {t.pill}
       </Pill>
       <h2 id="contato-title" className="mt-5 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance text-white sm:text-[3.75rem]">
         {t.titleBefore}<span className="bg-[image:var(--cos-ai-light)] bg-clip-text text-transparent">Apresenta.ai</span>{t.titleAfter}

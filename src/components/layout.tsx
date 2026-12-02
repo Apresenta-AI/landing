@@ -13,8 +13,8 @@ function ScrollManager() {
   const { pathname, hash, key } = useLocation()
   const { locale } = useLang()
   useEffect(() => {
-    applySeo(pathname, locale)
-  }, [pathname, locale])
+    applySeo(locale)
+  }, [locale])
   useEffect(() => {
     if (hash) {
       const id = hash.slice(1)
