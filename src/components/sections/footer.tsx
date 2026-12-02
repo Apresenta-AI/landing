@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/logo'
@@ -16,11 +15,11 @@ type FootLink = { label: string; to: string }
 const MSGS: Record<'pt' | 'en' | 'es', { product: FootLink[]; tagline: string; beta: string; nav: string; closing: string }> = {
   pt: {
     product: [
-      { label: 'Recursos', to: '/#recursos' },
-      { label: 'Para quem', to: '/#para-quem' },
-      { label: 'Exemplos', to: '/#exemplos' },
-      { label: 'Perguntas frequentes', to: '/#faq' },
-      { label: 'Quero testar', to: '/#contato' },
+      { label: 'Recursos', to: '#recursos' },
+      { label: 'Para quem', to: '#para-quem' },
+      { label: 'Exemplos', to: '#exemplos' },
+      { label: 'Perguntas frequentes', to: '#faq' },
+      { label: 'Quero testar', to: '#contato' },
     ],
     tagline: 'Seus slides falam. Agora a plateia responde.',
     beta: 'Em beta fechado com um grupo seleto.',
@@ -29,11 +28,11 @@ const MSGS: Record<'pt' | 'en' | 'es', { product: FootLink[]; tagline: string; b
   },
   en: {
     product: [
-      { label: 'Features', to: '/#recursos' },
-      { label: "Who it's for", to: '/#para-quem' },
-      { label: 'Examples', to: '/#exemplos' },
-      { label: 'FAQ', to: '/#faq' },
-      { label: 'Try it', to: '/#contato' },
+      { label: 'Features', to: '#recursos' },
+      { label: "Who it's for", to: '#para-quem' },
+      { label: 'Examples', to: '#exemplos' },
+      { label: 'FAQ', to: '#faq' },
+      { label: 'Try it', to: '#contato' },
     ],
     tagline: 'Your slides talk. Now the audience talks back.',
     beta: 'In closed beta with a select group.',
@@ -42,11 +41,11 @@ const MSGS: Record<'pt' | 'en' | 'es', { product: FootLink[]; tagline: string; b
   },
   es: {
     product: [
-      { label: 'Funciones', to: '/#recursos' },
-      { label: 'Para quién', to: '/#para-quem' },
-      { label: 'Ejemplos', to: '/#exemplos' },
-      { label: 'Preguntas frecuentes', to: '/#faq' },
-      { label: 'Quiero probar', to: '/#contato' },
+      { label: 'Funciones', to: '#recursos' },
+      { label: 'Para quién', to: '#para-quem' },
+      { label: 'Ejemplos', to: '#exemplos' },
+      { label: 'Preguntas frecuentes', to: '#faq' },
+      { label: 'Quiero probar', to: '#contato' },
     ],
     tagline: 'Tus diapositivas hablan. Ahora el público responde.',
     beta: 'En beta cerrada con un grupo selecto.',
@@ -57,20 +56,20 @@ const MSGS: Record<'pt' | 'en' | 'es', { product: FootLink[]; tagline: string; b
 
 function FLink({ l }: { l: FootLink }) {
   return (
-    <Link to={l.to} className="inline-flex min-h-8 items-center text-white/75 transition-colors hover:text-white">
+    <a href={l.to} className="inline-flex min-h-8 items-center text-white/75 transition-colors hover:text-white">
       {l.label}
-    </Link>
+    </a>
   )
 }
 
 function Brand({ className }: { className?: string }) {
   return (
-    <Link to="/" className={cn('inline-flex items-center gap-2 text-[17px] font-semibold', className)}>
+    <a href="#conteudo" className={cn('inline-flex items-center gap-2 text-[17px] font-semibold', className)}>
       <Logo className="size-7" />
       <span>
         Apresenta<span className="text-[oklch(0.83_0.15_65)]">.ai</span>
       </span>
-    </Link>
+    </a>
   )
 }
 
@@ -120,7 +119,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 pb-6 text-[13px] text-white/55">
-        <span>© 2026 {site.product.name} · Programa Centelha Alagoas</span>
+        <span>© 2026 {site.product.name}</span>
         <span>{t.closing}</span>
       </div>
     </footer>

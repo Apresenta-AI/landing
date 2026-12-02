@@ -1,4 +1,4 @@
-// Texto da página inicial (redesenho para o Centelha AL), na ordem do guia
+// Texto da página inicial , na ordem do guia
 // .context/landing-redesign/guide.md. Imagens reais do runtime em public/assets/decks/.
 
 /** Onde as apresentações publicadas e o formulário de contato vivem. */
@@ -109,7 +109,6 @@ export const faq = [
 ]
 
 export const contact = {
-  eyebrow: 'Programa Centelha Alagoas',
   titleLead: 'Estamos construindo isso com quem',
   titleMarked: 'apresenta',
   lead: 'Conte como você usaria e fale com a equipe. Leva um minuto.',

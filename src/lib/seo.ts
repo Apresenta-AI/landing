@@ -1,31 +1,24 @@
-const SITE_URL = 'https://apresenta-ai.github.io/landing'
+export const SITE_URL = 'https://apresenta-ai.github.io/landing'
 
 type SeoLocale = 'pt' | 'en' | 'es'
-type RouteSeo = Record<string, { title: string; description: string }>
 
-const OG_LOCALE: Record<SeoLocale, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' }
+export const OG_LOCALE: Record<SeoLocale, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' }
 
-const ROUTE_SEO: Record<SeoLocale, RouteSeo> = {
+export const SEO: Record<SeoLocale, { title: string; description: string }> = {
   pt: {
-    '/': {
-      title: 'Apresenta.ai — Apresentações em que a plateia participa',
-      description:
-        'Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos.',
-    },
+    title: 'Apresenta.ai — Apresentações em que a plateia participa',
+    description:
+      'Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos.',
   },
   en: {
-    '/': {
-      title: 'Apresenta.ai — Presentations where the audience takes part',
-      description:
-        'Turn your content into interactive presentations: the audience joins via QR code, answers, asks and follows along on their phone, including people who are blind or have low vision. For classes, talks and training.',
-    },
+    title: 'Apresenta.ai — Presentations where the audience takes part',
+    description:
+      'Turn your content into interactive presentations: the audience joins via QR code, answers, asks and follows along on their phone, including people who are blind or have low vision. For classes, talks and training.',
   },
   es: {
-    '/': {
-      title: 'Apresenta.ai — Presentaciones en las que el público participa',
-      description:
-        'Convierte tu contenido en presentaciones interactivas: el público entra con el código QR, responde, pregunta y sigue todo desde el celular, incluso quien es ciego o tiene baja visión. Para clases, charlas y capacitaciones.',
-    },
+    title: 'Apresenta.ai — Presentaciones en las que el público participa',
+    description:
+      'Convierte tu contenido en presentaciones interactivas: el público entra con el código QR, responde, pregunta y sigue todo desde el celular, incluso quien es ciego o tiene baja visión. Para clases, charlas y capacitaciones.',
   },
 }
 
@@ -54,11 +47,13 @@ function setCanonical(href: string) {
   el.setAttribute('href', href)
 }
 
-/** Update the document head for the current route (CSR-friendly SEO). */
-export function applySeo(pathname: string, locale: SeoLocale = 'pt') {
-  const seo = ROUTE_SEO[locale]
-  const meta = seo[pathname] ?? seo['/']
-  const url = `${SITE_URL}${pathname === '/' ? '/' : pathname}`
+/** Endereço público de cada idioma (o português fica na raiz). */
+export const pageUrl = (locale: SeoLocale) => `${SITE_URL}/${locale === 'pt' ? '' : `${locale}/`}`
+
+/** Atualiza o <head> quando o idioma muda na página (a pré-renderização já entrega cada idioma certo). */
+export function applySeo(locale: SeoLocale = 'pt') {
+  const meta = SEO[locale]
+  const url = pageUrl(locale)
   document.title = meta.title
   setMeta('description', meta.description)
   setCanonical(url)
@@ -66,4 +61,6 @@ export function applySeo(pathname: string, locale: SeoLocale = 'pt') {
   setProperty('og:description', meta.description)
   setProperty('og:url', url)
   setProperty('og:locale', OG_LOCALE[locale])
+  setMeta('twitter:title', meta.title)
+  setMeta('twitter:description', meta.description)
 }

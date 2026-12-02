@@ -12,7 +12,7 @@ export default function App() {
     <BrowserRouter basename={basename || '/'}>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
+          {/* uma rota só: a raiz e /en/, /es/ mostram a mesma página (o idioma vem do I18nProvider) */}
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

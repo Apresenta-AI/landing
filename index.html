@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="./assets/logo.png" />
-    <link rel="apple-touch-icon" href="./assets/logo.png" />
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <link rel="apple-touch-icon" href="/assets/logo.png" />
 
     <title>Apresenta.ai — Apresentações em que a plateia participa</title>
     <meta
@@ -12,14 +12,18 @@
       content="Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos."
     />
     <meta name="keywords" content="apresentações interativas, plateia, QR code, enquete, quiz, perguntas ao vivo, acessibilidade, aula, palestra, treinamento, IA, IFAL" />
-    <meta name="author" content="Apresenta.AI — IFAL" />
+    <meta name="author" content="Apresenta.ai" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#0b6e6e" />
+    <meta name="theme-color" content="#f6f3ff" />
     <link rel="canonical" href="https://apresenta-ai.github.io/landing/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://apresenta-ai.github.io/landing/" />
+    <link rel="alternate" hreflang="en" href="https://apresenta-ai.github.io/landing/en/" />
+    <link rel="alternate" hreflang="es" href="https://apresenta-ai.github.io/landing/es/" />
+    <link rel="alternate" hreflang="x-default" href="https://apresenta-ai.github.io/landing/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Apresenta.AI" />
+    <meta property="og:site_name" content="Apresenta.ai" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://apresenta-ai.github.io/landing/" />
     <meta property="og:title" content="Apresenta.ai — Apresentações em que a plateia participa" />
@@ -28,6 +32,8 @@
       content="Transforme seu conteúdo em apresentações interativas: a plateia entra pelo QR code, responde, pergunta e acompanha do celular, inclusive quem é cego ou tem baixa visão. Para aulas, palestras e treinamentos."
     />
     <meta property="og:image" content="https://apresenta-ai.github.io/landing/assets/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Apresenta.ai: Não apresente slides. Dê aulas vivas." />
 
     <!-- Twitter -->
@@ -50,23 +56,29 @@
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "Apresenta.AI",
-        "applicationCategory": "BusinessApplication",
+        "name": "Apresenta.ai",
+        "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
         "description": "Apresentações interativas em que a plateia participa pelo celular: enquetes, quizzes, perguntas ao vivo e modos acessíveis. Para aulas, palestras e treinamentos.",
         "url": "https://apresenta-ai.github.io/landing/",
         "image": "https://apresenta-ai.github.io/landing/assets/og.jpg",
         "inLanguage": "pt-BR",
-        "author": { "@type": "Organization", "name": "IFAL — Programação Orientada a Objetos" }
+        "author": { "@type": "Organization", "name": "Apresenta.ai" }
       }
     </script>
 
     <script>
-      // Tema antes da pintura para evitar flash.
+      // Quem já escolheu outro idioma e abre a raiz (português) vai direto ao endereço desse idioma,
+      // antes de pintar a página. Só a escolha explícita conta: robôs não têm essa escolha guardada.
       try {
-        const t = localStorage.getItem('apai-theme')
-        const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-        document.documentElement.classList.toggle('dark', dark)
+        var base = '/landing/'
+        var q = new URLSearchParams(location.search)
+        var want = q.get('lang') || localStorage.getItem('apresenta-lang')
+        if ((want === 'en' || want === 'es') && (location.pathname === base || location.pathname === base + 'index.html')) {
+          q.delete('lang')
+          var rest = q.toString()
+          location.replace(base + want + '/' + (rest ? '?' + rest : '') + location.hash)
+        }
       } catch (e) {}
     </script>
   </head>

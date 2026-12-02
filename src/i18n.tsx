@@ -5,7 +5,11 @@ import { cn } from '@/lib/utils'
 
 /*
  * Idiomas da página: português (padrão), inglês e espanhol.
- * - Primeira visita: `?lang=en|es|pt` no endereço, senão a escolha guardada, senão o idioma do navegador.
+ * - Cada idioma tem o próprio endereço: /landing/ (pt), /landing/en/ e /landing/es/, todos pré-renderizados
+ *   no build (scripts/prerender.mjs), para buscadores e prévias de link lerem a página no idioma certo.
+ * - Fora desses endereços (dev, links antigos com `?lang=`): `?lang=`, senão a escolha guardada, senão pt.
+ *   Não seguimos o idioma do navegador: o robô do Google renderiza em inglês e leria a página em
+ *   português como se fosse inglesa.
  * - Cada componente guarda as próprias frases nos três idiomas (`useMsgs({ pt, en, es })`), com o
  *   português como forma de referência (os outros têm o mesmo formato, conferido pelo TypeScript).
  * - `<html lang>` acompanha a escolha, para leitores de tela usarem a voz certa.
@@ -24,8 +28,21 @@ export const LOCALES: { id: Locale; html: string; label: string; short: string }
 const STORAGE_KEY = 'apresenta-lang'
 const isLocale = (v: unknown): v is Locale => v === 'pt' || v === 'en' || v === 'es'
 
+const BASE = import.meta.env.BASE_URL // termina com '/'
+
+/** Endereço da página em cada idioma (o português fica na raiz). */
+export const localePath = (l: Locale) => BASE + (l === 'pt' ? '' : `${l}/`)
+
+/** O idioma que o endereço indica: /en/ e /es/; a raiz não indica nenhum. */
+function pathLocale(): Locale | null {
+  const seg = window.location.pathname.slice(BASE.length).split('/')[0]
+  return seg === 'en' || seg === 'es' ? seg : null
+}
+
 function initialLocale(): Locale {
   if (typeof window === 'undefined') return 'pt'
+  const fromPath = pathLocale()
+  if (fromPath) return fromPath
   const fromUrl = new URLSearchParams(window.location.search).get('lang')
   if (isLocale(fromUrl)) return fromUrl
   try {
@@ -33,10 +50,6 @@ function initialLocale(): Locale {
     if (isLocale(saved)) return saved
   } catch {
     /* sem armazenamento (janela privada): segue o navegador */
-  }
-  for (const lang of navigator.languages ?? [navigator.language]) {
-    const base = lang.toLowerCase().slice(0, 2)
-    if (isLocale(base)) return base
   }
   return 'pt'
 }
@@ -58,8 +71,9 @@ const BEUI: Record<Locale, LocaleMessages> = {
 
 const LocaleCtx = createContext<{ locale: Locale; setLocale: (l: Locale) => void }>({ locale: 'pt', setLocale: () => {} })
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale)
+/** `initial` serve à pré-renderização, que monta a página de cada idioma fora do navegador. */
+export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
+  const [locale, setLocaleState] = useState<Locale>(() => initial ?? initialLocale())
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l)
     try {
@@ -70,6 +84,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [])
   useEffect(() => {
     document.documentElement.lang = LOCALES.find((l) => l.id === locale)!.html
+    // o endereço acompanha o idioma (sem recarregar), para um link copiado abrir no mesmo idioma
+    const q = new URLSearchParams(window.location.search)
+    if ((pathLocale() ?? 'pt') !== locale || q.has('lang')) {
+      q.delete('lang')
+      const search = q.toString()
+      window.history.replaceState(window.history.state, '', localePath(locale) + (search ? `?${search}` : '') + window.location.hash)
+    }
   }, [locale])
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale])
   const html = LOCALES.find((l) => l.id === locale)!.html
