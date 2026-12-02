@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { useReducedMotion } from 'motion/react'
 import {
   Accessibility,
@@ -171,6 +171,9 @@ function Cursor({
 /* ---------------------------------------------------------------- 1 · interação */
 
 // porcentagem final de cada opção (o texto vem de SCENE_INTERACAO.opts, na mesma ordem)
+/** Cada cena recebe se está rodando e o passo atual do loop (o passo vem da linha, que desenha a barra de progresso). */
+type SceneProps = { run: boolean; s: number }
+
 const OPTS = [{ end: 48 }, { end: 22 }, { end: 30 }]
 const SCENE_INTERACAO = {
   pt: {
@@ -202,10 +205,9 @@ const SCENE_INTERACAO = {
   },
 }
 const D_INTERACAO = [900, 800, 450, 750, 650, 1700, 1700]
-function SceneInteracao({ run }: { run: boolean }) {
+function SceneInteracao({ run, s }: SceneProps) {
   // 0 entra · 1 vai à opção · 2 toca · 3 marcada · 4 projetor · 5 barras e contagem · 6 segura
   const m = useMsgs(SCENE_INTERACAO)
-  const s = useLoop(D_INTERACAO, run)
   const root = useRef<HTMLDivElement>(null)
   const opt = useRef<HTMLLIElement>(null)
   const t = useTween(run && s === 5, 1500, 24)
@@ -326,10 +328,9 @@ const SCENE_FEEDBACK = {
   },
 }
 const D_FEEDBACK = [1000, 450, 650, 600, 750, 800, 2400]
-function SceneFeedback({ run }: { run: boolean }) {
+function SceneFeedback({ run, s }: SceneProps) {
   // 0 vai ao botão · 1 toque · 2 afasta · 3 outro toque · 4 modo apresentador · 5 conta 1 · 6 conta 2
   const m = useMsgs(SCENE_FEEDBACK)
-  const s = useLoop(D_FEEDBACK, run)
   const root = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLDivElement>(null)
   const count = s >= 6 ? 2 : s >= 5 ? 1 : 0
@@ -468,11 +469,10 @@ const SCENE_ANONIMA = {
   },
 }
 const D_ANONIMA = [800, 1600, 800, 450, 800, 650, 2700]
-function SceneAnonima({ run }: { run: boolean }) {
+function SceneAnonima({ run, s }: SceneProps) {
   // 0 vai à caixa · 1 digita · 2 vai a "Só o professor" · 3 marca · 4 vai a Enviar · 5 envia · 6 chega ao professor
   const m = useMsgs(SCENE_ANONIMA)
   const Q = m.q
-  const s = useLoop(D_ANONIMA, run)
   const root = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const only = useRef<HTMLDivElement>(null)
@@ -607,9 +607,8 @@ const SCENE_LEITOR = {
 }
 const D_LEITOR = [1500, 1700, 1600, 1300, 1900, 1700]
 type Box = { x: number; y: number; w: number; h: number }
-function SceneLeitor({ run }: { run: boolean }) {
+function SceneLeitor({ run, s }: SceneProps) {
   const m = useMsgs(SCENE_LEITOR)
-  const s = useLoop(D_LEITOR, run)
   const inner = useRef<HTMLDivElement>(null)
   const rH = useRef<HTMLParagraphElement>(null)
   const rT = useRef<HTMLParagraphElement>(null)
@@ -721,17 +720,18 @@ interface Row {
   title: string
   body: string
   bullets: { icon: LucideIcon; text: string }[]
-  scene: (p: { run: boolean }) => ReactNode
+  scene: (p: SceneProps) => ReactNode
+  steps: number[]
   label: string
   cta?: boolean
 }
 
 /** O que não muda com o idioma (ícones, cenas, âncora, CTA). O texto vem de ROWS_MSGS, na mesma ordem. */
-const ROWS: (Pick<Row, 'id' | 'icon' | 'scene' | 'cta'> & { bullets: LucideIcon[] })[] = [
-  { icon: BarChart3, bullets: [Smartphone, BarChart3, EyeOff], scene: SceneInteracao, cta: true },
-  { icon: Hand, bullets: [Hand, Smartphone, EyeOff], scene: SceneFeedback },
-  { icon: Lock, bullets: [MessageCircle, Lock, Check], scene: SceneAnonima },
-  { id: 'acessibilidade', icon: Accessibility, bullets: [Accessibility, AudioLines, Smartphone], scene: SceneLeitor },
+const ROWS: (Pick<Row, 'id' | 'icon' | 'scene' | 'steps' | 'cta'> & { bullets: LucideIcon[] })[] = [
+  { icon: BarChart3, bullets: [Smartphone, BarChart3, EyeOff], scene: SceneInteracao, steps: D_INTERACAO, cta: true },
+  { icon: Hand, bullets: [Hand, Smartphone, EyeOff], scene: SceneFeedback, steps: D_FEEDBACK },
+  { icon: Lock, bullets: [MessageCircle, Lock, Check], scene: SceneAnonima, steps: D_ANONIMA },
+  { id: 'acessibilidade', icon: Accessibility, bullets: [Accessibility, AudioLines, Smartphone], scene: SceneLeitor, steps: D_LEITOR },
 ]
 
 type RowText = { tag: string; title: string; body: string; bullets: string[]; label: string }
@@ -855,27 +855,56 @@ function useFit(ref: RefObject<HTMLDivElement | null>) {
   return fit
 }
 
+/**
+ * Barra de progresso da cena, ao lado do cartão, no vão até o texto (embaixo dele, no celular):
+ * enche junto com o loop, para quem assiste saber quando a cena terminou e pode seguir. Cada passo
+ * anima só o seu trecho (de `from` a `to`, na duração do passo), então a barra fica em sincronia
+ * com a cena sem renders por quadro. Parada (pausa, fora da tela) mostra a cena no fim, e a barra cheia.
+ */
+function SceneProgress({ steps, s, run, side }: { steps: number[]; s: number; run: boolean; side: 'left' | 'right' }) {
+  const total = steps.reduce((a, b) => a + b, 0)
+  const from = steps.slice(0, s).reduce((a, b) => a + b, 0) / total
+  const to = from + steps[s] / total
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute inset-x-8 -bottom-5 h-1.5 overflow-hidden rounded-full bg-[#e6e1f3] lg:inset-x-auto lg:inset-y-10 lg:h-auto lg:w-1.5',
+        side === 'right' ? 'lg:-right-7' : 'lg:-left-7',
+      )}
+    >
+      <div
+        key={run ? s : 'still'}
+        className={cn('size-full origin-left rounded-full bg-[oklch(0.55_0.24_295)] lg:origin-top', run && 'animate-[cos-prog-x_linear_forwards] lg:animate-[cos-prog-y_linear_forwards]')}
+        style={run ? ({ '--from': from, '--to': to, animationDuration: `${steps[s]}ms` } as CSSProperties) : undefined}
+      />
+    </div>
+  )
+}
+
 function FeatureRow({ r, flip, paused, reduce }: { r: Row; flip: boolean; paused: boolean; reduce: boolean }) {
   const ui = useMsgs(UI)
   const [ref, inView] = useInView<HTMLDivElement>()
   const { k, w } = useFit(ref)
   const Scene = r.scene
+  const run = inView && !paused && !reduce
+  const s = useLoop(r.steps, run)
   return (
     <article id={r.id} className={cn('grid scroll-mt-24 items-center gap-10 lg:gap-16', flip ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
-      <div
-        ref={ref}
-        role="img"
-        aria-label={r.label}
-        className={cn(
-          'relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,oklch(0.24_0.08_280)_0%,oklch(0.36_0.16_290)_70%,oklch(0.45_0.2_295)_100%)] shadow-[0_40px_80px_-30px_rgb(20_15_60/0.6)]',
-          flip && 'lg:order-2',
-        )}
-      >
-        <div style={{ height: 520 * k }}>
-          <div aria-hidden="true" className="absolute top-0 left-1/2 h-[520px] origin-top" style={{ width: w, transform: `translateX(-50%) scale(${k})` }}>
-            <Scene run={inView && !paused && !reduce} />
+      <div className={cn('relative', flip && 'lg:order-2')}>
+        <div
+          ref={ref}
+          role="img"
+          aria-label={r.label}
+          className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,oklch(0.24_0.08_280)_0%,oklch(0.36_0.16_290)_70%,oklch(0.45_0.2_295)_100%)] shadow-[0_40px_80px_-30px_rgb(20_15_60/0.6)]"
+        >
+          <div style={{ height: 520 * k }}>
+            <div aria-hidden="true" className="absolute top-0 left-1/2 h-[520px] origin-top" style={{ width: w, transform: `translateX(-50%) scale(${k})` }}>
+              <Scene run={run} s={s} />
+            </div>
           </div>
         </div>
+        {!reduce && <SceneProgress steps={r.steps} s={s} run={run} side={flip ? 'left' : 'right'} />}
       </div>
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-mono text-[12px] font-semibold tracking-[0.08em] text-[oklch(0.45_0.22_295)] uppercase shadow-sm ring-1 ring-[#e6e1f3]">

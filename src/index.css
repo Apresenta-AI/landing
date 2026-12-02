@@ -595,6 +595,9 @@ html[data-still] .cos-float-slow { animation-play-state: paused; }
 @keyframes cos-caret { 50% { opacity: 0 } }
 @keyframes cos-press { 0%, 100% { transform: scale(1) } 40% { transform: scale(.9) } }
 @keyframes cos-btn-press { 0% { transform: scale(1) } 35% { transform: scale(.97) } 100% { transform: scale(1) } }
+/* Barra de progresso das cenas de Recursos: cada passo enche de --from a --to (horizontal no celular, vertical no desktop). */
+@keyframes cos-prog-x { from { transform: scaleX(var(--from)) } to { transform: scaleX(var(--to)) } }
+@keyframes cos-prog-y { from { transform: scaleY(var(--from)) } to { transform: scaleY(var(--to)) } }
 
 /* Sala cheia: plateia de pontos que acende em onda, do centro para as bordas (celulares recebendo o slide). */
 .cos-crowd {
